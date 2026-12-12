@@ -164,22 +164,8 @@ function getDescTypography(len: number) {
 }
 
 function getTitleFontSize(len: number) {
-	if (len > 13) {
-		return 8.5;
-	}
-	if (len > 10) {
-		return 9.8;
-	}
-	if (len > 8) {
-		return 11;
-	}
-	if (len > 6) {
-		return 12.5;
-	}
-	if (len > 4) {
-		return 14.2;
-	}
-	return 15.8;
+	// viewBox units (orb = 200). Sized so names stay readable on small mobile orbs.
+	return Math.max(24, Math.min(44, Math.round(168 / (Math.max(1, len) * 0.58))));
 }
 
 export const DriftWallTile = memo(function DriftWallTile({
@@ -292,7 +278,7 @@ export const DriftWallTile = memo(function DriftWallTile({
 		}
 		if (isSelected) {
 			return {
-				label: "\u2713 SELECTED",
+				label: "",
 				bg: "var(--primary)",
 				fg: "var(--primary-foreground)",
 				ringStroke: "var(--primary)",
@@ -370,7 +356,7 @@ export const DriftWallTile = memo(function DriftWallTile({
 					)}
 					<text
 						x="100"
-						y={badgeConfig ? 93 : 100}
+						y={badgeConfig?.label ? 93 : 100}
 						className="drift-wall__center-name"
 						dominantBaseline="central"
 						textAnchor="middle"
@@ -378,7 +364,7 @@ export const DriftWallTile = memo(function DriftWallTile({
 					>
 						{title}
 					</text>
-					{badgeConfig && (
+					{badgeConfig?.label && (
 						<g transform="translate(100, 131)">
 							<rect
 								x={-badgeConfig.pillWidth / 2}

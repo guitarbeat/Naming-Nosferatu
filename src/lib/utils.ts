@@ -493,3 +493,15 @@ export function areUnorderedArraysEqual(arr1: string[], arr2: string[]): boolean
 	}
 	return true;
 }
+
+const KNOWN_ACRONYMS = new Set(["JPEG", "JPG", "GIF", "PNG", "AJ", "DJ", "TV"]);
+
+/** Display casing for names: keeps acronyms (JPEG, AJ) upper-case, otherwise preserves stored casing. */
+export function formatDisplayName(name: string | null | undefined): string {
+	const trimmed = String(name ?? "").trim();
+	const upper = trimmed.toUpperCase();
+	if (KNOWN_ACRONYMS.has(upper) || (trimmed.length > 0 && trimmed.length <= 2)) {
+		return upper;
+	}
+	return trimmed;
+}

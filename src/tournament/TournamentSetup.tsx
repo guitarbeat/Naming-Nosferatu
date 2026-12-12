@@ -1,17 +1,19 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { memo, useCallback, useEffect, useMemo, useRef } from "react";
-import {
-	DriftWall,
-	type DriftWallItem,
-	type DriftWallTournamentStage,
-} from "@/components/DriftWall";
+import type React from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { DriftWall, type DriftWallItem } from "@/components/DriftWall";
 import { Button, Loading } from "@/components/UiPrimitives";
-import { TournamentDock } from "@/components/ui/TournamentDock";
+import { AppHeader } from "@/components/ui/AppHeader";
+import { DuelStage } from "@/components/ui/DuelStage";
+import { NameBrowser } from "@/components/ui/NameBrowser";
+import { PicksPanel } from "@/components/ui/PicksPanel";
+import { ResultsPanel } from "@/components/ui/ResultsPanel";
 import { useTimedState } from "@/hooks/useCommonHooks";
 import { useTournamentState } from "@/hooks/useTournamentState";
 import { namesQueryOptions, ratingsAPI, SUPABASE_UNAVAILABLE_MSG } from "@/lib/api";
 import {
 	DEFAULT_SAMPLE_NAMES,
+	formatDisplayName,
 	getLockedNames,
 	getVisibleNames,
 	hapticNavTap,
@@ -20,12 +22,11 @@ import {
 	normalizeRatingsWithStats,
 } from "@/lib/utils";
 import useAppStore, { useTournamentSetupState } from "@/store";
-import type { IdType, RatingData } from "@/types";
+import type { NameItem, RatingData } from "@/types";
 import { TournamentArena } from "./TournamentArena";
 import {
 	createIdToNameMap,
 	extractMatchData,
-	getContestantStreak,
 	getMatchSideId,
 	normalizeParticipant,
 } from "./tournamentEngine";
@@ -118,16 +119,11 @@ export const NameSelector = memo(function NameSelector({
 }) {
 	const isAdmin = useAppStore((state) => state.user.isAdmin);
 	const userName = useAppStore((state) => state.user.name);
-
 	const storeSelectedNames = useAppStore((state) => state.tournament.selectedNames);
 	const storeTournamentNames = useAppStore((state) => state.tournament.names);
 	const tournamentActions = useAppStore((state) => state.tournamentActions);
 
-	const namesQuery = useQuery({
-		...namesQueryOptions(isAdmin),
-		retry: 2,
-	});
-
+	const namesQuery = useQuery({ ...namesQueryOptions(isAdmin), retry: 2 });
 	const error =
 		namesQuery.error instanceof Error
 			? namesQuery.error.message
@@ -141,16 +137,27 @@ export const NameSelector = memo(function NameSelector({
 			: DEFAULT_SAMPLE_NAMES;
 	const isLoading = namesQuery.isPending && !namesQuery.data;
 
+	const [isMobile, setIsMobile] = useState(false);
+	useEffect(() => {
+		if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+			return;
+		}
+		const mq = window.matchMedia("(max-width: 639px)");
+		setIsMobile(mq.matches);
+		const onChange = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+		mq.addEventListener?.("change", onChange);
+		return () => mq.removeEventListener?.("change", onChange);
+	}, []);
+
 	const selectedIds = useMemo(
 		() => new Set(storeSelectedNames.map((item) => String(item.id))),
 		[storeSelectedNames],
 	);
-
 	const namesById = useMemo(() => createIdToNameMap(names), [names]);
 	const availableNames = useMemo(() => getVisibleNames(names), [names]);
 	const lockedInNames = useMemo(() => getLockedNames(names), [names]);
+	const lockedIds = useMemo(() => new Set(lockedInNames.map((n) => String(n.id))), [lockedInNames]);
 
-	// Active tournament contenders when a bracket has been started
 	const activeTournamentNames = useMemo(
 		() =>
 			storeTournamentNames && storeTournamentNames.length >= 2
@@ -164,6 +171,8 @@ export const NameSelector = memo(function NameSelector({
 	const { value: votingSide, setTimed: setVotingSide } = useTimedState<"left" | "right" | null>(
 		null,
 	);
+	const [browserOpen, setBrowserOpen] = useState(false);
+	const [restartPending, setRestartPending] = useState(false);
 
 	const hasNotifiedCompleteRef = useRef(false);
 	useEffect(() => {
@@ -189,7 +198,7 @@ export const NameSelector = memo(function NameSelector({
 	}, [lockedInNames, storeSelectedNames, tournamentActions, selectedIds]);
 
 	const handleToggleName = useCallback(
-		(nameId: IdType) => {
+		(nameId: string) => {
 			if (isTournamentActive && !ts.isComplete) {
 				return;
 			}
@@ -202,8 +211,7 @@ export const NameSelector = memo(function NameSelector({
 			}
 			hapticNavTap();
 			playSanctuaryTone("select");
-			const isCurrentlySelected = selectedIds.has(String(nameId));
-			const nextSelection = isCurrentlySelected
+			const nextSelection = selectedIds.has(String(nameId))
 				? storeSelectedNames.filter((n) => String(n.id) !== String(nameId))
 				: [...storeSelectedNames, nameItem];
 			tournamentActions.setSelection(nextSelection);
@@ -211,29 +219,20 @@ export const NameSelector = memo(function NameSelector({
 		[isTournamentActive, ts, namesById, selectedIds, storeSelectedNames, tournamentActions],
 	);
 
-	// ⚡ Bolt Performance Optimization: Memoize DriftWall item click handler to prevent unnecessary re-renders of DriftWall component on every render
 	const handleItemClick = useCallback(
-		(item: DriftWallItem) => {
-			handleToggleName(item.id as IdType);
-		},
+		(item: DriftWallItem) => handleToggleName(item.id),
 		[handleToggleName],
 	);
 
-	const handleBatchSelectNames = useCallback(
-		(capturedItems: DriftWallItem[]) => {
+	const addToSelection = useCallback(
+		(ids: string[]) => {
 			if (isTournamentActive && !ts.isComplete) {
 				return;
 			}
-			if (ts.isComplete) {
-				ts.handleQuit();
-			}
-			const additions = [];
+			const additions: NameItem[] = [];
 			const seen = new Set(selectedIds);
-			for (const item of capturedItems) {
-				if (item.id === undefined) {
-					continue;
-				}
-				const nameItem = namesById.get(String(item.id));
+			for (const id of ids) {
+				const nameItem = namesById.get(String(id));
 				if (nameItem && !isNameLocked(nameItem) && !seen.has(String(nameItem.id))) {
 					seen.add(String(nameItem.id));
 					additions.push(nameItem);
@@ -245,8 +244,29 @@ export const NameSelector = memo(function NameSelector({
 				tournamentActions.setSelection([...storeSelectedNames, ...additions]);
 			}
 		},
-		[isTournamentActive, ts, namesById, selectedIds, storeSelectedNames, tournamentActions],
+		[
+			isTournamentActive,
+			ts.isComplete,
+			namesById,
+			selectedIds,
+			storeSelectedNames,
+			tournamentActions,
+		],
 	);
+
+	const handleBatchSelectNames = useCallback(
+		(captured: DriftWallItem[]) => addToSelection(captured.map((c) => c.id)),
+		[addToSelection],
+	);
+
+	const handleSelectAll = useCallback(
+		() => addToSelection(availableNames.map((n) => String(n.id))),
+		[addToSelection, availableNames],
+	);
+
+	const handleClearSelection = useCallback(() => {
+		tournamentActions.setSelection(storeSelectedNames.filter((n) => isNameLocked(n)));
+	}, [storeSelectedNames, tournamentActions]);
 
 	const handleStartSelected = useCallback(() => {
 		if (storeSelectedNames.length >= 2) {
@@ -255,6 +275,19 @@ export const NameSelector = memo(function NameSelector({
 			tournamentActions.setNames(storeSelectedNames);
 		}
 	}, [storeSelectedNames, tournamentActions]);
+
+	// "New Bracket" from results: quit, then start fresh once the old bracket has unmounted.
+	useEffect(() => {
+		if (restartPending && !isTournamentActive) {
+			setRestartPending(false);
+			handleStartSelected();
+		}
+	}, [restartPending, isTournamentActive, handleStartSelected]);
+
+	const handlePlayAgain = useCallback(() => {
+		ts.handleQuit();
+		setRestartPending(true);
+	}, [ts]);
 
 	const onVoteSide = useCallback(
 		(side: "left" | "right") => {
@@ -288,22 +321,29 @@ export const NameSelector = memo(function NameSelector({
 		ts.handleQuit();
 	}, [ts]);
 
-	// Keyboard voting (Left / Right arrows + U for Undo) right inside the floating arena
+	// Keyboard voting: ← / → vote, U undoes. Works immediately after Start (no click needed).
 	useEffect(() => {
-		if (!isTournamentActive) {
+		if (!isTournamentActive || ts.isComplete) {
 			return;
 		}
 		const handleKeyDown = (e: KeyboardEvent) => {
-			if (ts.isVoting) {
+			if (ts.isVoting || browserOpen || e.metaKey || e.ctrlKey || e.altKey) {
 				return;
 			}
-			if (e.key === "ArrowLeft" && ts.currentMatch && !ts.isComplete) {
+			const target = e.target as HTMLElement | null;
+			if (
+				target &&
+				(target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))
+			) {
+				return;
+			}
+			if (e.key === "ArrowLeft" && ts.currentMatch) {
 				e.preventDefault();
 				onVoteSide("left");
-			} else if (e.key === "ArrowRight" && ts.currentMatch && !ts.isComplete) {
+			} else if (e.key === "ArrowRight" && ts.currentMatch) {
 				e.preventDefault();
 				onVoteSide("right");
-			} else if ((e.key === "u" || e.key === "U") && ts.canUndo && !ts.isComplete) {
+			} else if ((e.key === "u" || e.key === "U") && ts.canUndo) {
 				e.preventDefault();
 				handleUndoMove();
 			}
@@ -316,11 +356,11 @@ export const NameSelector = memo(function NameSelector({
 		ts.currentMatch,
 		ts.isComplete,
 		ts.canUndo,
+		browserOpen,
 		onVoteSide,
 		handleUndoMove,
 	]);
 
-	// Compute tournament roster & eliminated name IDs
 	const tournamentRosterIds = useMemo(
 		() => new Set(activeTournamentNames.map((n) => String(n.id))),
 		[activeTournamentNames],
@@ -336,212 +376,136 @@ export const NameSelector = memo(function NameSelector({
 			if (!rec?.loser) {
 				continue;
 			}
-			const loserId = String(rec.loser);
-			const losingTeam = teamsById.get(loserId);
+			const losingTeam = teamsById.get(String(rec.loser));
 			if (losingTeam) {
 				for (const memberId of losingTeam.memberIds) {
 					set.add(String(memberId));
 				}
 			} else {
-				set.add(loserId);
+				set.add(String(rec.loser));
 			}
 		}
 		return set;
 	}, [isTournamentActive, ts.matchHistory, ts.teams]);
 
-	// Map active dueling orb IDs to their Left / Right Duel Pedestal
-	const activeDuelOrbMap = useMemo(() => {
-		const map = new Map<string, { side: "left" | "right"; partnerIndex: number }>();
+	const duel = useMemo(() => {
 		if (!isTournamentActive || ts.isComplete || !ts.currentMatch) {
-			return map;
-		}
-		const leftNorm = normalizeParticipant(ts.currentMatch.left);
-		const rightNorm = normalizeParticipant(ts.currentMatch.right);
-		leftNorm.memberIds.forEach((id, idx) => {
-			map.set(String(id), { side: "left", partnerIndex: idx });
-		});
-		rightNorm.memberIds.forEach((id, idx) => {
-			map.set(String(id), { side: "right", partnerIndex: idx });
-		});
-		return map;
-	}, [isTournamentActive, ts.isComplete, ts.currentMatch]);
-
-	// Derive tournament winner / champion info
-	const championInfo = useMemo(() => {
-		if (ts.matchHistory.length === 0) {
 			return null;
 		}
-		const finalRecord = ts.matchHistory[ts.matchHistory.length - 1];
-		const winnerId = finalRecord?.winner ? String(finalRecord.winner) : null;
-		if (!winnerId) {
-			return null;
-		}
-		const winningTeam = ts.teams.find((t) => t?.id === winnerId);
-		const winningNameItem = winningTeam
-			? undefined
-			: activeTournamentNames.find((n) => String(n.id) === winnerId || n.name === winnerId);
-		const label = winningTeam
-			? winningTeam.memberNames.join(" & ")
-			: winningNameItem?.name || winnerId;
-		const memberIds = new Set<string>(winningTeam ? winningTeam.memberIds.map(String) : [winnerId]);
-		return { winnerId, label, memberIds };
-	}, [ts.matchHistory, ts.teams, activeTournamentNames]);
-
-	// Derive tournament ranking map (rank 1, 2, 3...)
-	const tournamentRankings = useMemo(() => {
-		const map = new Map<string, number>();
-		if (ts.matchHistory.length === 0 && Object.keys(ts.ratings).length === 0) {
-			return map;
-		}
-
-		// Collect tournament participants and sort by rating/results
-		const participants = activeTournamentNames.map((n) => ({
-			id: String(n.id),
-			name: n.name,
-			rating: ts.ratings[String(n.id)] ?? n.rating ?? 1500,
-			isChamp: Boolean(championInfo?.memberIds.has(String(n.id))),
-		}));
-
-		// Rank: Champion(s) first, then by rating descending
-		participants.sort((a, b) => {
-			if (a.isChamp && !b.isChamp) {
-				return -1;
-			}
-			if (!a.isChamp && b.isChamp) {
-				return 1;
-			}
-			return b.rating - a.rating;
-		});
-
-		participants.forEach((p, idx) => {
-			map.set(p.id, p.isChamp ? 1 : idx + 1);
-		});
-
-		return map;
-	}, [ts.matchHistory.length, ts.ratings, activeTournamentNames, championInfo]);
-
-	// Build DriftWall items with continuous selection & duel state
-	const driftWallItems = useMemo<DriftWallItem[]>(() => {
-		return availableNames.map((nameItem) => {
-			const idStr = String(nameItem.id);
-			const subtitle = nameItem.description
-				? nameItem.description
-				: nameItem.pronunciation
-					? `/${nameItem.pronunciation}/`
-					: undefined;
-			const rank = tournamentRankings.get(idStr);
-			const isChamp = Boolean(championInfo?.memberIds.has(idStr));
-
-			if (!isTournamentActive || ts.isComplete) {
+		const toMembers = (ids: (string | number)[], fallbackName: string, desc?: string) =>
+			ids.map((id) => {
+				const n = namesById.get(String(id));
 				return {
-					id: idStr,
-					title: nameItem.name,
-					subtitle,
-					selected: selectedIds.has(idStr),
-					locked: isNameLocked(nameItem),
-					rank,
-					isChampion: isChamp,
-					duelSide: null,
-					isQueuedSurvivor: false,
-					isJustVotedWinner: false,
+					id: String(id),
+					name: n?.name ?? fallbackName,
+					description: n?.description ?? desc,
 				};
-			}
-
-			const isSurvivor = tournamentRosterIds.has(idStr) && !eliminatedNameIds.has(idStr);
-			const duelInfo = activeDuelOrbMap.get(idStr);
-			const isQueued = isSurvivor && !duelInfo;
-			const isJustVotedWinner = Boolean(duelInfo && votingSide && duelInfo.side === votingSide);
-
-			return {
-				id: idStr,
-				title: nameItem.name,
-				subtitle,
-				selected: isSurvivor,
-				locked: isNameLocked(nameItem),
-				rank,
-				duelSide: duelInfo?.side ?? null,
-				duelPartnerIndex: duelInfo?.partnerIndex ?? 0,
-				isChampion: false,
-				isQueuedSurvivor: isQueued,
-				isJustVotedWinner,
-			};
-		});
-	}, [
-		availableNames,
-		isTournamentActive,
-		selectedIds,
-		tournamentRankings,
-		championInfo,
-		tournamentRosterIds,
-		eliminatedNameIds,
-		activeDuelOrbMap,
-		ts.isComplete,
-		votingSide,
-	]);
-
-	// Build the tournamentStage configuration for DriftWall's expanding Sanctuary Arena Stage
-	// ⚡ Bolt Performance Optimization: Memoize TournamentDock onClearSelection handler to prevent unnecessary re-renders
-	const handleClearSelection = useCallback(
-		() => tournamentActions.setSelection([]),
-		[tournamentActions],
-	);
-
-	const tournamentStageConfig = useMemo<DriftWallTournamentStage | null>(() => {
-		if (!isTournamentActive || ts.isComplete) {
-			return null;
-		}
-		const survivorCount = Array.from(tournamentRosterIds).filter(
-			(id) => !eliminatedNameIds.has(id),
-		).length;
-		const queuedCount = Math.max(0, survivorCount - activeDuelOrbMap.size);
-
-		const m = ts.currentMatch ? extractMatchData(ts.currentMatch) : null;
-		const leftStreak = m ? getContestantStreak(m.leftId, ts.matchHistory) : 0;
-		const rightStreak = m ? getContestantStreak(m.rightId, ts.matchHistory) : 0;
-
+			});
+		const left = normalizeParticipant(ts.currentMatch.left);
+		const right = normalizeParticipant(ts.currentMatch.right);
+		const m = extractMatchData(ts.currentMatch);
+		const inDuel = new Set([...left.memberIds, ...right.memberIds].map(String));
+		const queue = activeTournamentNames
+			.filter((n) => !eliminatedNameIds.has(String(n.id)) && !inDuel.has(String(n.id)))
+			.map((n) => ({ id: String(n.id), name: n.name }));
 		return {
-			active: true,
-			isComplete: false,
-			round: ts.round,
-			totalRounds: ts.totalRounds,
-			bracketStage: ts.bracketStage,
-			matchNumber: ts.matchNumber,
-			totalMatches: ts.totalMatches,
-			progress: ts.progress,
-			tournamentMode: ts.tournamentMode,
-			leftLabel: m?.leftName ?? "Left",
-			rightLabel: m?.rightName ?? "Right",
-			leftSub: m?.leftDescription,
-			rightSub: m?.rightDescription,
-			leftElo: m ? (ts.ratings[m.leftId] ?? 1500) : undefined,
-			rightElo: m ? (ts.ratings[m.rightId] ?? 1500) : undefined,
-			leftStreak,
-			rightStreak,
-			votingSide,
-			isVoting: ts.isVoting,
-			queuedCount,
-			onVoteSide,
+			left: toMembers(left.memberIds, m.leftName, m.leftDescription),
+			right: toMembers(right.memberIds, m.rightName, m.rightDescription),
+			leftElo: ts.ratings[m.leftId] ?? ts.ratings[String(left.memberIds[0])],
+			rightElo: ts.ratings[m.rightId] ?? ts.ratings[String(right.memberIds[0])],
+			isPair: left.memberIds.length > 1 || right.memberIds.length > 1,
+			queue,
 		};
 	}, [
 		isTournamentActive,
-		tournamentRosterIds,
-		eliminatedNameIds,
-		activeDuelOrbMap.size,
 		ts.isComplete,
-		ts.matchHistory,
-		ts.round,
-		ts.totalRounds,
-		ts.bracketStage,
-		ts.matchNumber,
-		ts.totalMatches,
-		ts.progress,
-		ts.tournamentMode,
 		ts.currentMatch,
 		ts.ratings,
-		ts.isVoting,
-		votingSide,
-		onVoteSide,
+		namesById,
+		activeTournamentNames,
+		eliminatedNameIds,
 	]);
+
+	// Final standings: champion first, then by how late each name was eliminated, then Elo.
+	const results = useMemo(() => {
+		if (!isTournamentActive || !ts.isComplete || ts.matchHistory.length === 0) {
+			return null;
+		}
+		const teamsById = new Map(ts.teams.map((t) => [t.id, t]));
+		const membersOf = (id: string) => teamsById.get(id)?.memberIds.map(String) ?? [id];
+		const finalRecord = ts.matchHistory[ts.matchHistory.length - 1];
+		const champIds = new Set(finalRecord?.winner ? membersOf(String(finalRecord.winner)) : []);
+		const lossIndex = new Map<string, number>();
+		ts.matchHistory.forEach((rec, idx) => {
+			if (rec?.loser) {
+				for (const id of membersOf(String(rec.loser))) {
+					lossIndex.set(id, idx);
+				}
+			}
+		});
+		const groupKey = (id: string) =>
+			champIds.has(id) ? Number.POSITIVE_INFINITY : (lossIndex.get(id) ?? -1);
+		const participants = activeTournamentNames.map((n) => {
+			const id = String(n.id);
+			return {
+				id,
+				name: n.name,
+				description: n.description,
+				elo: ts.ratings[id] ?? n.rating ?? 1500,
+				key: groupKey(id),
+			};
+		});
+		participants.sort((a, b) => (b.key === a.key ? b.elo - a.elo : b.key - a.key));
+		const rows = participants.map((p) => ({
+			id: p.id,
+			name: p.name,
+			description: p.description,
+			elo: p.elo,
+			rank: 1 + participants.filter((q) => q.key > p.key).length,
+		}));
+		return { rows, champions: rows.filter((r) => champIds.has(r.id)) };
+	}, [
+		isTournamentActive,
+		ts.isComplete,
+		ts.matchHistory,
+		ts.teams,
+		ts.ratings,
+		activeTournamentNames,
+	]);
+
+	const driftWallItems = useMemo<DriftWallItem[]>(
+		() =>
+			availableNames.map((nameItem) => {
+				const id = String(nameItem.id);
+				const inBracket = isTournamentActive && tournamentRosterIds.has(id);
+				return {
+					id,
+					title: formatDisplayName(nameItem.name),
+					subtitle:
+						nameItem.description ||
+						(nameItem.pronunciation ? `/${nameItem.pronunciation}/` : undefined),
+					selected: isTournamentActive
+						? ts.isComplete
+							? inBracket
+							: inBracket && !eliminatedNameIds.has(id)
+						: selectedIds.has(id),
+					locked: isNameLocked(nameItem),
+				};
+			}),
+		[
+			availableNames,
+			isTournamentActive,
+			tournamentRosterIds,
+			eliminatedNameIds,
+			selectedIds,
+			ts.isComplete,
+		],
+	);
+
+	const picks = useMemo(
+		() => storeSelectedNames.map((n) => namesById.get(String(n.id)) ?? n),
+		[storeSelectedNames, namesById],
+	);
 
 	if (isLoading) {
 		return (
@@ -555,10 +519,10 @@ export const NameSelector = memo(function NameSelector({
 		return (
 			<div className="w-full min-h-screen flex flex-col items-center justify-center text-center px-4">
 				<div className="p-6 rounded-3xl bg-destructive/10 border border-destructive/20 max-w-md space-y-4">
-					<h3 className="font-display text-xl font-bold text-foreground">
+					<h2 className="font-display text-xl font-bold text-foreground">
 						Could not load shortlist
-					</h3>
-					<p className="text-xs text-muted-foreground leading-relaxed">{error}</p>
+					</h2>
+					<p className="text-sm text-muted-foreground leading-relaxed">{error}</p>
 					<Button onClick={() => void namesQuery.refetch()} variant="outline" size="small">
 						Try Again
 					</Button>
@@ -567,49 +531,92 @@ export const NameSelector = memo(function NameSelector({
 		);
 	}
 
-	const selectedCount = storeSelectedNames.length;
-	const canStartCustom = selectedCount >= 2;
+	const phase: "setup" | "duel" | "results" = isTournamentActive
+		? ts.isComplete
+			? "results"
+			: "duel"
+		: "setup";
 
-	const dockFooterControls = (
-		<TournamentDock
-			isTournamentActive={isTournamentActive}
-			ts={ts}
-			championInfo={championInfo}
-			selectedCount={selectedCount}
-			canStartCustom={canStartCustom}
-			onClearSelection={handleClearSelection}
-			onExitTournament={handleExitTournament}
-			onUndoMove={handleUndoMove}
-			onStartSelected={handleStartSelected}
-		/>
-	);
+	let dock: React.ReactNode;
+	if (phase === "results" && results) {
+		dock = (
+			<ResultsPanel
+				champions={results.champions}
+				rows={results.rows}
+				totalMatches={ts.totalMatches}
+				isMobile={isMobile}
+				onPlayAgain={handlePlayAgain}
+				onBackToPicks={handleExitTournament}
+			/>
+		);
+	} else if (phase === "duel" && duel) {
+		dock = (
+			<DuelStage
+				round={ts.round}
+				bracketStage={ts.bracketStage}
+				matchNumber={ts.matchNumber}
+				totalMatches={ts.totalMatches}
+				progress={ts.progress}
+				isPairMatch={duel.isPair}
+				left={duel.left}
+				right={duel.right}
+				leftElo={duel.leftElo}
+				rightElo={duel.rightElo}
+				votingSide={votingSide}
+				isVoting={ts.isVoting}
+				queue={duel.queue}
+				canUndo={ts.canUndo}
+				isMobile={isMobile}
+				onVote={onVoteSide}
+				onUndo={handleUndoMove}
+				onExit={handleExitTournament}
+			/>
+		);
+	} else if (phase === "setup") {
+		dock = (
+			<PicksPanel
+				picks={picks}
+				lockedIds={lockedIds}
+				onRemove={handleToggleName}
+				onClear={handleClearSelection}
+				onBrowse={() => setBrowserOpen(true)}
+				onStart={handleStartSelected}
+			/>
+		);
+	} else {
+		dock = (
+			<div className="flex flex-1 items-center justify-center p-6">
+				<Loading variant="spinner" text="Setting up matches..." />
+			</div>
+		);
+	}
 
 	return (
 		<div className="relative w-full min-h-screen overflow-hidden select-none flex flex-col">
-			{availableNames.length > 0 && (
-				<div className="absolute inset-0 w-full h-full overflow-hidden">
-					<DriftWall
-						items={driftWallItems}
-						onItemClick={handleItemClick}
-						onItemsBatchSelect={handleBatchSelectNames}
-						dockFooter={dockFooterControls}
-						tournamentStage={tournamentStageConfig}
-						columns={7}
-						tileWidth={150}
-						tileHeight={150}
-						gap={22}
-						radius={9999}
-						perspective={1200}
-						depth={120}
-						speed={22}
-						direction="up"
-						variance={0.45}
-						parallax={0.55}
-						pauseOnHover={true}
-						className="w-full h-full"
-					/>
-				</div>
-			)}
+			<div className="absolute inset-0 w-full h-full overflow-hidden">
+				<DriftWall
+					items={driftWallItems}
+					header={<AppHeader phase={phase} />}
+					dock={dock}
+					mode={phase === "setup" ? "dock" : "stage"}
+					pulseKey={phase === "setup" ? selectedIds.size : `${phase}-${ts.matchNumber}`}
+					onItemClick={handleItemClick}
+					onItemsBatchSelect={handleBatchSelectNames}
+					speed={22}
+					gap={22}
+					className="w-full h-full"
+				/>
+			</div>
+			<NameBrowser
+				open={browserOpen && phase !== "duel"}
+				names={availableNames}
+				selectedIds={selectedIds}
+				lockedIds={lockedIds}
+				onToggle={handleToggleName}
+				onSelectAll={handleSelectAll}
+				onClear={handleClearSelection}
+				onClose={() => setBrowserOpen(false)}
+			/>
 		</div>
 	);
 });

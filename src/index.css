@@ -25,7 +25,7 @@
 	--muted: 0.25 0.03 285;
 	--border: 0.31 0.035 285;
 	--accent: 0.68 0.18 350;
-	--accent-fg: 0.99 0.005 350;
+	--accent-fg: 0.17 0.03 285;
 	--secondary-accent: 0.76 0.12 165;
 	--success: 0.76 0.12 165;
 	--warning: 0.82 0.15 80;
@@ -40,7 +40,7 @@
 	--primary: oklch(var(--accent));
 	--primary-foreground: oklch(var(--accent-fg));
 	--secondary: oklch(var(--secondary-accent));
-	--secondary-foreground: oklch(var(--fg));
+	--secondary-foreground: oklch(0.17 0.03 285);
 	--muted-foreground: oklch(var(--fg) / 0.64);
 	--destructive: oklch(var(--error));
 	--destructive-foreground: white;
@@ -335,7 +335,7 @@
 	flex-grow: 1;
 	height: 100%;
 	min-height: clamp(520px, 72vh, 820px);
-	overflow: hidden;
+	overflow: clip;
 }
 
 .drift-wall__plane {
@@ -458,8 +458,7 @@
 .drift-wall__center-name {
 	fill: var(--dw-name-fill);
 	font-weight: 800;
-	letter-spacing: 0.025em;
-	text-transform: uppercase;
+	letter-spacing: 0.01em;
 	filter: drop-shadow(0 1px 3px var(--dw-text-shadow));
 	transition: fill 0.2s ease;
 }
@@ -594,4 +593,62 @@ img.img-fallback-applied {
 	background-color: var(--color-muted, rgba(255, 255, 255, 0.05));
 	padding: 2px;
 	border-radius: inherit;
+}
+
+/* ==========================================================================
+   SANCTUARY PANELS (dock / duel stage / results / name browser)
+   ========================================================================== */
+.sanctuary-panel {
+	border-radius: 32px;
+	border: 1px solid oklch(var(--accent) / 0.3);
+	background: linear-gradient(180deg, oklch(var(--surface) / 0.9), oklch(var(--bg) / 0.92));
+	box-shadow:
+		0 -6px 24px -4px oklch(var(--accent) / 0.16),
+		0 18px 48px -12px rgba(0, 0, 0, 0.6),
+		inset 0 1px 0 0 oklch(var(--accent) / 0.3);
+	backdrop-filter: blur(18px) saturate(1.4);
+	-webkit-backdrop-filter: blur(18px) saturate(1.4);
+}
+
+.dock-scroll {
+	scrollbar-width: thin;
+	scrollbar-color: oklch(var(--accent) / 0.45) transparent;
+	overscroll-behavior: contain;
+}
+
+.kbd {
+	display: inline-flex;
+	min-width: 1.5rem;
+	align-items: center;
+	justify-content: center;
+	border-radius: 6px;
+	border: 1px solid oklch(var(--fg) / 0.3);
+	background: oklch(var(--fg) / 0.08);
+	padding: 0 0.3rem;
+	font-family: ui-monospace, monospace;
+	font-size: 12px;
+	color: var(--foreground);
+}
+
+.drift-wall__tile:focus-visible .drift-wall__inner {
+	opacity: 1;
+	box-shadow:
+		0 0 0 3px var(--background),
+		0 0 0 6px var(--primary);
+}
+
+.duel-orb--left .glass-surface {
+	box-shadow:
+		inset 0 0 0 3px var(--primary),
+		0 0 28px -4px oklch(var(--accent) / 0.55);
+}
+.duel-orb--right .glass-surface {
+	box-shadow:
+		inset 0 0 0 3px var(--secondary),
+		0 0 28px -4px oklch(var(--secondary-accent) / 0.55);
+}
+.champion-banner .glass-surface {
+	box-shadow:
+		inset 0 0 0 3px var(--primary),
+		0 0 36px -2px oklch(var(--accent) / 0.6);
 }
