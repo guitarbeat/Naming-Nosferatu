@@ -61,7 +61,7 @@
     "@types/react-dom": "^19.2.3",
     "@types/web-app-manifest": "^1.0.9",
     "@vitejs/plugin-react": "^5.2.0",
-    "happy-dom": "^20.14.0",
+    "happy-dom": "^21.0.4",
     "knip": "^5.88.1",
     "tailwindcss": "4.3.2",
     "tsx": "^4.22.4",
