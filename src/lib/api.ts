@@ -1,5 +1,6 @@
 import { QueryClient, queryOptions } from "@tanstack/react-query";
 import { getStorageString, parseJsonValue, writeStorageJson } from "@/lib/storage";
+import { getSupabase, isUuid, SUPABASE_TIMEOUT_MS } from "@/lib/supabase";
 import { DEFAULT_SAMPLE_NAMES } from "@/lib/utils";
 import type { NameItem } from "@/types";
 
@@ -22,7 +23,7 @@ export const SUPABASE_UNAVAILABLE_MSG = "Database is unavailable. Running in loc
 /* ==========================================================================
    Names API Types & Queries
    ========================================================================== */
-type NamesDataSource = "local";
+type NamesDataSource = "local" | "supabase";
 
 interface NamesQueryResult {
 	names: NameItem[];
@@ -114,7 +115,87 @@ const namesQueryKeys = {
 	list: (includeHidden: boolean) => [...namesQueryKeys.lists(), { includeHidden }] as const,
 } as const;
 
+interface CatNameRow {
+	id: string;
+	name: string;
+	description: string | null;
+	pronunciation: string | null;
+	avg_rating: number | string | null;
+	is_active: boolean | null;
+	is_hidden: boolean;
+	locked_in: boolean;
+	sort_order: number | null;
+	global_wins: number;
+	global_losses: number;
+	created_at: string | null;
+	status: NameItem["status"] | null;
+}
+
+const CAT_NAME_COLUMNS =
+	"id,name,description,pronunciation,avg_rating,is_active,is_hidden,locked_in,sort_order,global_wins,global_losses,created_at,status";
+
+function mapCatNameRow(row: CatNameRow): NameItem {
+	const rating = Math.round(Number(row.avg_rating ?? 1500)) || 1500;
+	return {
+		id: row.id,
+		name: row.name,
+		description: row.description ?? "",
+		pronunciation: row.pronunciation ?? undefined,
+		avgRating: rating,
+		avg_rating: rating,
+		isHidden: row.is_hidden,
+		is_hidden: row.is_hidden,
+		isActive: row.is_active ?? true,
+		is_active: row.is_active ?? true,
+		lockedIn: row.locked_in,
+		locked_in: row.locked_in,
+		sortOrder: row.sort_order ?? 0,
+		sort_order: row.sort_order ?? 0,
+		wins: row.global_wins,
+		losses: row.global_losses,
+		createdAt: row.created_at,
+		created_at: row.created_at,
+		status: row.status ?? "candidate",
+	};
+}
+
+/** Loads names from Supabase. Returns null when unconfigured, unreachable, or empty. */
+async function fetchSupabaseNames(includeHidden: boolean): Promise<NameItem[] | null> {
+	const supabase = getSupabase();
+	if (!supabase) {
+		return null;
+	}
+	try {
+		let query = supabase
+			.from("cat_names")
+			.select(CAT_NAME_COLUMNS)
+			.eq("is_deleted", false)
+			.eq("is_active", true);
+		if (!includeHidden) {
+			query = query.eq("is_hidden", false);
+		}
+		const { data, error } = await query
+			.order("sort_order", { ascending: true })
+			.order("name", { ascending: true })
+			.abortSignal(AbortSignal.timeout(SUPABASE_TIMEOUT_MS));
+		if (error || !data || data.length === 0) {
+			if (error) {
+				console.warn(SUPABASE_UNAVAILABLE_MSG, error.message);
+			}
+			return null;
+		}
+		return deduplicateNamesList((data as CatNameRow[]).map(mapCatNameRow));
+	} catch (e) {
+		console.warn(SUPABASE_UNAVAILABLE_MSG, e);
+		return null;
+	}
+}
+
 async function fetchNames(includeHidden: boolean): Promise<NamesQueryResult> {
+	const remote = await fetchSupabaseNames(includeHidden);
+	if (remote) {
+		return { names: remote, source: "supabase" };
+	}
 	const all = getStoredNames();
 	const names = includeHidden ? all : all.filter((n) => !n.isHidden && !n.is_hidden);
 	return { names, source: "local" };
@@ -144,13 +225,62 @@ interface TournamentMatchRatingParams {
 }
 
 export const ratingsAPI = {
-	applyTournamentMatch: async (_params: TournamentMatchRatingParams) => Promise.resolve(),
+	applyTournamentMatch: async (params: TournamentMatchRatingParams) => {
+		const supabase = getSupabase();
+		const userName = params.userName?.trim();
+		const left = params.leftNameIds ?? [];
+		const right = params.rightNameIds ?? [];
+		if (
+			!supabase ||
+			!userName ||
+			userName === "anonymous" ||
+			left.length === 0 ||
+			right.length === 0 ||
+			![...left, ...right].every(isUuid) ||
+			(params.winnerSide !== "left" && params.winnerSide !== "right" && params.winnerSide !== "tie")
+		) {
+			return;
+		}
+		const { error } = await supabase
+			.rpc("apply_tournament_match_elo", {
+				p_user_name: userName,
+				p_left_name_ids: left,
+				p_right_name_ids: right,
+				p_winner_side: params.winnerSide,
+			})
+			.abortSignal(AbortSignal.timeout(SUPABASE_TIMEOUT_MS));
+		if (error) {
+			console.warn("Failed to record match remotely:", error.message);
+		}
+	},
 	saveRatings: async (
 		userId: string,
 		ratings: Record<string, { rating: number; wins: number; losses: number }>,
+		userName?: string,
 	) => {
 		if (typeof window === "undefined") {
 			return;
+		}
+		const supabase = getSupabase();
+		const remoteUser = userName?.trim();
+		if (supabase && remoteUser && remoteUser !== "anonymous") {
+			const payload = Object.entries(ratings)
+				.filter(([nameId]) => isUuid(nameId))
+				.map(([nameId, r]) => ({
+					nameId,
+					rating: Math.min(2400, Math.max(800, Math.round(r.rating))),
+					wins: r.wins ?? 0,
+					losses: r.losses ?? 0,
+				}))
+				.slice(0, 200);
+			if (payload.length > 0) {
+				const { error } = await supabase
+					.rpc("save_user_ratings", { p_user_name: remoteUser, p_ratings: payload })
+					.abortSignal(AbortSignal.timeout(SUPABASE_TIMEOUT_MS));
+				if (error) {
+					console.warn("Failed to save ratings remotely:", error.message);
+				}
+			}
 		}
 		try {
 			writeStorageJson(`nosferatu-ratings-${userId}`, ratings);

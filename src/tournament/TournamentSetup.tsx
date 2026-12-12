@@ -627,7 +627,7 @@ export function TournamentSetup() {
 
 	const saveRatingsMutation = useMutation({
 		mutationFn: ({ userId, ratings }: { userId: string; ratings: Record<string, RatingData> }) =>
-			ratingsAPI.saveRatings(userId, ratings),
+			ratingsAPI.saveRatings(userId, ratings, userName || undefined),
 		onError: (error) => {
 			console.error("Tournament ratings save failed:", error);
 		},
