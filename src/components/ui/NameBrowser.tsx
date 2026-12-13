@@ -1,4 +1,4 @@
-import { Lock, Search, X } from "lucide-react";
+import { Check, Lock, Search, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { formatDisplayName } from "@/lib/utils";
 import type { NameItem } from "@/types";
@@ -80,7 +80,7 @@ export function NameBrowser({
 				<div className="flex items-center justify-between gap-2 px-4 pt-4 sm:px-5">
 					<h2 id="browser-heading" className="font-display text-lg font-bold text-foreground">
 						All names{" "}
-						<span className="font-mono text-sm text-primary">
+						<span className="text-sm font-semibold tabular-nums text-primary">
 							{pickedCount}/{names.length} picked
 						</span>
 					</h2>
@@ -99,10 +99,13 @@ export function NameBrowser({
 						<span className="sr-only">Search names</span>
 						<input
 							ref={inputRef}
+							type="search"
 							value={query}
 							onChange={(e) => setQuery(e.target.value)}
 							placeholder="Search names or meanings"
-							className="h-10 flex-1 bg-transparent text-sm text-foreground placeholder:text-foreground/60 focus:outline-none"
+							autoComplete="off"
+							spellCheck={false}
+							className="h-10 flex-1 bg-transparent text-base text-foreground placeholder:text-foreground/60 focus:outline-none"
 						/>
 					</label>
 				</div>
@@ -122,9 +125,9 @@ export function NameBrowser({
 								>
 									<span
 										aria-hidden="true"
-										className={`mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border-2 text-[12px] font-black ${picked ? "border-primary bg-primary text-primary-foreground" : "border-foreground/40"}`}
+										className={`mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border-2 ${picked ? "border-primary bg-primary text-primary-foreground" : "border-foreground/40"}`}
 									>
-										{picked ? "✓" : ""}
+										{picked && <Check className="size-3.5" strokeWidth={3.5} />}
 									</span>
 									<span className="min-w-0 flex-1">
 										<span className="flex items-center gap-1.5 font-display text-sm font-bold text-foreground">
@@ -136,7 +139,7 @@ export function NameBrowser({
 											)}
 										</span>
 										{n.description && (
-											<span className="block text-xs leading-snug text-foreground/80">
+											<span className="block text-sm leading-snug text-pretty text-foreground/80">
 												{n.description}
 											</span>
 										)}
@@ -146,8 +149,8 @@ export function NameBrowser({
 						);
 					})}
 					{filtered.length === 0 && (
-						<li className="py-6 text-center text-sm text-foreground/80">
-							No names match “{query}”.
+						<li className="py-6 text-center text-sm text-foreground/80 sm:col-span-2">
+							No names match “{query}”. Try a shorter search or a word from its meaning.
 						</li>
 					)}
 				</ul>

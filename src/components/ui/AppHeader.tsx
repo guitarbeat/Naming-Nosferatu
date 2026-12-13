@@ -8,8 +8,8 @@ interface AppHeaderProps {
 
 const INSTRUCTIONS: Record<AppHeaderProps["phase"], string> = {
 	setup: "Tap floating names to pick them, tap a pick to remove, then Start a bracket.",
-	duel: "Pick the name you like more — tap a side.",
-	results: "Your champion is crowned! Play the same bracket again or change your picks.",
+	duel: "Pick the name you like more.",
+	results: "Bracket complete. Play it again or change your picks.",
 };
 
 function PlayerNamePill({ editable }: { editable: boolean }) {
@@ -50,7 +50,7 @@ function PlayerNamePill({ editable }: { editable: boolean }) {
 					}}
 					maxLength={30}
 					placeholder="Your name"
-					className="h-9 w-32 bg-transparent text-sm text-foreground placeholder:text-foreground/60 focus:outline-none sm:w-40"
+					className="h-9 w-32 bg-transparent text-base text-foreground placeholder:text-foreground/60 focus:outline-none sm:w-40"
 				/>
 				<button
 					type="submit"
@@ -125,15 +125,8 @@ export function AppHeader({ phase }: AppHeaderProps) {
 				<h1 className="font-display text-2xl font-black leading-none tracking-tight text-foreground drop-shadow sm:text-3xl">
 					Name <span className="text-primary">Nosferatu</span>
 				</h1>
-				<p className="mt-1.5 max-w-xl text-[13px] leading-snug text-foreground/85 sm:text-sm">
-					{phase === "duel" ? (
-						<>
-							Pick the name you like more — tap a side
-							<span className="keyboard-hint">, or press ← / → (U to undo)</span>.
-						</>
-					) : (
-						INSTRUCTIONS[phase]
-					)}
+				<p className="mt-1.5 max-w-xl text-sm leading-snug text-pretty text-foreground/85 sm:text-base">
+					{INSTRUCTIONS[phase]}
 				</p>
 			</div>
 			<div className="shrink-0">

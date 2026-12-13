@@ -21,6 +21,10 @@ interface ResultsPanelProps {
 	onBackToPicks: () => void;
 }
 
+function pluralize(count: number, singular: string, plural = `${singular}s`) {
+	return `${count} ${count === 1 ? singular : plural}`;
+}
+
 export function ResultsPanel({
 	champions,
 	rows,
@@ -58,20 +62,19 @@ export function ResultsPanel({
 						))}
 					</div>
 					<div className="min-w-0">
-						<p className="flex items-center justify-center gap-1.5 text-xs font-bold tracking-wider text-primary uppercase sm:justify-start">
-							<Trophy className="size-4" aria-hidden="true" /> Champion
-						</p>
 						<h2
 							id="results-heading"
 							ref={headingRef}
 							tabIndex={-1}
-							className="mt-1 break-words font-display text-3xl font-black leading-tight text-foreground focus:outline-none sm:text-4xl"
+							className="flex items-center justify-center gap-2 break-words font-display text-3xl leading-tight font-black text-balance text-foreground focus:outline-none sm:justify-start sm:text-4xl"
 						>
+							<Trophy className="size-6 shrink-0 text-primary sm:size-7" aria-hidden="true" />
+							<span className="sr-only">Champion: </span>
 							{champLabel}
 						</h2>
 						{champions.map((c) =>
 							c.description ? (
-								<p key={c.id} className="mt-1 text-sm text-foreground/85">
+								<p key={c.id} className="mt-1 text-base text-pretty text-foreground/85">
 									{champions.length > 1 && (
 										<strong className="font-semibold">{formatDisplayName(c.name)}: </strong>
 									)}
@@ -79,27 +82,31 @@ export function ResultsPanel({
 								</p>
 							) : null,
 						)}
-						<p className="mt-1.5 text-xs text-foreground/75">
-							{totalMatches} matches · {rows.length} names
+						<p className="mt-1.5 text-sm text-foreground/80">
+							Crowned after {pluralize(totalMatches, "match", "matches")} ·{" "}
+							{pluralize(rows.length, "name")}
 						</p>
 					</div>
 				</div>
 
-				<div className="mt-4 flex items-baseline justify-between gap-2">
-					<h3 className="font-display text-base font-bold text-foreground">Final rankings</h3>
-					<span className="text-xs text-foreground/75">
-						<span className="text-primary">●</span> champion ·{" "}
-						<span className="text-secondary">●</span> podium
+				<div className="mt-5 flex items-baseline justify-between gap-2">
+					<h3 className="font-display text-lg font-bold text-foreground">Final rankings</h3>
+					<span className="flex items-center gap-3 text-sm text-foreground/80">
+						<span className="inline-flex items-center gap-1.5">
+							<span className="size-2 rounded-full bg-primary" aria-hidden="true" /> Champion
+						</span>
+						<span className="inline-flex items-center gap-1.5">
+							<span className="size-2 rounded-full bg-secondary" aria-hidden="true" /> Podium
+						</span>
 					</span>
 				</div>
-				<ol className="mt-2 flex flex-col gap-1.5" aria-label="Final rankings">
+				<ol
+					className="mt-2 flex flex-col divide-y divide-foreground/12"
+					aria-label="Final rankings"
+				>
 					{rows.map((r) => {
 						const tone =
-							r.rank === 1
-								? "border-primary/50 bg-primary/10"
-								: r.rank <= 3
-									? "border-secondary/45 bg-secondary/8"
-									: "border-foreground/12 bg-background/40";
+							r.rank === 1 ? "bg-primary/10" : r.rank <= 3 ? "bg-secondary/8" : "bg-transparent";
 						const badge =
 							r.rank === 1
 								? "bg-primary text-primary-foreground"
@@ -107,12 +114,9 @@ export function ResultsPanel({
 									? "bg-secondary text-secondary-foreground"
 									: "bg-foreground/15 text-foreground";
 						return (
-							<li
-								key={r.id}
-								className={`flex items-center gap-3 rounded-2xl border px-3 py-2 ${tone}`}
-							>
+							<li key={r.id} className={`flex items-center gap-3 px-2 py-2.5 sm:px-3 ${tone}`}>
 								<span
-									className={`flex h-7 min-w-9 shrink-0 items-center justify-center rounded-full px-2 font-mono text-sm font-bold ${badge}`}
+									className={`flex h-7 min-w-9 shrink-0 items-center justify-center rounded-full px-2 text-sm font-bold tabular-nums ${badge}`}
 								>
 									#{r.rank}
 								</span>
@@ -121,12 +125,12 @@ export function ResultsPanel({
 										{formatDisplayName(r.name)}
 									</p>
 									{r.description && (
-										<p className="line-clamp-2 text-xs leading-snug text-foreground/80">
+										<p className="line-clamp-2 text-sm leading-snug text-pretty text-foreground/80">
 											{r.description}
 										</p>
 									)}
 								</div>
-								<span className="shrink-0 font-mono text-xs text-foreground/85">
+								<span className="shrink-0 text-sm tabular-nums text-foreground/85">
 									Elo {Math.round(r.elo)}
 								</span>
 							</li>
@@ -139,7 +143,7 @@ export function ResultsPanel({
 					<ListRestart className="size-4" aria-hidden="true" /> Back to picks
 				</button>
 				<button type="button" onClick={onPlayAgain} className={btnPrimary}>
-					<RotateCcw className="size-4" aria-hidden="true" /> New Bracket
+					<RotateCcw className="size-4" aria-hidden="true" /> New bracket
 				</button>
 			</div>
 		</section>

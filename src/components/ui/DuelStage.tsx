@@ -1,5 +1,5 @@
-import { Undo2, X } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { ArrowLeft, ArrowRight, Check, Undo2, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { NameOrb } from "@/components/GlassEffects";
 import { formatDisplayName } from "@/lib/utils";
 import { btnDanger, btnGhost } from "./dockStyles";
@@ -30,6 +30,9 @@ interface DuelStageProps {
 	onUndo: () => void;
 	onExit: () => void;
 }
+
+/** How long "Exit bracket" stays armed for a confirming second tap. */
+const EXIT_CONFIRM_MS = 4000;
 
 export function getRoundLabel(round: number, stage: string) {
 	const s = (stage || "").trim();
@@ -63,6 +66,7 @@ function DuelSide({
 	const isLeft = side === "left";
 	const label = members.map((m) => formatDisplayName(m.name)).join(" + ");
 	const orbSize = isPairMatch ? (isMobile ? 54 : 128) : isMobile ? 112 : 176;
+	const SideArrow = isLeft ? ArrowLeft : ArrowRight;
 	return (
 		<button
 			type="button"
@@ -70,16 +74,28 @@ function DuelSide({
 			disabled={disabled}
 			aria-label={`Vote ${isLeft ? "left" : "right"}: ${label}`}
 			aria-keyshortcuts={isLeft ? "ArrowLeft" : "ArrowRight"}
-			className={`duel-side group relative flex min-w-0 flex-1 flex-col items-center gap-2 rounded-3xl border-2 px-1.5 py-3 text-center transition-all duration-200 focus-visible:outline-none focus-visible:ring-4 sm:gap-3 sm:px-4 sm:py-5 ${
+			className={`duel-side group relative flex min-w-0 flex-1 flex-col items-center gap-2 rounded-3xl border-2 px-1.5 py-3 text-center transition-[background-color,border-color,opacity,transform] duration-200 ease-[var(--ease-out-expo)] focus-visible:outline-none focus-visible:ring-4 sm:gap-3 sm:px-4 sm:py-5 ${
 				isLeft
 					? "border-primary/45 focus-visible:ring-primary/70 hover:border-primary hover:bg-primary/10"
 					: "border-secondary/45 focus-visible:ring-secondary/70 hover:border-secondary hover:bg-secondary/10"
-			} ${isWinner ? (isLeft ? "scale-[1.03] border-primary bg-primary/20" : "scale-[1.03] border-secondary bg-secondary/20") : "bg-background/35"} ${dimmed ? "opacity-50" : ""}`}
+			} ${isWinner ? (isLeft ? "motion-safe:scale-[1.03] border-primary bg-primary/20" : "motion-safe:scale-[1.03] border-secondary bg-secondary/20") : "bg-background/35"} ${dimmed ? "opacity-50" : ""}`}
 		>
 			<span
-				className={`text-xs font-bold tracking-wider uppercase ${isLeft ? "text-primary" : "text-secondary"}`}
+				className={`inline-flex items-center gap-1 text-sm font-semibold ${isLeft ? "text-primary" : "text-secondary"}`}
 			>
-				{isWinner ? "★ Winner!" : isLeft ? "← Left" : "Right →"}
+				{isWinner ? (
+					<>
+						<Check className="size-4" aria-hidden="true" /> Your pick
+					</>
+				) : isLeft ? (
+					<>
+						<SideArrow className="size-4" aria-hidden="true" /> Left
+					</>
+				) : (
+					<>
+						Right <SideArrow className="size-4" aria-hidden="true" />
+					</>
+				)}
 			</span>
 			<div className="relative flex items-center justify-center">
 				{members.map((m, idx) => (
@@ -100,7 +116,7 @@ function DuelSide({
 					</div>
 				))}
 			</div>
-			<span className="font-display text-lg font-extrabold leading-tight text-foreground sm:text-2xl">
+			<span className="font-display text-lg font-extrabold leading-tight text-balance text-foreground sm:text-2xl">
 				{label}
 			</span>
 			<div className="flex w-full flex-col gap-0.5">
@@ -108,7 +124,7 @@ function DuelSide({
 					m.description ? (
 						<span
 							key={m.id}
-							className="line-clamp-2 text-xs leading-snug text-foreground/80 sm:text-sm"
+							className="line-clamp-3 text-sm leading-snug text-pretty text-foreground/85"
 						>
 							{isPairMatch && (
 								<strong className="font-semibold text-foreground">
@@ -121,7 +137,7 @@ function DuelSide({
 				)}
 			</div>
 			{typeof elo === "number" && (
-				<span className="rounded-full border border-foreground/20 bg-background/60 px-2.5 py-0.5 font-mono text-xs text-foreground/85">
+				<span className="rounded-full border border-foreground/20 bg-background/60 px-2.5 py-0.5 text-sm tabular-nums text-foreground/85">
 					Elo {Math.round(elo)}
 				</span>
 			)}
@@ -131,11 +147,28 @@ function DuelSide({
 
 export function DuelStage(props: DuelStageProps) {
 	const headingRef = useRef<HTMLHeadingElement>(null);
+	const [confirmingExit, setConfirmingExit] = useState(false);
 	useEffect(() => {
 		headingRef.current?.focus({ preventScroll: true });
 	}, []);
+	useEffect(() => {
+		if (!confirmingExit) {
+			return;
+		}
+		const timer = window.setTimeout(() => setConfirmingExit(false), EXIT_CONFIRM_MS);
+		return () => window.clearTimeout(timer);
+	}, [confirmingExit]);
 
 	const { votingSide, isVoting } = props;
+	// Exiting throws away every vote so far, so the first tap only arms the button.
+	const handleExit = () => {
+		if (!confirmingExit) {
+			setConfirmingExit(true);
+			return;
+		}
+		setConfirmingExit(false);
+		props.onExit();
+	};
 	return (
 		<section aria-labelledby="duel-heading" className="flex min-h-0 flex-1 flex-col">
 			<div className="flex flex-col gap-2 px-4 pt-3 sm:px-6 sm:pt-4">
@@ -154,7 +187,7 @@ export function DuelStage(props: DuelStageProps) {
 								Pair match (2v2)
 							</span>
 						)}
-						<span className="font-mono font-semibold tabular-nums text-foreground/90">
+						<span className="font-semibold tabular-nums text-foreground/90">
 							Match {props.matchNumber} of {props.totalMatches}
 						</span>
 					</div>
@@ -168,7 +201,7 @@ export function DuelStage(props: DuelStageProps) {
 					aria-valuemax={100}
 				>
 					<div
-						className="h-full rounded-full bg-gradient-to-r from-primary to-secondary transition-all duration-300"
+						className="h-full rounded-full bg-primary transition-[width] duration-300 ease-[var(--ease-out-expo)]"
 						style={{ width: `${Math.max(4, props.progress)}%` }}
 					/>
 				</div>
@@ -211,7 +244,7 @@ export function DuelStage(props: DuelStageProps) {
 
 			{props.queue.length > 0 && (
 				<div className="px-4 pb-2 sm:px-6">
-					<h3 className="mb-1.5 text-xs font-bold tracking-wider text-foreground/85 uppercase">
+					<h3 className="mb-1.5 text-sm font-semibold text-foreground/85">
 						Up next · {props.queue.length} waiting
 					</h3>
 					<ul
@@ -221,7 +254,7 @@ export function DuelStage(props: DuelStageProps) {
 						{props.queue.map((q) => (
 							<li
 								key={q.id}
-								className="shrink-0 rounded-full border border-primary/35 bg-background/60 px-3 py-1 text-xs font-semibold text-foreground"
+								className="shrink-0 rounded-full border border-primary/35 bg-background/60 px-3 py-1 text-sm font-semibold text-foreground"
 							>
 								{formatDisplayName(q.name)}
 							</li>
@@ -231,7 +264,7 @@ export function DuelStage(props: DuelStageProps) {
 			)}
 
 			<div className="flex items-center justify-between gap-2 border-t border-foreground/12 bg-background/45 px-4 py-2.5 sm:px-6">
-				<span className="hidden text-sm text-foreground/80 sm:inline">
+				<span className="keyboard-hint text-sm text-foreground/80">
 					Press <kbd className="kbd">←</kbd> / <kbd className="kbd">→</kbd> to vote,{" "}
 					<kbd className="kbd">U</kbd> to undo
 				</span>
@@ -246,9 +279,17 @@ export function DuelStage(props: DuelStageProps) {
 					>
 						<Undo2 className="size-4" aria-hidden="true" /> Undo
 					</button>
-					<button type="button" onClick={props.onExit} className={btnDanger}>
-						<X className="size-4" aria-hidden="true" /> Exit bracket
+					<button
+						type="button"
+						onClick={handleExit}
+						className={`${btnDanger} ${confirmingExit ? "border-destructive bg-destructive/30" : ""}`}
+					>
+						<X className="size-4" aria-hidden="true" />
+						{confirmingExit ? "Tap again to exit" : "Exit bracket"}
 					</button>
+					<span className="sr-only" aria-live="polite">
+						{confirmingExit ? "Exiting discards your votes so far. Press again to confirm." : ""}
+					</span>
 				</div>
 			</div>
 		</section>

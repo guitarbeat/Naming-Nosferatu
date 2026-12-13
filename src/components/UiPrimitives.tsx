@@ -14,7 +14,7 @@ type ButtonVariant = "primary" | "danger" | "ghost" | "outline" | "flat" | "glas
 type ButtonSize = "small" | "medium" | "large" | "icon";
 
 const baseButtonClass =
-	"inline-flex items-center justify-center gap-2.5 whitespace-nowrap shrink-0 font-medium tracking-wide rounded-full transition-transform transition-opacity duration-200 ease-spring focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:shrink-0 select-none";
+	"inline-flex items-center justify-center gap-2.5 whitespace-nowrap shrink-0 font-medium tracking-wide rounded-full transition-transform transition-opacity duration-200 ease-[var(--ease-out-expo)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:shrink-0 select-none";
 
 const variantClasses: Record<ButtonVariant, string> = {
 	primary:

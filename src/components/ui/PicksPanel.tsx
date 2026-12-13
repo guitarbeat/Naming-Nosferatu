@@ -1,8 +1,8 @@
-import { List, Lock, Play, X } from "lucide-react";
+import { ChevronDown, List, Lock, Play, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { formatDisplayName } from "@/lib/utils";
 import type { NameItem } from "@/types";
-import { btnGhost, btnPrimary } from "./dockStyles";
+import { btnGhost, btnGhostCompact, btnPrimary } from "./dockStyles";
 
 interface PicksPanelProps {
 	picks: NameItem[];
@@ -52,14 +52,20 @@ export function PicksPanel({
 	return (
 		<section aria-labelledby="picks-heading" className="flex min-h-0 flex-1 flex-col">
 			<div className="flex items-center justify-between gap-2 px-4 pt-3 sm:px-5">
-				<div className="flex min-w-0 items-baseline gap-2">
+				<div className="flex min-w-0 items-center gap-2">
 					<h2
 						id="picks-heading"
 						className="font-display text-base font-bold text-foreground sm:text-lg"
 					>
 						Your picks
 					</h2>
-					<span className="font-mono text-sm font-bold tabular-nums text-primary">{count}</span>
+					<span
+						className="min-w-6 rounded-full bg-primary/15 px-2 py-0.5 text-center text-sm font-bold tabular-nums text-primary"
+						role="img"
+						aria-label={`${count} picked`}
+					>
+						{count}
+					</span>
 					{lockedCount > 0 && (
 						<span
 							className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-primary/35 bg-primary/10 px-2 py-0.5 text-xs font-semibold text-foreground/90"
@@ -72,11 +78,7 @@ export function PicksPanel({
 						</span>
 					)}
 				</div>
-				<button
-					type="button"
-					onClick={onBrowse}
-					className={`${btnGhost} min-h-9 px-3 text-xs sm:text-sm`}
-				>
+				<button type="button" onClick={onBrowse} className={btnGhostCompact}>
 					<List className="size-4" aria-hidden="true" />
 					Browse all names
 				</button>
@@ -87,7 +89,7 @@ export function PicksPanel({
 					<ul
 						ref={listRef}
 						onScroll={updateScrollCue}
-						className="dock-scroll grid min-h-0 flex-1 auto-rows-min grid-cols-3 gap-2 overflow-y-auto px-4 pb-1 sm:grid-cols-4 sm:px-5 md:grid-cols-5 lg:grid-cols-6"
+						className="dock-scroll grid min-h-0 flex-1 auto-rows-min grid-cols-2 gap-2 overflow-y-auto px-4 pb-1 sm:grid-cols-4 sm:px-5 md:grid-cols-5 lg:grid-cols-6"
 						aria-label="Picked names"
 					>
 						{picks.map((p) => {
@@ -104,7 +106,7 @@ export function PicksPanel({
 											locked ? `${label} — locked in, always in the bracket` : `Remove ${label}`
 										}
 										title={locked ? "Locked in — always in the bracket" : `Remove ${label}`}
-										className={`pick-card group relative flex h-full min-h-14 w-full flex-col items-start justify-center rounded-2xl border px-2.5 py-1.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+										className={`pick-card group relative flex h-full min-h-11 w-full sm:min-h-14 flex-col items-start justify-center rounded-2xl border px-2.5 py-1.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
 											locked
 												? "cursor-default border-primary/45 bg-primary/12"
 												: "border-primary/35 bg-background/55 hover:border-primary hover:bg-primary/15"
@@ -127,7 +129,7 @@ export function PicksPanel({
 											)}
 										</span>
 										{p.description && (
-											<span className="line-clamp-1 w-full text-xs leading-tight text-foreground/75">
+											<span className="hidden w-full line-clamp-1 text-[13px] leading-tight text-foreground/75 sm:block">
 												{p.description}
 											</span>
 										)}
@@ -142,7 +144,9 @@ export function PicksPanel({
 							moreBelow ? "opacity-100" : "opacity-0"
 						}`}
 					>
-						<span className="text-xs font-semibold text-foreground/80">More ↓</span>
+						<span className="inline-flex items-center gap-1 text-sm font-semibold text-foreground/80">
+							More <ChevronDown className="size-4" aria-hidden="true" />
+						</span>
 					</div>
 				</div>
 			)}
@@ -175,7 +179,7 @@ export function PicksPanel({
 					</button>
 					<button type="button" onClick={onStart} disabled={!canStart} className={btnPrimary}>
 						<Play className="size-4 fill-current" aria-hidden="true" />
-						Start · {count}
+						Start bracket
 					</button>
 				</div>
 			</div>

@@ -14,7 +14,7 @@ export const MagicToggle = memo(function MagicToggle({ viewMode, setViewMode }: 
 			aria-label="View mode"
 		>
 			<div
-				className="absolute top-0.5 bottom-0.5 w-[50%] rounded-lg bg-card text-foreground shadow-xs font-semibold transition-transform duration-200 ease-spring"
+				className="absolute top-0.5 bottom-0.5 w-[50%] rounded-lg bg-card text-foreground shadow-xs font-semibold transition-transform duration-200 ease-[var(--ease-out-expo)]"
 				style={{
 					transform: `translateX(${viewMode === "tree" ? "2px" : "calc(100% - 2px)"})`,
 				}}
