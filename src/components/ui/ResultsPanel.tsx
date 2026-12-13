@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react";
 import { NameOrb } from "@/components/GlassEffects";
 import { formatDisplayName } from "@/lib/utils";
 import { btnGhost, btnPrimary } from "./dockStyles";
+import { PortraitKeepsake } from "./PortraitKeepsake";
 
 export interface LeaderboardRow {
 	id: string;
@@ -88,6 +89,7 @@ export function ResultsPanel({
 								</div>
 							))}
 						</div>
+						{champions[0] && <PortraitKeepsake name={champions[0].name} />}
 					</div>
 					<h2
 						id="results-heading"

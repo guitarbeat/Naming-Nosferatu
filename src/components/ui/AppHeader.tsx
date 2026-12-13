@@ -1,6 +1,8 @@
 import { Check, User, X } from "lucide-react";
 import { type FormEvent, useState } from "react";
+import { PORTRAIT_AVATAR } from "@/lib/portraits";
 import useAppStore from "@/store";
+import { PortraitLightbox, usePortraitViewer } from "./PortraitLightbox";
 
 interface AppHeaderProps {
 	phase: "setup" | "duel" | "results";
@@ -118,13 +120,38 @@ function PlayerNamePill({ editable }: { editable: boolean }) {
 	);
 }
 
+function PortraitMedallion() {
+	const open = usePortraitViewer((s) => s.open);
+	return (
+		<button
+			type="button"
+			onClick={() => open(0)}
+			aria-label="Open kitten portrait gallery"
+			aria-haspopup="dialog"
+			className="portrait-medallion -my-1 relative size-9 shrink-0 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background before:absolute before:-inset-1.5 before:content-[''] sm:-my-0.5 sm:size-12"
+		>
+			<img
+				src={PORTRAIT_AVATAR}
+				alt=""
+				width={96}
+				height={96}
+				decoding="async"
+				className="portrait-medallion__img size-full rounded-full border-2 border-primary/80 object-cover"
+			/>
+		</button>
+	);
+}
+
 export function AppHeader({ phase }: AppHeaderProps) {
 	return (
 		<header className="flex w-full items-start justify-between gap-3 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-2 sm:px-7 sm:pt-5">
 			<div className="min-w-0 pointer-events-auto">
-				<h1 className="whitespace-nowrap font-display text-[1.75rem] font-black leading-none tracking-[-0.02em] text-foreground drop-shadow sm:text-[2.75rem]">
-					Name <span className="text-primary">Nosferatu</span>
-				</h1>
+				<div className="flex items-center gap-2.5 sm:gap-3.5">
+					<PortraitMedallion />
+					<h1 className="whitespace-nowrap font-display text-[1.75rem] font-black leading-none tracking-[-0.02em] text-foreground drop-shadow sm:text-[2.75rem]">
+						Name <span className="text-primary">Nosferatu</span>
+					</h1>
+				</div>
 				<p className="mt-1.5 max-w-xl text-sm leading-snug text-pretty text-foreground/85 sm:text-base">
 					{INSTRUCTIONS[phase]}
 				</p>
@@ -132,6 +159,7 @@ export function AppHeader({ phase }: AppHeaderProps) {
 			<div className="shrink-0">
 				<PlayerNamePill editable={phase === "setup"} />
 			</div>
+			<PortraitLightbox />
 		</header>
 	);
 }
