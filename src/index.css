@@ -3203,3 +3203,30 @@ li:nth-child(4n + 4) > .pick-card {
 [data-theme="day"] .reorder-btn[aria-disabled="true"] {
 	color: rgba(35, 19, 43, 0.7);
 }
+
+/* Pass 9: phone clarity. Thicker bracket progress, and the waiting queue
+   steps aside on short phones so both contenders fit without scrolling. */
+@media (max-width: 639px) {
+	:root .bracket-tick {
+		height: 6px;
+	}
+}
+@media (max-width: 639px) and (max-height: 799px) {
+	.duel-queue {
+		display: none;
+	}
+}
+/* The masthead's spans carry their own rem sizes; give the h1 itself the
+   display size so the heading scale reads as a real step above body copy. */
+.masthead__title {
+	font-size: 1.9rem;
+}
+/* Narrow phones (360px class): shrink the masthead so it clears the player pill. */
+@media (max-width: 379px) {
+	:root .masthead__name {
+		font-size: 1.5rem;
+	}
+	:root .masthead__pre {
+		font-size: 0.9rem;
+	}
+}

@@ -178,11 +178,11 @@ export function ResultsPanel({
 					: "";
 	const champLabel = champions.map((c) => formatDisplayName(c.name)).join(" & ") || "—";
 	const isPair = champions.length > 1;
-	const orbSize = isPair ? (isMobile ? 92 : 128) : isMobile ? 132 : 176;
+	const orbSize = isPair ? (isMobile ? 84 : 128) : isMobile ? 112 : 176;
 	return (
 		<section aria-labelledby="results-heading" className="flex min-h-0 flex-1 flex-col">
 			<div className="dock-scroll min-h-0 flex-1 overflow-y-auto lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:overflow-hidden">
-				<div className="champion-stage certificate relative flex flex-col items-center justify-center px-4 pt-6 pb-5 text-center sm:px-8 lg:min-h-0 lg:py-8">
+				<div className="champion-stage certificate relative flex flex-col items-center justify-center px-4 pt-5 pb-4 text-center sm:px-8 sm:pt-6 sm:pb-5 lg:min-h-0 lg:py-8">
 					<CatConfetti />
 					<span className="certificate__seal" aria-hidden="true">
 						<svg viewBox="0 0 100 100" focusable="false">
@@ -223,7 +223,7 @@ export function ResultsPanel({
 						id="results-heading"
 						ref={headingRef}
 						tabIndex={-1}
-						className="champion-name mt-4 flex max-w-full items-center justify-center gap-3 font-display text-4xl leading-[1.05] font-black tracking-[-0.02em] text-balance break-words text-foreground focus:outline-none sm:text-6xl"
+						className="champion-name mt-4 flex max-w-full items-center justify-center gap-3 font-display text-3xl leading-[1.05] font-black tracking-[-0.02em] text-balance break-words text-foreground focus:outline-none sm:text-6xl"
 					>
 						<Trophy className="champion-trophy size-8 shrink-0 sm:size-10" aria-hidden="true" />
 						<span className="sr-only">Champion: </span>
@@ -262,7 +262,7 @@ export function ResultsPanel({
 							</span>
 						</span>
 					</div>
-					<div className="mt-3 flex flex-wrap gap-2">
+					<div className="mt-3 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
 						<button
 							type="button"
 							onClick={() => downloadResultsCsv(exportRows)}

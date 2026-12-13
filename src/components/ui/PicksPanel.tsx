@@ -48,7 +48,7 @@ export function PicksPanel({
 		count === 0
 			? "Pick at least 2 names to start a bracket. Tap names on the wall or browse the full list."
 			: count === 1
-				? "1 picked. Pick at least 1 more name to start."
+				? "1 picked. Pick 1 more to start."
 				: `Ready: ${count} names in the bracket.`;
 	const pairHint =
 		resolveTournamentMode(count) === "2v2"
@@ -208,6 +208,12 @@ export function PicksPanel({
 					<button type="button" onClick={onStart} disabled={!canStart} className={btnPrimary}>
 						<Play className="size-4 fill-current" aria-hidden="true" />
 						Start bracket
+						{canStart && (
+							<span className="tabular-nums" aria-hidden="true">
+								· {count}
+							</span>
+						)}
+						{canStart && <span className="sr-only"> with {count} names</span>}
 					</button>
 				</div>
 			</div>

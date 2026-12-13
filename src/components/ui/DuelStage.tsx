@@ -120,12 +120,12 @@ function DuelSide({
 						<>
 							<SideArrow className="size-4 max-sm:hidden" aria-hidden="true" />
 							<span className="max-sm:hidden">Stage left</span>
-							<span className="sm:hidden">Contender one</span>
+							<span className="sm:hidden">Tap to choose</span>
 						</>
 					) : (
 						<>
 							<span className="max-sm:hidden">Stage right</span>
-							<span className="sm:hidden">Contender two</span>
+							<span className="sm:hidden">Tap to choose</span>
 							<SideArrow className="size-4 max-sm:hidden" aria-hidden="true" />
 						</>
 					)}
@@ -288,6 +288,8 @@ export function DuelStage(props: DuelStageProps) {
 	}
 	const shown = shownRef.current;
 	const roundLabel = getRoundLabel(props.round, props.bracketStage);
+	// Votes left, counting the one on screen.
+	const remaining = Math.max(1, props.totalMatches - props.matchNumber + 1);
 	const matchKey = `${shown.left.map((m) => m.id).join("+")}:${shown.right.map((m) => m.id).join("+")}`;
 	// Exiting throws away every vote so far, so the first tap only arms the button.
 	const handleExit = () => {
@@ -320,12 +322,17 @@ export function DuelStage(props: DuelStageProps) {
 					</h2>
 					<div className="flex items-center gap-2 text-sm">
 						{props.isPairMatch && (
-							<span className="rounded-[3px] border border-secondary/50 bg-secondary/15 px-2.5 py-0.5 text-xs font-semibold text-foreground">
-								Pair match (2v2)
+							<span className="whitespace-nowrap rounded-[3px] border border-secondary/50 bg-secondary/15 px-2.5 py-0.5 text-xs font-semibold text-foreground">
+								<span className="max-sm:hidden">Pair match (2v2)</span>
+								<span className="sm:hidden">Pairs (2v2)</span>
 							</span>
 						)}
-						<span className="font-semibold tabular-nums text-foreground/90">
+						<span className="whitespace-nowrap font-semibold tabular-nums text-foreground/90">
 							Match {props.matchNumber} of {props.totalMatches}
+							<span className="font-normal text-foreground/75">
+								{" "}
+								· {remaining === 1 ? "last vote" : `${remaining} to go`}
+							</span>
 						</span>
 						<button
 							type="button"
@@ -400,7 +407,7 @@ export function DuelStage(props: DuelStageProps) {
 			</div>
 
 			{props.queue.length > 0 && (
-				<div className="px-4 pb-2 sm:px-7">
+				<div className="duel-queue px-4 pb-2 sm:px-7">
 					<h3 className="mb-1.5 text-sm font-semibold text-foreground/85">
 						Up next · {props.queue.length} waiting
 					</h3>
@@ -421,7 +428,7 @@ export function DuelStage(props: DuelStageProps) {
 			)}
 
 			<div className="flex items-center justify-between gap-2 border-t border-foreground/12 bg-background/45 px-4 py-2.5 sm:px-7">
-				<span className="keyboard-hint text-sm text-foreground/80">
+				<span className="keyboard-hint text-sm text-foreground/80 max-sm:hidden">
 					Press <kbd className="kbd">←</kbd> / <kbd className="kbd">→</kbd> to vote,{" "}
 					<kbd className="kbd">U</kbd> to undo
 				</span>

@@ -15,6 +15,13 @@ const INSTRUCTIONS: Record<AppHeaderProps["phase"], string> = {
 	results: "Bracket complete. Play it again or change your picks.",
 };
 
+/** Phones get a two-line version; the duel and results screens carry their own headings there. */
+const PHONE_INSTRUCTIONS: Record<AppHeaderProps["phase"], string> = {
+	setup: "Tap names to pick them. Tap a pick to drop it.",
+	duel: INSTRUCTIONS.duel,
+	results: INSTRUCTIONS.results,
+};
+
 function PlayerNamePill({ editable }: { editable: boolean }) {
 	const userName = useAppStore((s) => s.user.name);
 	const login = useAppStore((s) => s.userActions.login);
@@ -129,7 +136,7 @@ function PortraitMedallion() {
 			onClick={() => open(0)}
 			aria-label="Open kitten portrait gallery"
 			aria-haspopup="dialog"
-			className="portrait-medallion -my-1 relative size-10 shrink-0 sm:size-12 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background before:absolute before:-inset-1.5 before:content-[''] sm:-my-0.5 sm:size-12"
+			className="portrait-medallion -my-1 relative size-11 shrink-0 sm:size-12 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background before:absolute before:-inset-1.5 before:content-[''] sm:-my-0.5 sm:size-12"
 		>
 			<img
 				src={PORTRAIT_AVATAR}
@@ -154,8 +161,11 @@ export function AppHeader({ phase }: AppHeaderProps) {
 						<span className="masthead__name">Nosferatu</span>
 					</h1>
 				</div>
-				<p className="masthead__tagline mt-2 max-w-xl text-sm leading-snug text-pretty text-foreground/85 sm:text-base">
-					{INSTRUCTIONS[phase]}
+				<p
+					className={`masthead__tagline mt-2 max-w-xl text-sm leading-snug text-pretty text-foreground/85 sm:text-base ${phase === "setup" ? "" : "max-sm:sr-only"}`}
+				>
+					<span className="max-sm:hidden">{INSTRUCTIONS[phase]}</span>
+					<span className="sm:hidden">{PHONE_INSTRUCTIONS[phase]}</span>
 				</p>
 			</div>
 			<div className="flex shrink-0 flex-col items-end gap-2">
