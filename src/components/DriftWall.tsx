@@ -270,8 +270,9 @@ export const DriftWall = memo(function DriftWall({
 		const entries = uniqueEntries;
 		const count = entries.length;
 		const r = effSize / 2;
-		const minX = r + 8;
-		const maxX = Math.max(minX + 10, dims.w - r - 8);
+		const inset = isMobile ? 18 : 8;
+		const minX = r + inset;
+		const maxX = Math.max(minX + 10, dims.w - r - inset);
 		const minY = floatTop + r;
 		const maxY = Math.max(minY + 20, floatBottom - r);
 		const usableW = Math.max(100, maxX - minX);
@@ -322,7 +323,17 @@ export const DriftWall = memo(function DriftWall({
 			});
 		}
 		bodiesRef.current = next;
-	}, [uniqueEntries, dims.w, effSize, speed, floatTop, floatBottom, floatingCount, getParkPoint]);
+	}, [
+		uniqueEntries,
+		dims.w,
+		effSize,
+		speed,
+		floatTop,
+		floatBottom,
+		floatingCount,
+		getParkPoint,
+		isMobile,
+	]);
 
 	const clearTargetedOrbs = useCallback(() => {
 		for (const idx of targetedIndicesRef.current) {
@@ -380,8 +391,9 @@ export const DriftWall = memo(function DriftWall({
 			const entries = uniqueEntriesRef.current;
 			const count = bodies.length;
 			const r = g.effSize / 2;
-			const minX = r + 8;
-			const maxX = Math.max(minX + 10, g.dims.w - r - 8);
+			const inset = g.isMobile ? 18 : 8;
+			const minX = r + inset;
+			const maxX = Math.max(minX + 10, g.dims.w - r - inset);
 			const minY = g.floatTop + r;
 			const maxY = Math.max(minY + 20, g.floatBottom - r);
 			const minDist = g.effSize + Math.max(6, gap * 0.5);

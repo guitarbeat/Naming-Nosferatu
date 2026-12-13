@@ -62,7 +62,7 @@ function DuelSide({
 }) {
 	const isLeft = side === "left";
 	const label = members.map((m) => formatDisplayName(m.name)).join(" + ");
-	const orbSize = isPairMatch ? (isMobile ? 58 : 128) : isMobile ? 112 : 176;
+	const orbSize = isPairMatch ? (isMobile ? 54 : 128) : isMobile ? 112 : 176;
 	return (
 		<button
 			type="button"
@@ -70,7 +70,7 @@ function DuelSide({
 			disabled={disabled}
 			aria-label={`Vote ${isLeft ? "left" : "right"}: ${label}`}
 			aria-keyshortcuts={isLeft ? "ArrowLeft" : "ArrowRight"}
-			className={`duel-side group relative flex min-w-0 flex-1 flex-col items-center gap-2 rounded-3xl border-2 px-2 py-3 text-center transition-all duration-200 focus-visible:outline-none focus-visible:ring-4 sm:gap-3 sm:px-4 sm:py-5 ${
+			className={`duel-side group relative flex min-w-0 flex-1 flex-col items-center gap-2 rounded-3xl border-2 px-1.5 py-3 text-center transition-all duration-200 focus-visible:outline-none focus-visible:ring-4 sm:gap-3 sm:px-4 sm:py-5 ${
 				isLeft
 					? "border-primary/45 focus-visible:ring-primary/70 hover:border-primary hover:bg-primary/10"
 					: "border-secondary/45 focus-visible:ring-secondary/70 hover:border-secondary hover:bg-secondary/10"
@@ -174,8 +174,8 @@ export function DuelStage(props: DuelStageProps) {
 				</div>
 			</div>
 
-			<div className="dock-scroll flex min-h-0 flex-1 flex-col justify-center overflow-y-auto px-3 py-4 sm:px-6 sm:py-6">
-				<div className="flex items-stretch gap-2 sm:gap-6">
+			<div className="dock-scroll flex min-h-0 flex-1 flex-col justify-center overflow-y-auto px-2.5 py-4 sm:px-6 sm:py-6">
+				<div className="flex items-stretch gap-1.5 sm:gap-6">
 					<DuelSide
 						side="left"
 						members={props.left}
@@ -190,7 +190,7 @@ export function DuelStage(props: DuelStageProps) {
 					<div className="flex shrink-0 items-center">
 						<span
 							aria-hidden="true"
-							className="flex size-10 items-center justify-center rounded-full border border-foreground/30 bg-background/90 font-display text-sm font-black text-foreground shadow-lg sm:size-12"
+							className="flex size-8 items-center justify-center rounded-full border border-foreground/30 bg-background/90 font-display text-xs font-black text-foreground shadow-lg sm:size-12 sm:text-sm"
 						>
 							VS
 						</span>

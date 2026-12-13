@@ -8,7 +8,7 @@ interface AppHeaderProps {
 
 const INSTRUCTIONS: Record<AppHeaderProps["phase"], string> = {
 	setup: "Tap floating names to pick them, tap a pick to remove, then Start a bracket.",
-	duel: "Pick the name you like more — tap a side, or press ← / → (U to undo).",
+	duel: "Pick the name you like more — tap a side.",
 	results: "Your champion is crowned! Play the same bracket again or change your picks.",
 };
 
@@ -126,7 +126,14 @@ export function AppHeader({ phase }: AppHeaderProps) {
 					Name <span className="text-primary">Nosferatu</span>
 				</h1>
 				<p className="mt-1.5 max-w-xl text-[13px] leading-snug text-foreground/85 sm:text-sm">
-					{INSTRUCTIONS[phase]}
+					{phase === "duel" ? (
+						<>
+							Pick the name you like more — tap a side
+							<span className="keyboard-hint">, or press ← / → (U to undo)</span>.
+						</>
+					) : (
+						INSTRUCTIONS[phase]
+					)}
 				</p>
 			</div>
 			<div className="shrink-0">

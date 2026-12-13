@@ -1,4 +1,5 @@
 import { List, Lock, Play, X } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { formatDisplayName } from "@/lib/utils";
 import type { NameItem } from "@/types";
 import { btnGhost, btnPrimary } from "./dockStyles";
@@ -24,12 +25,29 @@ export function PicksPanel({
 	const lockedCount = picks.filter((p) => lockedIds.has(String(p.id))).length;
 	const removable = count - lockedCount;
 	const canStart = count >= 2;
+	const listRef = useRef<HTMLUListElement>(null);
+	const [moreBelow, setMoreBelow] = useState(false);
+	const updateScrollCue = useCallback(() => {
+		const el = listRef.current;
+		setMoreBelow(Boolean(el && el.scrollHeight - el.scrollTop - el.clientHeight > 4));
+	}, []);
+	useEffect(() => {
+		const el = listRef.current;
+		void count;
+		updateScrollCue();
+		if (!el || typeof ResizeObserver === "undefined") {
+			return;
+		}
+		const ro = new ResizeObserver(updateScrollCue);
+		ro.observe(el);
+		return () => ro.disconnect();
+	}, [count, updateScrollCue]);
 	const status =
 		count === 0
 			? "No picks yet — tap floating names or browse the list."
 			: count === 1
 				? "Pick at least 1 more name to start."
-				: `Ready: ${count} names in the bracket${count >= 8 && count % 2 === 0 && count > 8 ? " (pair matches)" : ""}.`;
+				: `Ready: ${count} names in the bracket${count >= 8 ? " (pair matches)" : ""}.`;
 
 	return (
 		<section aria-labelledby="picks-heading" className="flex min-h-0 flex-1 flex-col">
@@ -43,8 +61,14 @@ export function PicksPanel({
 					</h2>
 					<span className="font-mono text-sm font-bold tabular-nums text-primary">{count}</span>
 					{lockedCount > 0 && (
-						<span className="hidden items-center gap-1 text-xs text-foreground/80 sm:inline-flex">
-							<Lock className="size-3" aria-hidden="true" /> {lockedCount} locked in
+						<span
+							className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-primary/35 bg-primary/10 px-2 py-0.5 text-xs font-semibold text-foreground/90"
+							title={`${lockedCount} locked in — always in the bracket`}
+						>
+							<Lock className="size-3 text-primary" aria-hidden="true" />
+							<span className="sr-only">Locked in: </span>
+							{lockedCount}
+							<span className="hidden sm:inline"> locked in</span>
 						</span>
 					)}
 				</div>
@@ -59,53 +83,68 @@ export function PicksPanel({
 			</div>
 
 			{count > 0 && (
-				<ul
-					className="dock-scroll mt-2 grid min-h-0 flex-1 auto-rows-min grid-cols-3 gap-2 overflow-y-auto px-4 pb-1 sm:grid-cols-4 sm:px-5 md:grid-cols-5 lg:grid-cols-6"
-					aria-label="Picked names"
-				>
-					{picks.map((p) => {
-						const id = String(p.id);
-						const locked = lockedIds.has(id);
-						const label = formatDisplayName(p.name);
-						return (
-							<li key={id} className="min-w-0">
-								<button
-									type="button"
-									onClick={() => !locked && onRemove(id)}
-									aria-disabled={locked}
-									aria-label={
-										locked ? `${label} — locked in, always in the bracket` : `Remove ${label}`
-									}
-									title={locked ? "Locked in — always in the bracket" : `Remove ${label}`}
-									className={`pick-card group relative flex h-full min-h-14 w-full flex-col items-start justify-center rounded-2xl border px-2.5 py-1.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-										locked
-											? "cursor-default border-primary/45 bg-primary/12"
-											: "border-primary/35 bg-background/55 hover:border-primary hover:bg-primary/15"
-									}`}
-								>
-									<span className="flex w-full items-center gap-1">
-										<span className="truncate font-display text-sm font-bold text-foreground">
-											{label}
+				<div className="relative mt-2 flex min-h-0 flex-1 flex-col">
+					<ul
+						ref={listRef}
+						onScroll={updateScrollCue}
+						className="dock-scroll grid min-h-0 flex-1 auto-rows-min grid-cols-3 gap-2 overflow-y-auto px-4 pb-1 sm:grid-cols-4 sm:px-5 md:grid-cols-5 lg:grid-cols-6"
+						aria-label="Picked names"
+					>
+						{picks.map((p) => {
+							const id = String(p.id);
+							const locked = lockedIds.has(id);
+							const label = formatDisplayName(p.name);
+							return (
+								<li key={id} className="min-w-0">
+									<button
+										type="button"
+										onClick={() => !locked && onRemove(id)}
+										aria-disabled={locked}
+										aria-label={
+											locked ? `${label} — locked in, always in the bracket` : `Remove ${label}`
+										}
+										title={locked ? "Locked in — always in the bracket" : `Remove ${label}`}
+										className={`pick-card group relative flex h-full min-h-14 w-full flex-col items-start justify-center rounded-2xl border px-2.5 py-1.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+											locked
+												? "cursor-default border-primary/45 bg-primary/12"
+												: "border-primary/35 bg-background/55 hover:border-primary hover:bg-primary/15"
+										}`}
+									>
+										<span className="flex w-full items-center gap-1">
+											<span className="truncate font-display text-sm font-bold text-foreground">
+												{label}
+											</span>
+											{locked ? (
+												<Lock
+													className="ml-auto size-3.5 shrink-0 text-primary"
+													aria-hidden="true"
+												/>
+											) : (
+												<X
+													className="ml-auto size-3.5 shrink-0 text-foreground/70 group-hover:text-foreground"
+													aria-hidden="true"
+												/>
+											)}
 										</span>
-										{locked ? (
-											<Lock className="ml-auto size-3.5 shrink-0 text-primary" aria-hidden="true" />
-										) : (
-											<X
-												className="ml-auto size-3.5 shrink-0 text-foreground/70 group-hover:text-foreground"
-												aria-hidden="true"
-											/>
+										{p.description && (
+											<span className="line-clamp-1 w-full text-xs leading-tight text-foreground/75">
+												{p.description}
+											</span>
 										)}
-									</span>
-									{p.description && (
-										<span className="line-clamp-1 w-full text-xs leading-tight text-foreground/75">
-											{p.description}
-										</span>
-									)}
-								</button>
-							</li>
-						);
-					})}
-				</ul>
+									</button>
+								</li>
+							);
+						})}
+					</ul>
+					<div
+						aria-hidden="true"
+						className={`picks-scroll-cue pointer-events-none absolute inset-x-0 bottom-0 flex h-10 items-end justify-center pb-0.5 transition-opacity duration-300 ${
+							moreBelow ? "opacity-100" : "opacity-0"
+						}`}
+					>
+						<span className="text-xs font-semibold text-foreground/80">More ↓</span>
+					</div>
+				</div>
 			)}
 
 			<div className="mt-2 flex flex-col gap-2 border-t border-foreground/12 bg-background/45 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">

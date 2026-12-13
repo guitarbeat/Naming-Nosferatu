@@ -652,3 +652,13 @@ img.img-fallback-applied {
 		inset 0 0 0 3px var(--primary),
 		0 0 36px -2px oklch(var(--accent) / 0.6);
 }
+
+.picks-scroll-cue {
+	background: linear-gradient(180deg, transparent 0%, oklch(var(--bg) / 0.92) 85%);
+}
+
+@media (hover: none), (pointer: coarse), (max-width: 639px) {
+	.keyboard-hint {
+		display: none;
+	}
+}
