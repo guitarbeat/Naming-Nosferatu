@@ -15,7 +15,7 @@ export function CatConfetti() {
 					"--delay": `${(i % 6) * 90}ms`,
 					"--dur": `${1700 + (i % 5) * 220}ms`,
 					"--size": `${14 + (i % 3) * 5}px`,
-					color: i % 2 === 0 ? "var(--primary)" : "var(--secondary)",
+					color: ["#ff5a7a", "#ffc24a", "#2ed3c0", "#ff8fd0"][i % 4],
 				} as CSSProperties;
 				return (
 					<span key={i} className="cat-confetti__piece" style={style}>

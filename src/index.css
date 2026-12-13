@@ -19,14 +19,14 @@
 	--radius-pill: 9999px;
 
 	/* Default Nocturnal Velvet Dark Palette (low-glare, rich contrast) */
-	--bg: 0.173 0.017 307.3;
-	--surface: 0.201 0.027 305.2;
+	--bg: 0.214 0.06 300.8;
+	--surface: 0.256 0.079 302.6;
 	--fg: 0.955 0.016 79.4;
-	--muted: 0.236 0.034 305.5;
-	--border: 0.319 0.046 310.6;
-	--accent: 0.69 0.19 18;
-	--accent-fg: 0.173 0.017 307.3;
-	--secondary-accent: 0.746 0.103 172.7;
+	--muted: 0.3 0.08 302;
+	--border: 0.38 0.08 305;
+	--accent: 0.695 0.2 12.5;
+	--accent-fg: 0.214 0.06 300.8;
+	--secondary-accent: 0.783 0.131 183;
 	--success: 0.746 0.103 172.7;
 	--warning: 0.832 0.1 84.7;
 	--error: 0.64 0.2 25;
@@ -40,7 +40,7 @@
 	--primary: oklch(var(--accent));
 	--primary-foreground: oklch(var(--accent-fg));
 	--secondary: oklch(var(--secondary-accent));
-	--secondary-foreground: oklch(0.173 0.017 307.3);
+	--secondary-foreground: oklch(0.214 0.06 300.8);
 	--muted-foreground: #c5b8a8;
 	--destructive: oklch(var(--error));
 	--destructive-foreground: white;
@@ -2112,4 +2112,530 @@ body::after {
 	.certificate__seal {
 		animation: none;
 	}
+}
+
+/* ==========================================================================
+   PASS 6 — Technicolor: aubergine velvet under 80s studio gels, jewel-tone medallions
+   ========================================================================== */
+:root {
+	--velvet: #1e1130;
+	--velvet-2: #2b1742;
+	--velvet-3: #361d52;
+	--panel: #26143b;
+	--gel-rose: #ff4f9a;
+	--gel-teal: #19c3c9;
+	--gel-amber: #ffb547;
+	--ruby: #ff5a7a;
+	--peacock: #2ed3c0;
+	--marigold: #ffc24a;
+	--orchid: #ff7ad6;
+	--rule: oklch(var(--brass-raw) / 0.6);
+	--rule-soft: oklch(var(--brass-raw) / 0.32);
+	--glass-bg: #2a1640;
+}
+
+.jewel-0 {
+	--jw: #ff5a7a;
+	--jw-fill: radial-gradient(circle at 36% 28%, #7a1a36 0%, #3d0b1e 72%, #160b22 100%);
+}
+.jewel-1 {
+	--jw: #ff7ad6;
+	--jw-fill: radial-gradient(circle at 36% 28%, #8a2068 0%, #470f37 72%, #1f0a1c 100%);
+}
+.jewel-2 {
+	--jw: #2ed3c0;
+	--jw-fill: radial-gradient(circle at 36% 28%, #0e5866 0%, #072c36 72%, #160b22 100%);
+}
+.jewel-3 {
+	--jw: #5fe0a8;
+	--jw-fill: radial-gradient(circle at 36% 28%, #16634a 0%, #0a3326 72%, #160b22 100%);
+}
+.jewel-4 {
+	--jw: #ffc24a;
+	--jw-fill: radial-gradient(circle at 36% 28%, #7a4d10 0%, #3d2508 72%, #160b22 100%);
+}
+.jewel-5 {
+	--jw: #6fb4ff;
+	--jw-fill: radial-gradient(circle at 36% 28%, #1d5a9e 0%, #0d2d55 72%, #0a1626 100%);
+}
+
+html,
+body {
+	background-color: var(--velvet);
+}
+
+/* Studio gels: rose key, peacock rim, amber fill washing over plum velvet folds. */
+.iridescence-mesh {
+	background:
+		radial-gradient(
+			circle at var(--iridescence-x, 50%) var(--iridescence-y, 40%),
+			rgba(255, 240, 220, 0.07) 0%,
+			transparent 34%
+		),
+		radial-gradient(ellipse 60% 55% at 8% 12%, rgba(255, 79, 154, 0.34) 0%, transparent 70%),
+		radial-gradient(ellipse 55% 60% at 96% 30%, rgba(25, 195, 201, 0.28) 0%, transparent 70%),
+		radial-gradient(ellipse 70% 50% at 55% 104%, rgba(255, 181, 71, 0.26) 0%, transparent 72%),
+		radial-gradient(ellipse 45% 40% at 30% 70%, rgba(255, 122, 214, 0.14) 0%, transparent 70%),
+		linear-gradient(
+			90deg,
+			rgba(10, 4, 18, 0.45) 0%,
+			transparent 5%,
+			rgba(255, 240, 220, 0.03) 9%,
+			transparent 14%,
+			rgba(10, 4, 18, 0.25) 19%,
+			transparent 25%,
+			rgba(255, 240, 220, 0.03) 31%,
+			transparent 37%,
+			rgba(10, 4, 18, 0.22) 44%,
+			transparent 51%,
+			rgba(255, 240, 220, 0.03) 58%,
+			transparent 64%,
+			rgba(10, 4, 18, 0.25) 71%,
+			transparent 77%,
+			rgba(255, 240, 220, 0.03) 84%,
+			transparent 90%,
+			rgba(10, 4, 18, 0.45) 100%
+		),
+		#24133a;
+}
+.iridescence-container::before {
+	opacity: 0.5;
+}
+.iridescence-container::after {
+	opacity: 0.4;
+}
+@keyframes glint-twinkle {
+	0%,
+	100% {
+		opacity: 0.25;
+	}
+	50% {
+		opacity: 0.7;
+	}
+}
+.drift-wall__vignette {
+	background: radial-gradient(130% 90% at 50% 45%, transparent 60%, rgba(20, 8, 32, 0.6) 100%);
+}
+
+/* ---------- Jewel-tone orb medallions ---------- */
+.glass-surface--fallback {
+	background: var(--jw-fill, #2c1745);
+	border: 1.5px solid var(--jw, var(--rule));
+}
+.glass-surface__caustic-ring {
+	background: none;
+	box-shadow:
+		inset 0 0 0 5px transparent,
+		inset 0 0 0 6px color-mix(in oklch, var(--jw, #e6c37a) 65%, transparent);
+}
+.glass-surface__refraction-lens {
+	background: linear-gradient(140deg, rgba(255, 245, 230, 0.16) 0%, transparent 40%);
+}
+.drift-wall__tile:hover .drift-wall__inner,
+.drift-wall__tile.is-active .drift-wall__inner {
+	box-shadow:
+		0 12px 24px -10px rgba(8, 2, 16, 0.75),
+		inset 0 0 0 2px var(--jw, var(--brass));
+}
+.drift-wall__tile:hover .drift-wall__center-name,
+.drift-wall__tile.is-active .drift-wall__center-name {
+	fill: #fff6e6;
+}
+.drift-wall__tile.is-selected .drift-wall__inner {
+	background: none;
+}
+.drift-wall__tile.is-selected .glass-surface__specular-dome {
+	box-shadow:
+		inset 0 0 0 3px var(--marigold),
+		inset 0 0 0 6px rgba(30, 17, 48, 0.6);
+}
+.drift-wall__tile.is-selected .drift-wall__center-name {
+	fill: var(--marigold);
+}
+
+/* ---------- Ballot tray ---------- */
+.sanctuary-panel {
+	background: #2c1745;
+}
+.intertitle-frame {
+	background: rgba(40, 21, 62, 0.7);
+	box-shadow:
+		inset 0 0 0 5px rgba(30, 17, 48, 0.55),
+		inset 0 0 0 6px var(--rule-soft);
+}
+.pick-card {
+	--tk: var(--ruby);
+	border: 1px solid var(--tk);
+	background: color-mix(in oklch, var(--tk) 20%, #26143b);
+}
+li:nth-child(4n + 2) > .pick-card {
+	--tk: var(--peacock);
+}
+li:nth-child(4n + 3) > .pick-card {
+	--tk: var(--marigold);
+}
+li:nth-child(4n + 4) > .pick-card {
+	--tk: var(--orchid);
+}
+.pick-card::before,
+.pick-card::after {
+	border-color: var(--tk);
+}
+.pick-card:hover {
+	border-color: var(--tk);
+	background: color-mix(in oklch, var(--tk) 32%, #26143b);
+}
+.pick-card[aria-disabled="true"] {
+	border-color: var(--marigold);
+	background: color-mix(in oklch, var(--marigold) 24%, #26143b);
+}
+.ticket-chip:nth-child(4n + 1) {
+	border-color: var(--ruby);
+	background: color-mix(in oklch, var(--ruby) 20%, #26143b);
+}
+.ticket-chip:nth-child(4n + 2) {
+	border-color: var(--peacock);
+	background: color-mix(in oklch, var(--peacock) 18%, #26143b);
+}
+.ticket-chip:nth-child(4n + 3) {
+	border-color: var(--marigold);
+	background: color-mix(in oklch, var(--marigold) 18%, #26143b);
+}
+.ticket-chip:nth-child(4n + 4) {
+	border-color: var(--orchid);
+	background: color-mix(in oklch, var(--orchid) 18%, #26143b);
+}
+.pageant-primary {
+	background: linear-gradient(180deg, #ff7a92 0%, #ff4f6f 100%);
+	color: #1e1130;
+	box-shadow:
+		inset 0 0 0 1px rgba(30, 17, 48, 0.4),
+		inset 0 0 0 3px #ff5a7a,
+		inset 0 0 0 4px rgba(255, 194, 74, 0.9),
+		0 10px 22px -12px rgba(8, 2, 16, 0.8);
+}
+.pageant-primary:disabled {
+	background: rgba(255, 245, 230, 0.12);
+	color: oklch(var(--fg) / 0.7);
+	box-shadow: none;
+}
+.pageant-ghost {
+	background: rgba(30, 17, 48, 0.4);
+}
+
+/* ---------- Masthead ---------- */
+.masthead {
+	background:
+		linear-gradient(
+			90deg,
+			rgba(255, 79, 154, 0.2) 0%,
+			transparent 40%,
+			transparent 65%,
+			rgba(25, 195, 201, 0.16) 100%
+		),
+		rgba(36, 19, 57, 0.95);
+}
+.masthead::after {
+	height: 2px;
+	bottom: -6px;
+	background: linear-gradient(90deg, var(--ruby) 0%, var(--marigold) 50%, var(--peacock) 100%);
+	opacity: 0.85;
+}
+.masthead__pre {
+	color: var(--marigold);
+}
+.masthead__name {
+	color: #fff6e6;
+}
+.marquee-btn {
+	background: rgba(38, 20, 59, 0.9);
+	color: var(--marigold);
+}
+.marquee-btn:nth-of-type(2) {
+	color: var(--peacock);
+}
+.marquee-btn:nth-of-type(3) {
+	color: var(--ruby);
+}
+.ticket {
+	background: rgba(38, 20, 59, 0.92);
+}
+
+/* ---------- Duel: saturated stage lighting ---------- */
+.duel-side {
+	border: 1px solid color-mix(in oklch, var(--side) 55%, transparent);
+	background:
+		linear-gradient(0deg, color-mix(in oklch, var(--side) 26%, #1e1130) 0%, transparent 30%),
+		linear-gradient(
+			180deg,
+			color-mix(in oklch, var(--side) 34%, #26143b) 0%,
+			color-mix(in oklch, var(--side) 12%, #1e1130) 70%
+		);
+}
+.duel-side:hover,
+.duel-side:focus-visible {
+	border-color: var(--side);
+	background:
+		linear-gradient(0deg, color-mix(in oklch, var(--side) 36%, #1e1130) 0%, transparent 32%),
+		linear-gradient(
+			180deg,
+			color-mix(in oklch, var(--side) 44%, #26143b) 0%,
+			color-mix(in oklch, var(--side) 16%, #1e1130) 75%
+		);
+}
+.duel-side.is-winner {
+	border-color: var(--side);
+	background: linear-gradient(
+		180deg,
+		color-mix(in oklch, var(--side) 55%, #26143b) 0%,
+		color-mix(in oklch, var(--side) 20%, #1e1130) 80%
+	);
+}
+.duel-orb--left .glass-surface {
+	background: radial-gradient(circle at 36% 28%, #9a2442 0%, #4e0f26 70%, #2a0716 100%);
+}
+.duel-orb--right .glass-surface {
+	background: radial-gradient(circle at 36% 28%, #127a74 0%, #08403f 70%, #052424 100%);
+}
+.duel-orb--left .glass-surface,
+.duel-orb--right .glass-surface {
+	border: 0;
+}
+.duel-vs__seal polygon {
+	fill: var(--marigold);
+}
+.duel-vs__seal circle:first-of-type {
+	fill: #7a1a36;
+}
+.duel-vs__seal circle:last-of-type {
+	stroke: var(--marigold);
+	stroke-width: 1.2;
+}
+.duel-vs__text {
+	color: #ffe2a0;
+}
+.bracket-tick {
+	height: 4px;
+	background: rgba(255, 245, 230, 0.14);
+}
+.bracket-tick.is-done {
+	background: linear-gradient(90deg, var(--ruby), var(--marigold));
+}
+.bracket-tick.is-current {
+	background: var(--peacock);
+}
+.duel-arena::before {
+	background: linear-gradient(
+		0deg,
+		rgba(255, 138, 61, 0.42) 0%,
+		rgba(255, 90, 122, 0.18) 45%,
+		transparent 80%
+	);
+}
+.streak-chip {
+	color: #ffb547;
+}
+.ballot-stamp {
+	color: #1e1130;
+	background: var(--side);
+	border-color: #1e1130;
+	outline-color: var(--side);
+}
+.arena-callout {
+	background: #31184a;
+	border-color: var(--marigold);
+}
+.arena-callout svg {
+	color: var(--marigold);
+}
+.stage-cue {
+	font-size: 1rem;
+}
+
+/* ---------- Champion certificate ---------- */
+.champion-stage.certificate {
+	background:
+		linear-gradient(160deg, rgba(255, 79, 154, 0.2) 0%, transparent 45%),
+		linear-gradient(340deg, rgba(25, 195, 201, 0.16) 0%, transparent 45%), #2c1745;
+}
+.champion-crown__halo {
+	background: conic-gradient(
+		from 0deg,
+		#ff5a7a 0deg 2.2deg,
+		transparent 2.2deg 22.5deg,
+		#ffc24a 22.5deg 24.7deg,
+		transparent 24.7deg 45deg,
+		#2ed3c0 45deg 47.2deg,
+		transparent 47.2deg 67.5deg,
+		#ffc24a 67.5deg 69.7deg,
+		transparent 69.7deg 90deg,
+		#ff5a7a 90deg 92.2deg,
+		transparent 92.2deg 112.5deg,
+		#ffc24a 112.5deg 114.7deg,
+		transparent 114.7deg 135deg,
+		#2ed3c0 135deg 137.2deg,
+		transparent 137.2deg 157.5deg,
+		#ffc24a 157.5deg 159.7deg,
+		transparent 159.7deg 180deg,
+		#ff5a7a 180deg 182.2deg,
+		transparent 182.2deg 202.5deg,
+		#ffc24a 202.5deg 204.7deg,
+		transparent 204.7deg 225deg,
+		#2ed3c0 225deg 227.2deg,
+		transparent 227.2deg 247.5deg,
+		#ffc24a 247.5deg 249.7deg,
+		transparent 249.7deg 270deg,
+		#ff5a7a 270deg 272.2deg,
+		transparent 272.2deg 292.5deg,
+		#ffc24a 292.5deg 294.7deg,
+		transparent 294.7deg 315deg,
+		#2ed3c0 315deg 317.2deg,
+		transparent 317.2deg 337.5deg,
+		#ffc24a 337.5deg 339.7deg,
+		transparent 339.7deg 360deg
+	);
+	-webkit-mask: radial-gradient(
+		closest-side,
+		transparent 60%,
+		#000 68%,
+		rgba(0, 0, 0, 0.4) 90%,
+		transparent 100%
+	);
+	mask: radial-gradient(
+		closest-side,
+		transparent 60%,
+		#000 68%,
+		rgba(0, 0, 0, 0.4) 90%,
+		transparent 100%
+	);
+}
+.champion-crown .glass-surface {
+	background: radial-gradient(circle at 36% 28%, #8a5a14 0%, #4a2c08 70%, #2a1704 100%);
+	box-shadow:
+		inset 0 0 0 3px var(--marigold),
+		inset 0 0 0 8px #3a2206,
+		inset 0 0 0 9px var(--ruby),
+		0 24px 40px -18px rgba(8, 2, 16, 0.85);
+}
+.certificate__seal::before,
+.certificate__seal::after {
+	content: "";
+	position: absolute;
+	top: 70%;
+	width: 22px;
+	height: 44px;
+	background: var(--ruby);
+	clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+	z-index: -1;
+}
+.certificate__seal::before {
+	left: 22%;
+	transform: rotate(14deg);
+}
+.certificate__seal::after {
+	right: 22%;
+	transform: rotate(-14deg);
+	background: var(--peacock);
+}
+.certificate__seal polygon {
+	fill: var(--marigold);
+}
+.certificate__seal circle {
+	stroke: #7a1a36;
+	stroke-width: 2;
+}
+.certificate__seal-text {
+	color: #3d0b1e;
+}
+.champion-trophy {
+	color: var(--marigold);
+}
+.ledger-rank {
+	min-width: 2.75rem;
+}
+.ledger-row--champ .ledger-rank,
+.ledger-row--podium .ledger-rank {
+	border-right: 0;
+	justify-content: center;
+	width: 2.25rem;
+	min-width: 2.25rem;
+	height: 2.25rem;
+	border-radius: 9999px;
+	color: #1e1130;
+	background: var(--medal, var(--marigold));
+	box-shadow:
+		inset 0 0 0 2px rgba(30, 17, 48, 0.35),
+		inset 0 0 0 4px var(--medal, var(--marigold));
+}
+.ledger-row--champ {
+	--medal: var(--marigold);
+	background: linear-gradient(90deg, rgba(255, 194, 74, 0.24), transparent 85%);
+}
+.ledger-row--podium {
+	--medal: var(--peacock);
+	background: linear-gradient(90deg, rgba(46, 211, 192, 0.16), transparent 80%);
+}
+.ledger-row--podium + .ledger-row--podium {
+	--medal: var(--ruby);
+	background: linear-gradient(90deg, rgba(255, 90, 122, 0.16), transparent 80%);
+}
+.keepsake__card {
+	background: #fff1dc;
+	box-shadow:
+		0 0 0 2px var(--ruby),
+		0 16px 22px -12px rgba(8, 2, 16, 0.8);
+}
+
+/* ---------- Dialogs ---------- */
+.sheet-dialog,
+.portrait-dialog {
+	background:
+		linear-gradient(160deg, rgba(255, 79, 154, 0.14) 0%, transparent 40%),
+		linear-gradient(340deg, rgba(25, 195, 201, 0.12) 0%, transparent 40%), #26143b;
+}
+.sheet-dialog::backdrop,
+.portrait-dialog::backdrop {
+	background: rgba(20, 8, 32, 0.82);
+}
+.sheet-dialog__head {
+	border-bottom: 2px solid transparent;
+	border-image: linear-gradient(90deg, var(--ruby), var(--marigold), var(--peacock)) 1;
+}
+.sheet-dialog__head h2 {
+	color: #fff6e6;
+}
+.duel-side--left .stage-cue {
+	color: #ffd3dc;
+}
+.duel-side--right .stage-cue {
+	color: #bff7ee;
+}
+
+.masthead__tagline {
+	color: #ece2d3;
+}
+.count-pop {
+	color: #ffd3dc;
+}
+.pageant-primary:disabled {
+	color: #efe6da;
+	background: rgba(255, 245, 230, 0.14);
+}
+.duel-orb--left .glass-surface {
+	--jw: var(--ruby);
+}
+.duel-orb--right .glass-surface {
+	--jw: var(--peacock);
+}
+.champion-crown .glass-surface {
+	--jw: var(--marigold);
+}
+.duel-side--left {
+	background:
+		linear-gradient(0deg, color-mix(in oklch, var(--ruby) 30%, #1e1130) 0%, transparent 30%),
+		linear-gradient(
+			180deg,
+			color-mix(in oklch, var(--ruby) 44%, #26143b) 0%,
+			color-mix(in oklch, var(--ruby) 16%, #1e1130) 72%
+		);
 }

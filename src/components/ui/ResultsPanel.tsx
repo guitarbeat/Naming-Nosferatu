@@ -87,7 +87,7 @@ function Sparks({ distance }: { distance: number }) {
 					"--spark-angle": `${(360 / SPARK_COUNT) * i + (i % 2) * 9}deg`,
 					"--spark-distance": `${distance + (i % 3) * 14}px`,
 					"--spark-delay": `${140 + (i % 4) * 40}ms`,
-					"--spark-color": i % 2 === 0 ? "var(--primary)" : "var(--secondary)",
+					"--spark-color": ["#ffc24a", "#ff5a7a", "#2ed3c0"][i % 3],
 				} as CSSProperties;
 				return <span key={i} className="champion-spark" style={style} aria-hidden="true" />;
 			})}
