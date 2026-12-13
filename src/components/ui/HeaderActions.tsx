@@ -1,6 +1,7 @@
-import { Lightbulb, Trophy, Volume2, VolumeX } from "lucide-react";
+import { Lightbulb, Moon, Sun, Trophy, Volume2, VolumeX } from "lucide-react";
 import { usePresence } from "@/hooks/usePresence";
 import { setSoundMuted, useSoundMuted } from "@/lib/sound";
+import { setTheme, useTheme } from "@/lib/theme";
 import { useAppDialogs } from "@/store/dialogs";
 import { LeaderboardDialog } from "./LeaderboardDialog";
 import { SuggestNameDialog } from "./SuggestNameDialog";
@@ -12,6 +13,9 @@ export function HeaderActions() {
 	const muted = useSoundMuted();
 	const show = useAppDialogs((s) => s.show);
 	const live = usePresence();
+	const theme = useTheme();
+	const nextTheme = theme === "day" ? "night" : "day";
+	const themeLabel = nextTheme === "day" ? "Switch to day theme" : "Switch to night theme";
 	return (
 		<div className="pointer-events-auto flex items-center gap-1.5">
 			{live > 1 && (
@@ -56,6 +60,19 @@ export function HeaderActions() {
 					<VolumeX className="size-4 text-foreground/70" aria-hidden="true" />
 				) : (
 					<Volume2 className="size-4" aria-hidden="true" />
+				)}
+			</button>
+			<button
+				type="button"
+				onClick={() => setTheme(nextTheme)}
+				aria-label={themeLabel}
+				title={themeLabel}
+				className={`${iconBtn} theme-toggle`}
+			>
+				{theme === "day" ? (
+					<Moon className="size-4" aria-hidden="true" />
+				) : (
+					<Sun className="size-4" aria-hidden="true" />
 				)}
 			</button>
 			<LeaderboardDialog />
