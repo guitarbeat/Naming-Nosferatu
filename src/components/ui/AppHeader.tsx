@@ -112,7 +112,7 @@ function PlayerNamePill({ editable }: { editable: boolean }) {
 				{editable && (
 					<span className="hidden text-foreground/75 sm:inline"> · add name to save</span>
 				)}
-				{editable && <span className="text-foreground/75 sm:hidden"> · add name</span>}
+				{editable && <span className="sr-only sm:hidden"> — add your name to save ratings</span>}
 			</span>
 		</button>
 	);
@@ -120,9 +120,9 @@ function PlayerNamePill({ editable }: { editable: boolean }) {
 
 export function AppHeader({ phase }: AppHeaderProps) {
 	return (
-		<header className="flex w-full items-start justify-between gap-3 px-4 pt-3 pb-2 sm:px-6 sm:pt-4">
+		<header className="flex w-full items-start justify-between gap-3 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-2 sm:px-7 sm:pt-5">
 			<div className="min-w-0 pointer-events-auto">
-				<h1 className="font-display text-2xl font-black leading-none tracking-tight text-foreground drop-shadow sm:text-3xl">
+				<h1 className="whitespace-nowrap font-display text-[1.75rem] font-black leading-none tracking-[-0.02em] text-foreground drop-shadow sm:text-[2.75rem]">
 					Name <span className="text-primary">Nosferatu</span>
 				</h1>
 				<p className="mt-1.5 max-w-xl text-sm leading-snug text-pretty text-foreground/85 sm:text-base">

@@ -23,7 +23,6 @@ import {
 } from "@/lib/utils";
 import useAppStore, { useTournamentSetupState } from "@/store";
 import type { NameItem, RatingData } from "@/types";
-import { TournamentArena } from "./TournamentArena";
 import {
 	createIdToNameMap,
 	extractMatchData,
@@ -102,14 +101,7 @@ function playSanctuaryTone(kind: "select" | "start" | "vote" | "undo" | "champio
 }
 
 /* ==========================================================================
-   1. TOURNAMENT STATUS WIDGET (RETAINED FOR EXTERNAL CONSUMERS)
-   ========================================================================== */
-
-export type { TournamentStatusWidgetProps } from "@/components/ui/TournamentStatusWidget";
-export { TournamentStatusWidget } from "@/components/ui/TournamentStatusWidget";
-
-/* ==========================================================================
-   2. CONTINUOUS FLOATING ARENA & EXPANDING SANCTUARY STAGE
+   1. CONTINUOUS FLOATING ARENA & EXPANDING SANCTUARY STAGE
    ========================================================================== */
 
 export const NameSelector = memo(function NameSelector({
@@ -621,10 +613,8 @@ export const NameSelector = memo(function NameSelector({
 	);
 });
 
-export { TournamentArena };
-
 /* ==========================================================================
-   3. TOURNAMENT SETUP CONTAINER
+   2. TOURNAMENT SETUP CONTAINER
    ========================================================================== */
 
 export function TournamentSetup() {

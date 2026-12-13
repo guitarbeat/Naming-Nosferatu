@@ -1,3 +1,4 @@
+import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, List, Lock, Play, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { formatDisplayName } from "@/lib/utils";
@@ -44,7 +45,7 @@ export function PicksPanel({
 	}, [count, updateScrollCue]);
 	const status =
 		count === 0
-			? "No picks yet — tap floating names or browse the list."
+			? "No picks yet. Tap names on the wall or browse the list."
 			: count === 1
 				? "Pick at least 1 more name to start."
 				: `Ready: ${count} names in the bracket${count >= 8 ? " (pair matches)" : ""}.`;
@@ -60,7 +61,8 @@ export function PicksPanel({
 						Your picks
 					</h2>
 					<span
-						className="min-w-6 rounded-full bg-primary/15 px-2 py-0.5 text-center text-sm font-bold tabular-nums text-primary"
+						key={count}
+						className="count-pop min-w-6 rounded-full bg-primary/15 px-2 py-0.5 text-center text-sm font-bold tabular-nums text-primary"
 						role="img"
 						aria-label={`${count} picked`}
 					>
@@ -92,51 +94,61 @@ export function PicksPanel({
 						className="dock-scroll grid min-h-0 flex-1 auto-rows-min grid-cols-2 gap-2 overflow-y-auto px-4 pb-1 sm:grid-cols-4 sm:px-5 md:grid-cols-5 lg:grid-cols-6"
 						aria-label="Picked names"
 					>
-						{picks.map((p) => {
-							const id = String(p.id);
-							const locked = lockedIds.has(id);
-							const label = formatDisplayName(p.name);
-							return (
-								<li key={id} className="min-w-0">
-									<button
-										type="button"
-										onClick={() => !locked && onRemove(id)}
-										aria-disabled={locked}
-										aria-label={
-											locked ? `${label} — locked in, always in the bracket` : `Remove ${label}`
-										}
-										title={locked ? "Locked in — always in the bracket" : `Remove ${label}`}
-										className={`pick-card group relative flex h-full min-h-11 w-full sm:min-h-14 flex-col items-start justify-center rounded-2xl border px-2.5 py-1.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-											locked
-												? "cursor-default border-primary/45 bg-primary/12"
-												: "border-primary/35 bg-background/55 hover:border-primary hover:bg-primary/15"
-										}`}
+						<AnimatePresence initial={false}>
+							{picks.map((p) => {
+								const id = String(p.id);
+								const locked = lockedIds.has(id);
+								const label = formatDisplayName(p.name);
+								return (
+									<motion.li
+										key={id}
+										layout="position"
+										className="min-w-0"
+										initial={{ opacity: 0, scale: 0.85 }}
+										animate={{ opacity: 1, scale: 1 }}
+										exit={{ opacity: 0, scale: 0.85, transition: { duration: 0.14 } }}
+										transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
 									>
-										<span className="flex w-full items-center gap-1">
-											<span className="truncate font-display text-sm font-bold text-foreground">
-												{label}
+										<button
+											type="button"
+											onClick={() => !locked && onRemove(id)}
+											aria-disabled={locked}
+											aria-label={
+												locked ? `${label} — locked in, always in the bracket` : `Remove ${label}`
+											}
+											title={locked ? "Locked in — always in the bracket" : `Remove ${label}`}
+											className={`pick-card group relative flex h-full min-h-11 w-full sm:min-h-14 flex-col items-start justify-center rounded-2xl border px-2.5 py-1.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+												locked
+													? "cursor-default border-primary/45 bg-primary/12"
+													: "border-primary/35 bg-background/55 hover:border-primary hover:bg-primary/15"
+											}`}
+										>
+											<span className="flex w-full items-center gap-1">
+												<span className="truncate font-display text-sm font-bold text-foreground">
+													{label}
+												</span>
+												{locked ? (
+													<Lock
+														className="ml-auto size-3.5 shrink-0 text-primary"
+														aria-hidden="true"
+													/>
+												) : (
+													<X
+														className="ml-auto size-3.5 shrink-0 text-foreground/70 group-hover:text-foreground"
+														aria-hidden="true"
+													/>
+												)}
 											</span>
-											{locked ? (
-												<Lock
-													className="ml-auto size-3.5 shrink-0 text-primary"
-													aria-hidden="true"
-												/>
-											) : (
-												<X
-													className="ml-auto size-3.5 shrink-0 text-foreground/70 group-hover:text-foreground"
-													aria-hidden="true"
-												/>
+											{p.description && (
+												<span className="hidden w-full line-clamp-1 text-[13px] leading-tight text-foreground/75 sm:block">
+													{p.description}
+												</span>
 											)}
-										</span>
-										{p.description && (
-											<span className="hidden w-full line-clamp-1 text-[13px] leading-tight text-foreground/75 sm:block">
-												{p.description}
-											</span>
-										)}
-									</button>
-								</li>
-							);
-						})}
+										</button>
+									</motion.li>
+								);
+							})}
+						</AnimatePresence>
 					</ul>
 					<div
 						aria-hidden="true"
@@ -154,6 +166,12 @@ export function PicksPanel({
 			<div className="mt-2 flex flex-col gap-2 border-t border-foreground/12 bg-background/45 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
 				<p className="text-sm text-foreground/85" aria-live="polite">
 					{status}
+					{count === 0 && (
+						<span className="keyboard-hint text-foreground/70">
+							{" "}
+							Or drag across the wall to net several at once.
+						</span>
+					)}
 					{lockedCount > 0 && removable === 0 && count > 0 && (
 						<span className="text-foreground/75"> Locked picks stay.</span>
 					)}

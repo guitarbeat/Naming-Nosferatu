@@ -55,6 +55,8 @@ interface BodyState {
 	homeX: number;
 	homeY: number;
 	wasSelected: boolean;
+	/** Just released from the dock and still rising out from behind it. */
+	rising?: boolean;
 }
 
 interface SlotRect {
@@ -302,6 +304,7 @@ export const DriftWall = memo(function DriftWall({
 					const park = getParkPoint(i);
 					body.x = park.x;
 					body.y = park.y;
+					body.rising = true;
 					body.vy = -Math.max(speed * 4.8, 280);
 					body.vx = (body.x < dims.w / 2 ? -1 : 1) * Math.max(speed * 2.2, 95) + ((i % 3) - 1) * 35;
 				}
@@ -424,7 +427,10 @@ export const DriftWall = memo(function DriftWall({
 				}
 
 				// Just released from the dock: rise out from behind it first.
-				if (!isStage && b.y > maxY + 2) {
+				if (b.rising && (isStage || b.y <= maxY + 2)) {
+					b.rising = false;
+				}
+				if (!isStage && b.rising) {
 					b.vy = -Math.max(Math.abs(b.vy), speed * 4.2, 240);
 					b.y += b.vy * dt;
 					b.x = Math.min(maxX, Math.max(minX, b.x + b.vx * dt));
@@ -498,12 +504,12 @@ export const DriftWall = memo(function DriftWall({
 			if (!reduced) {
 				for (let i = 0; i < count; i++) {
 					const a = bodies[i];
-					if (!a || entries[i]?.selected) {
+					if (!a || a.rising || entries[i]?.selected) {
 						continue;
 					}
 					for (let j = i + 1; j < count; j++) {
 						const b = bodies[j];
-						if (!b || entries[j]?.selected) {
+						if (!b || b.rising || entries[j]?.selected) {
 							continue;
 						}
 						const dx = b.x - a.x;
@@ -546,7 +552,7 @@ export const DriftWall = memo(function DriftWall({
 
 			for (let i = 0; i < count; i++) {
 				const b = bodies[i];
-				if (b && !entries[i]?.selected && !(g.mode !== "stage" && b.y > maxY + 2)) {
+				if (b && !entries[i]?.selected && !(g.mode !== "stage" && b.rising)) {
 					b.x = Math.min(maxX, Math.max(minX, b.x));
 					b.y = Math.min(maxY, Math.max(minY, b.y));
 				}
@@ -791,9 +797,11 @@ export const DriftWall = memo(function DriftWall({
 
 	const isStage = mode === "stage";
 	const dockWidth = `min(1120px, calc(100% - ${isMobile ? 16 : 48}px))`;
+	// Keep the dock's buttons clear of the iOS home indicator (viewport-fit=cover).
+	const dockBottom = `calc(${bottomMargin}px + env(safe-area-inset-bottom, 0px))`;
 	const dockStyle: CSSProperties = isStage
-		? { width: dockWidth, top: headerH + 4, bottom: bottomMargin }
-		: { width: dockWidth, bottom: bottomMargin, maxHeight: isMobile ? "50%" : "46%" };
+		? { width: dockWidth, top: headerH + 4, bottom: dockBottom }
+		: { width: dockWidth, bottom: dockBottom, maxHeight: isMobile ? "50%" : "46%" };
 
 	return (
 		<div
@@ -827,7 +835,7 @@ export const DriftWall = memo(function DriftWall({
 					aria-label={
 						isStage ? "Names not in this bracket" : "Floating cat names — tap one to pick it"
 					}
-					className={`absolute inset-0 transition-opacity duration-500 ${isStage ? "opacity-35" : "opacity-100"}`}
+					className={`absolute inset-0 transition-opacity duration-500 ${isStage ? "opacity-45" : "opacity-100"}`}
 				>
 					{uniqueEntries.map((item, i) => {
 						const hidden = Boolean(item.selected);
@@ -858,6 +866,16 @@ export const DriftWall = memo(function DriftWall({
 					})}
 				</div>
 
+				{/* Atmosphere: edge vignette, deepened behind the stage so it reads as foreground */}
+				<div aria-hidden="true" className={`drift-wall__vignette ${isStage ? "is-stage" : ""}`} />
+				{/* Horizon: orbs dissolve into the dock instead of being clipped by its edge */}
+				{!isStage && dockRect && (
+					<div
+						aria-hidden="true"
+						className="drift-wall__horizon"
+						style={{ top: Math.max(0, dockRect.top - 72), height: 100 }}
+					/>
+				)}
 				{/* Header slot (title, instructions, player name) */}
 				<div
 					ref={headerRef}

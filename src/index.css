@@ -644,11 +644,6 @@ img.img-fallback-applied {
 		inset 0 0 0 3px var(--secondary),
 		0 14px 26px -10px oklch(var(--secondary-accent) / 0.55);
 }
-.champion-banner .glass-surface {
-	box-shadow:
-		inset 0 0 0 3px var(--primary),
-		0 16px 30px -10px oklch(var(--accent) / 0.6);
-}
 
 .picks-scroll-cue {
 	background: linear-gradient(180deg, transparent 0%, oklch(var(--bg) / 0.92) 85%);
@@ -657,6 +652,271 @@ img.img-fallback-applied {
 @media (hover: none), (pointer: coarse), (max-width: 639px) {
 	.keyboard-hint {
 		display: none;
+	}
+}
+
+/* ==========================================================================
+   DUEL ARENA — each side owns its color; the orb is the name.
+   ========================================================================== */
+.duel-side {
+	--side: var(--primary);
+	--side-raw: var(--accent);
+	background:
+		radial-gradient(120% 70% at 50% 38%, oklch(var(--side-raw) / 0.13) 0%, transparent 62%),
+		oklch(var(--bg) / 0.35);
+}
+.duel-side--right {
+	--side: var(--secondary);
+	--side-raw: var(--secondary-accent);
+}
+.duel-side:hover,
+.duel-side:focus-visible {
+	border-color: oklch(var(--side-raw) / 0.7);
+	background:
+		radial-gradient(120% 70% at 50% 38%, oklch(var(--side-raw) / 0.22) 0%, transparent 64%),
+		oklch(var(--bg) / 0.35);
+}
+
+/* Hover moves the orb, never the hit target. */
+.duel-orb {
+	position: relative;
+	transition:
+		transform 220ms var(--ease-out-expo),
+		filter 220ms var(--ease-out-expo),
+		opacity 220ms var(--ease-out-expo);
+}
+.duel-side:hover .duel-orb {
+	transform: translateY(-6px) scale(1.03);
+}
+.duel-side:active .duel-orb {
+	transform: translateY(-1px) scale(0.97);
+	transition-duration: 90ms;
+}
+
+.duel-orb::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: 9999px;
+	border: 3px solid var(--side, var(--primary));
+	opacity: 0;
+	pointer-events: none;
+}
+.duel-side.is-winner {
+	border-color: var(--side);
+	background:
+		radial-gradient(120% 75% at 50% 38%, oklch(var(--side-raw) / 0.32) 0%, transparent 66%),
+		oklch(var(--bg) / 0.35);
+}
+.duel-side.is-winner .duel-orb {
+	transform: translateY(-8px) scale(1.07);
+}
+.duel-side.is-winner .duel-orb::after {
+	animation: duel-burst 520ms var(--ease-out-expo) both;
+}
+.duel-side.is-loser .duel-orb {
+	transform: scale(0.9);
+	filter: grayscale(0.7) brightness(0.7);
+	opacity: 0.55;
+}
+.duel-side.is-loser {
+	opacity: 0.55;
+}
+
+@keyframes duel-burst {
+	from {
+		opacity: 0.9;
+		transform: scale(1);
+	}
+	to {
+		opacity: 0;
+		transform: scale(1.45);
+	}
+}
+
+/* VS medallion: split pink/mint ring that tips toward the chosen side. */
+.duel-vs {
+	position: relative;
+	display: grid;
+	place-items: center;
+	border-radius: 9999px;
+	background: conic-gradient(from 180deg, var(--primary) 0 50%, var(--secondary) 50% 100%);
+	box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.7);
+	transition: transform 320ms var(--ease-out-expo);
+}
+.duel-vs::before {
+	content: "";
+	position: absolute;
+	inset: 3px;
+	border-radius: inherit;
+	background: oklch(var(--bg));
+}
+.duel-vs > span {
+	position: relative;
+}
+.duel-vs.is-left {
+	transform: rotate(-24deg) scale(1.12);
+}
+.duel-vs.is-right {
+	transform: rotate(24deg) scale(1.12);
+}
+
+/* Bracket pacing: one tick per match. */
+.bracket-tick {
+	height: 6px;
+	flex: 1 1 0;
+	border-radius: 9999px;
+	background: oklch(var(--fg) / 0.12);
+	transition: background-color 300ms var(--ease-out-expo);
+}
+.bracket-tick.is-done {
+	background: var(--primary);
+}
+.bracket-tick.is-current {
+	background: oklch(var(--fg) / 0.55);
+}
+
+/* ==========================================================================
+   CORONATION — the champion's one authored moment
+   ========================================================================== */
+.champion-stage {
+	background: radial-gradient(70% 60% at 50% 32%, oklch(var(--accent) / 0.2) 0%, transparent 70%);
+}
+.champion-crown {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 18px;
+}
+.champion-crown__halo {
+	position: absolute;
+	inset: 0;
+	border-radius: 9999px;
+	background: conic-gradient(
+		from 0deg,
+		oklch(var(--accent) / 0.85),
+		oklch(var(--secondary-accent) / 0.55),
+		oklch(var(--accent) / 0.1),
+		oklch(var(--secondary-accent) / 0.55),
+		oklch(var(--accent) / 0.85)
+	);
+	-webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+	mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+	animation: champion-halo 14s linear infinite;
+}
+.champion-crown__orbs {
+	position: relative;
+	display: flex;
+	align-items: center;
+	animation: champion-rise 700ms var(--ease-out-expo) both;
+}
+.champion-crown .glass-surface {
+	box-shadow:
+		inset 0 0 0 3px var(--primary),
+		0 22px 40px -14px oklch(var(--accent) / 0.65);
+}
+.champion-spark {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: 7px;
+	height: 7px;
+	margin: -3.5px;
+	border-radius: 9999px;
+	background: var(--spark-color, var(--primary));
+	opacity: 0;
+	pointer-events: none;
+	animation: champion-spark 900ms var(--ease-out-expo) var(--spark-delay, 120ms) both;
+}
+
+@keyframes champion-halo {
+	to {
+		transform: rotate(360deg);
+	}
+}
+@keyframes champion-rise {
+	from {
+		opacity: 0;
+		transform: translateY(18px) scale(0.82);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+@keyframes champion-spark {
+	0% {
+		opacity: 0;
+		transform: rotate(var(--spark-angle)) translateY(0) scale(0.4);
+	}
+	20% {
+		opacity: 1;
+	}
+	100% {
+		opacity: 0;
+		transform: rotate(var(--spark-angle)) translateY(calc(var(--spark-distance, 120px) * -1))
+			scale(1);
+	}
+}
+
+.champion-name {
+	animation: champion-name 620ms var(--ease-out-expo) 160ms both;
+}
+@keyframes champion-name {
+	from {
+		opacity: 0;
+		transform: translateY(10px);
+		letter-spacing: 0.06em;
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+/* ==========================================================================
+   WALL / DOCK FRAMING
+   ========================================================================== */
+.drift-wall__vignette {
+	pointer-events: none;
+	position: absolute;
+	inset: 0;
+	z-index: 15;
+	background: radial-gradient(130% 90% at 50% 45%, transparent 55%, oklch(var(--bg) / 0.75) 100%);
+	transition: background 500ms var(--ease-out-expo);
+}
+.drift-wall__vignette.is-stage {
+	background: radial-gradient(
+		90% 75% at 50% 50%,
+		oklch(var(--bg) / 0.35) 40%,
+		oklch(var(--bg) / 0.92) 100%
+	);
+}
+.drift-wall__horizon {
+	pointer-events: none;
+	position: absolute;
+	inset-inline: 0;
+	z-index: 15;
+	background: linear-gradient(
+		180deg,
+		transparent 0%,
+		oklch(var(--bg) / 0.55) 65%,
+		oklch(var(--bg) / 0.8) 100%
+	);
+	-webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+	mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+}
+
+.count-pop {
+	animation: count-pop 260ms var(--ease-out-expo);
+}
+@keyframes count-pop {
+	from {
+		transform: scale(1.35);
+	}
+	to {
+		transform: none;
 	}
 }
 
@@ -681,6 +941,32 @@ img.img-fallback-applied {
 	}
 
 	.drift-wall__arc-reveal-group {
+		transform: none;
+	}
+	.champion-crown__halo,
+	.champion-spark,
+	.champion-crown__orbs,
+	.champion-name,
+	.duel-side.is-winner .duel-orb::after,
+	.count-pop {
+		animation: none;
+	}
+
+	.champion-spark {
+		display: none;
+	}
+
+	.duel-orb,
+	.duel-vs {
+		transition-property: opacity, filter;
+	}
+
+	.duel-side:hover .duel-orb,
+	.duel-side:active .duel-orb,
+	.duel-side.is-winner .duel-orb,
+	.duel-side.is-loser .duel-orb,
+	.duel-vs.is-left,
+	.duel-vs.is-right {
 		transform: none;
 	}
 }
