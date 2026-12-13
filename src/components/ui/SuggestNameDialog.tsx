@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Send } from "lucide-react";
-import { type FormEvent, useEffect, useState } from "react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 import { namesQueryOptions } from "@/lib/api";
 import { playSfx } from "@/lib/sound";
 import { getSupabase } from "@/lib/supabase";
@@ -17,7 +17,7 @@ type Status =
 	| { kind: "idle" }
 	| { kind: "sending" }
 	| { kind: "done"; name: string }
-	| { kind: "error"; message: string };
+	| { kind: "error"; message: string; field?: "name" };
 
 function cooldownLeft() {
 	try {
@@ -49,6 +49,12 @@ export function SuggestNameDialog() {
 	const [name, setName] = useState("");
 	const [description, setDescription] = useState("");
 	const [status, setStatus] = useState<Status>({ kind: "idle" });
+	const nameRef = useRef<HTMLInputElement>(null);
+	const nameInvalid = status.kind === "error" && status.field === "name";
+	const failNameField = (message: string) => {
+		setStatus({ kind: "error", message, field: "name" });
+		nameRef.current?.focus();
+	};
 
 	useEffect(() => {
 		if (open) {
@@ -62,17 +68,14 @@ export function SuggestNameDialog() {
 		e.preventDefault();
 		const clean = name.trim().replace(/\s+/g, " ");
 		if (clean.length < 2 || clean.length > 30 || !NAME_RE.test(clean)) {
-			setStatus({
-				kind: "error",
-				message: "Use 2–30 letters (spaces, hyphens and apostrophes are fine).",
-			});
+			failNameField("Use 2–30 letters (spaces, hyphens and apostrophes are fine).");
 			return;
 		}
 		const taken = namesQuery.data?.names.some(
 			(n) => n.name.trim().toLowerCase() === clean.toLowerCase(),
 		);
 		if (taken) {
-			setStatus({ kind: "error", message: `“${clean}” is already on the list.` });
+			failNameField(`“${clean}” is already on the list.`);
 			return;
 		}
 		const wait = cooldownLeft();
@@ -97,7 +100,11 @@ export function SuggestNameDialog() {
 			p_description: description.trim().slice(0, 140),
 		});
 		if (error) {
-			setStatus({ kind: "error", message: explain(error) });
+			const duplicate = error.code === "23505";
+			setStatus({ kind: "error", message: explain(error), field: duplicate ? "name" : undefined });
+			if (duplicate) {
+				nameRef.current?.focus();
+			}
 			return;
 		}
 		try {
@@ -133,8 +140,11 @@ export function SuggestNameDialog() {
 					<label className="block text-sm font-semibold text-foreground">
 						Name
 						<input
+							ref={nameRef}
 							value={name}
 							onChange={(e) => setName(e.target.value)}
+							aria-invalid={nameInvalid}
+							aria-describedby={status.kind === "error" ? "suggest-error" : undefined}
 							maxLength={30}
 							required={true}
 							autoComplete="off"
@@ -155,12 +165,22 @@ export function SuggestNameDialog() {
 					</label>
 					<div className="flex items-center justify-between gap-3">
 						<p
-							className={`min-h-5 text-sm text-pretty ${status.kind === "error" ? "text-[oklch(0.85_0.09_25)]" : "text-foreground/70"}`}
+							id="suggest-error"
+							className={`min-h-5 text-sm text-pretty ${status.kind === "error" ? "field-error" : "text-foreground/70"}`}
 							aria-live="polite"
 						>
 							{status.kind === "error" ? status.message : ""}
 						</p>
-						<button type="submit" disabled={status.kind === "sending"} className={btnPrimary}>
+						<button
+							type="submit"
+							aria-disabled={status.kind === "sending"}
+							onClick={(e) => {
+								if (status.kind === "sending") {
+									e.preventDefault();
+								}
+							}}
+							className={btnPrimary}
+						>
 							<Send className="size-4" aria-hidden="true" />
 							{status.kind === "sending" ? "Sending…" : "Send"}
 						</button>

@@ -75,6 +75,11 @@ interface MarqueeBoxState {
 }
 
 const SLOT_ATTR = "data-dock-footer";
+/** Phone wall: smallest orb diameter, orb count bounds, and the share of the wall orbs may cover. */
+const MOBILE_ORB_MIN = 72;
+const MOBILE_WALL_MIN = 12;
+const MOBILE_WALL_MAX = 28;
+const MOBILE_WALL_FILL = 0.5;
 
 const isInSlot = (target: EventTarget | null) =>
 	Boolean((target as HTMLElement | null)?.closest?.(`[${SLOT_ATTR}='true']`));
@@ -211,8 +216,8 @@ export const DriftWall = memo(function DriftWall({
 	const isMobile = dims.w > 0 && dims.w < 640;
 	const bottomMargin = isMobile ? 8 : 16;
 
-	// Strictly de-duplicate by name — every remaining name gets an orb (no mobile cap).
-	const uniqueEntries = useMemo(() => {
+	// Strictly de-duplicate by name; phones thin the wall further below.
+	const dedupedEntries = useMemo(() => {
 		const seen = new Set<string>();
 		const result: DriftWallItem[] = [];
 		for (const item of items) {
@@ -231,14 +236,40 @@ export const DriftWall = memo(function DriftWall({
 		return result;
 	}, [items]);
 
+	const floatTop = headerH + 6;
+	const floatBottom =
+		mode === "stage" ? dims.h - 6 : Math.max(floatTop + 120, (dockRect?.top ?? dims.h) - 18);
+
+	// Phones: render only as many orbs as fit with breathing room (the rest stay one tap away in
+	// "Browse all names"). Picked names keep their parking slot so they can rise back out.
+	const uniqueEntries = useMemo(() => {
+		if (!isMobile) {
+			return dedupedEntries;
+		}
+		const area = dims.w * Math.max(140, floatBottom - floatTop);
+		const cap = Math.min(
+			MOBILE_WALL_MAX,
+			Math.max(
+				MOBILE_WALL_MIN,
+				Math.floor((area * MOBILE_WALL_FILL) / (Math.PI * (MOBILE_ORB_MIN / 2) ** 2)),
+			),
+		);
+		const floating = new Set(
+			dedupedEntries
+				.filter((item) => !item.selected)
+				.slice(0, cap)
+				.map((item) => item.id),
+		);
+		const prefix = new Set(dedupedEntries.slice(0, cap).map((item) => item.id));
+		return dedupedEntries.filter(
+			(item) => floating.has(item.id) || (item.selected && prefix.has(item.id)),
+		);
+	}, [isMobile, dedupedEntries, dims.w, floatBottom, floatTop]);
+
 	const floatingCount = useMemo(
 		() => uniqueEntries.filter((item) => !item.selected).length,
 		[uniqueEntries],
 	);
-
-	const floatTop = headerH + 6;
-	const floatBottom =
-		mode === "stage" ? dims.h - 6 : Math.max(floatTop + 120, (dockRect?.top ?? dims.h) - 18);
 
 	// Adaptive orb size so every floating name fits comfortably on any screen.
 	const effSize = useMemo(() => {
@@ -258,6 +289,7 @@ export const DriftWall = memo(function DriftWall({
 	uniqueEntriesRef.current = uniqueEntries;
 
 	const bodiesRef = useRef<BodyState[]>([]);
+	const bodyIdsRef = useRef<string[]>([]);
 
 	const getParkPoint = useCallback((i: number) => {
 		const g = geoRef.current;
@@ -285,6 +317,8 @@ export const DriftWall = memo(function DriftWall({
 		const cellW = usableW / cols;
 		const cellH = usableH / rows;
 
+		const prevIndexById = new Map(bodyIdsRef.current.map((id, idx) => [id, idx]));
+		bodyIdsRef.current = entries.map((entry) => entry.id);
 		let homeIdx = 0;
 		const next: BodyState[] = [];
 		for (let i = 0; i < count; i++) {
@@ -296,7 +330,8 @@ export const DriftWall = memo(function DriftWall({
 			const jitterY = (((i * 0.3819660113) % 1) - 0.5) * cellH * 0.3;
 			const homeX = Math.min(maxX, Math.max(minX, minX + (col + 0.5) * cellW + jitterX));
 			const homeY = Math.min(maxY, Math.max(minY, minY + (row + 0.5) * cellH + jitterY));
-			const existing = bodiesRef.current[i];
+			const prevIdx = prevIndexById.get(entries[i]?.id ?? "");
+			const existing = prevIdx === undefined ? undefined : bodiesRef.current[prevIdx];
 			if (existing) {
 				const justReleased = existing.wasSelected && !isSel;
 				const body: BodyState = { ...existing, homeX, homeY, wasSelected: isSel };
@@ -833,7 +868,9 @@ export const DriftWall = memo(function DriftWall({
 				<div
 					role="group"
 					aria-label={
-						isStage ? "Names not in this bracket" : "Floating cat names — tap one to pick it"
+						isStage
+							? "Names not in this bracket"
+							: "Floating cat names — tap one to pick it. Keyboard users: use Browse all names."
 					}
 					className={`absolute inset-0 transition-opacity duration-500 ${isStage ? "opacity-45" : "opacity-100"}`}
 				>
@@ -860,6 +897,7 @@ export const DriftWall = memo(function DriftWall({
 									name={item.title}
 									orbitText={item.subtitle || ""}
 									isSelected={false}
+									focusable={false}
 								/>
 							</div>
 						);

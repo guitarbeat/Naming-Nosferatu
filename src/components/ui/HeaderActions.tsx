@@ -52,8 +52,8 @@ export function HeaderActions() {
 				type="button"
 				onClick={() => setSoundMuted(!muted)}
 				aria-pressed={muted}
-				aria-label={muted ? "Turn sound on" : "Mute sound"}
-				title={muted ? "Sound off" : "Sound on"}
+				aria-label="Mute sound"
+				title="Mute sound"
 				className={iconBtn}
 			>
 				{muted ? (

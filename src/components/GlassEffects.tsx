@@ -143,6 +143,8 @@ export interface DriftWallTileProps {
 	image?: string;
 	href?: string;
 	originalIndex?: number;
+	/** Include this tile in the keyboard Tab sequence (default true). */
+	focusable?: boolean;
 	brightness?: number;
 	opacity?: number;
 	blur?: number;
@@ -194,6 +196,7 @@ export const DriftWallTile = memo(function DriftWallTile({
 	image,
 	href,
 	originalIndex,
+	focusable = true,
 	brightness = 60,
 	opacity = 0.85,
 	blur = 11,
@@ -441,7 +444,7 @@ export const DriftWallTile = memo(function DriftWallTile({
 		);
 	}
 	return (
-		<div role="button" tabIndex={0} aria-label={fullLabel} {...commonProps}>
+		<div role="button" tabIndex={focusable ? 0 : -1} aria-label={fullLabel} {...commonProps}>
 			{inner}
 		</div>
 	);

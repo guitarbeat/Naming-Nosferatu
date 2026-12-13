@@ -89,20 +89,25 @@ function DuelSide({
 }) {
 	const isLeft = side === "left";
 	const label = members.map((m) => formatDisplayName(m.name)).join(" + ");
-	const orbSize = isPairMatch ? (isMobile ? 60 : 148) : isMobile ? 148 : 224;
+	// Phones stack the two sides, so each side gets the full width to itself.
+	const orbSize = isPairMatch ? (isMobile ? 72 : 148) : isMobile ? 92 : 224;
 	const showCaption = isPairMatch || label.length > ORB_NAME_MAX;
 	const SideArrow = isLeft ? ArrowLeft : ArrowRight;
 	const tone = isLeft ? "text-primary" : "text-secondary";
-	const solo = members.length === 1 ? members[0] : undefined;
+	const speakable = members.map((m) => formatDisplayName(m.name)).join(" and ");
 	return (
-		<div className="relative flex min-h-0 min-w-0 flex-1">
+		<div className="relative flex min-h-0 min-w-0 flex-1 max-sm:flex-none">
 			<button
 				type="button"
-				onClick={onVote}
-				disabled={disabled}
+				onClick={() => {
+					if (!disabled) {
+						onVote();
+					}
+				}}
+				aria-disabled={disabled}
 				aria-label={`Vote ${isLeft ? "left" : "right"}: ${label}`}
 				aria-keyshortcuts={isLeft ? "ArrowLeft" : "ArrowRight"}
-				className={`duel-side ${isLeft ? "duel-side--left focus-visible:ring-primary/70" : "duel-side--right focus-visible:ring-secondary/70"} ${isWinner ? "is-winner" : ""} ${isLoser ? "is-loser" : ""} group relative flex min-h-0 min-w-0 flex-1 flex-col items-center justify-center gap-3 overflow-hidden rounded-[28px] border border-foreground/12 px-2 py-5 text-center transition-[background,border-color,opacity] duration-200 focus-visible:outline-none focus-visible:ring-4 sm:gap-4 sm:px-6 sm:py-8`}
+				className={`duel-side ${isLeft ? "duel-side--left focus-visible:ring-primary/70" : "duel-side--right focus-visible:ring-secondary/70"} ${isWinner ? "is-winner" : ""} ${isLoser ? "is-loser" : ""} group relative flex min-h-0 min-w-0 flex-1 flex-col items-center justify-center gap-2 overflow-hidden rounded-[28px] border border-foreground/12 px-3 py-2.5 text-center transition-[background,border-color,opacity] duration-200 focus-visible:outline-none focus-visible:ring-4 sm:gap-4 sm:px-6 sm:py-8`}
 			>
 				<span
 					className={`stage-cue inline-flex items-center gap-1.5 text-sm font-semibold ${tone}`}
@@ -113,17 +118,21 @@ function DuelSide({
 						</>
 					) : isLeft ? (
 						<>
-							<SideArrow className="size-4" aria-hidden="true" /> Stage left
+							<SideArrow className="size-4 max-sm:hidden" aria-hidden="true" />
+							<span className="max-sm:hidden">Stage left</span>
+							<span className="sm:hidden">Contender one</span>
 						</>
 					) : (
 						<>
-							Stage right <SideArrow className="size-4" aria-hidden="true" />
+							<span className="max-sm:hidden">Stage right</span>
+							<span className="sm:hidden">Contender two</span>
+							<SideArrow className="size-4 max-sm:hidden" aria-hidden="true" />
 						</>
 					)}
 				</span>
 				<motion.span
 					key={matchKey}
-					className="flex w-full flex-col items-center gap-3 sm:gap-4"
+					className="flex w-full flex-col items-center gap-2 sm:gap-4"
 					initial={{ opacity: 0, x: isLeft ? -28 : 28, scale: 0.94 }}
 					animate={{ opacity: 1, x: 0, scale: 1 }}
 					transition={{ duration: 0.42, ease: EASE_OUT_EXPO }}
@@ -161,12 +170,12 @@ function DuelSide({
 							{label}
 						</span>
 					)}
-					<span className="flex min-h-[4.2em] w-full max-w-[34ch] flex-col gap-1">
+					<span className="flex w-full max-w-[34ch] flex-col gap-1 sm:min-h-[4.2em]">
 						{members.map((m) =>
 							m.description ? (
 								<span
 									key={m.id}
-									className="line-clamp-3 text-sm leading-snug text-pretty text-foreground/85 sm:text-base"
+									className={`text-sm leading-snug text-pretty text-foreground/85 sm:line-clamp-3 sm:text-base ${isPairMatch ? "line-clamp-1" : "line-clamp-3"}`}
 								>
 									{isPairMatch && (
 										<strong className="font-semibold text-foreground">
@@ -178,8 +187,8 @@ function DuelSide({
 							) : null,
 						)}
 					</span>
-					<span className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm">
-						{typeof elo === "number" && (
+					<span className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm empty:hidden">
+						{typeof elo === "number" && !isMobile && (
 							<span className="tabular-nums text-foreground/65">Elo {Math.round(elo)}</span>
 						)}
 						{streak >= 2 && (
@@ -196,12 +205,10 @@ function DuelSide({
 					</span>
 				)}
 			</button>
-			{solo && (
-				<SpeakButton
-					name={formatDisplayName(solo.name)}
-					className={`absolute top-2 ${isLeft ? "left-2" : "right-2"} z-10`}
-				/>
-			)}
+			<SpeakButton
+				name={speakable}
+				className={`absolute top-2 ${isLeft ? "left-2" : "right-2"} z-10`}
+			/>
 		</div>
 	);
 }
@@ -339,11 +346,11 @@ export function DuelStage(props: DuelStageProps) {
 
 			<div className="dock-scroll flex min-h-0 flex-1 flex-col overflow-y-auto px-2.5 py-3 sm:px-7 sm:py-5">
 				<div
-					className="duel-arena intertitle-frame relative flex min-h-full flex-1 items-stretch gap-2 sm:gap-5"
+					className="duel-arena intertitle-frame relative flex min-h-full flex-1 flex-col items-stretch sm:flex-row sm:gap-5"
 					data-heat={props.heat}
 				>
 					<ArenaCallout callout={props.callout} />
-					<span className="duel-arena__divider" aria-hidden="true" />
+					<span className="duel-arena__divider max-sm:hidden" aria-hidden="true" />
 					<DuelSide
 						side="left"
 						members={shown.left}
@@ -357,7 +364,8 @@ export function DuelStage(props: DuelStageProps) {
 						streak={props.leftStreak}
 						onVote={() => props.onVote("left")}
 					/>
-					<div className="pointer-events-none absolute top-1/2 left-1/2 z-10 -translate-x-1/2 -translate-y-1/2">
+					{/* Phones: the seal sits in its own band between the stacked sides, clear of both. */}
+					<div className="duel-vs-slot pointer-events-none z-10 flex shrink-0 items-center justify-center max-sm:h-14 sm:absolute sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2">
 						<span
 							aria-hidden="true"
 							className={`duel-vs size-14 sm:size-20 ${votingSide === "left" ? "is-left" : votingSide === "right" ? "is-right" : ""}`}

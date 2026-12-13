@@ -11,7 +11,7 @@ import {
 	Trophy,
 } from "lucide-react";
 import type { CSSProperties } from "react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { NameOrb } from "@/components/GlassEffects";
 import { copyResults, downloadResultsCsv } from "@/lib/exportResults";
 import { formatDisplayName } from "@/lib/utils";
@@ -115,7 +115,19 @@ export function ResultsPanel({
 	const byId = useMemo(() => new Map(rows.map((r) => [r.id, r])), [rows]);
 	const ordered = order.map((id) => byId.get(id)).filter((r): r is LeaderboardRow => Boolean(r));
 	const adjusted = order.some((id, i) => id !== rows[i]?.id);
-	const move = (index: number, delta: number) =>
+	const listRef = useRef<HTMLOListElement>(null);
+	// Which nudge button to put focus back on once the reordered list has rendered.
+	const refocusRef = useRef<{ id: string; dir: "up" | "down" } | null>(null);
+	const [rankNote, setRankNote] = useState("");
+	const move = (index: number, delta: number) => {
+		const id = order[index];
+		const target = index + delta;
+		if (id === undefined || target < 0 || target >= order.length) {
+			return;
+		}
+		refocusRef.current = { id, dir: delta < 0 ? "up" : "down" };
+		const label = formatDisplayName(byId.get(id)?.name ?? "");
+		setRankNote(`${label} moved to position ${target + 1} of ${order.length}.`);
 		setOrder((prev) => {
 			const next = [...prev];
 			const target = index + delta;
@@ -125,12 +137,26 @@ export function ResultsPanel({
 			[next[index], next[target]] = [next[target] as string, next[index] as string];
 			return next;
 		});
+	};
+	useLayoutEffect(() => {
+		void order;
+		const pending = refocusRef.current;
+		if (!pending) {
+			return;
+		}
+		refocusRef.current = null;
+		const selector = `[data-move="${pending.dir}"][data-row-id="${CSS.escape(pending.id)}"]`;
+		listRef.current?.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true });
+	}, [order]);
 	const [copyState, setCopyState] = useState<"idle" | "copied" | "shared" | "failed">("idle");
 	useEffect(() => {
 		if (copyState === "idle") {
 			return;
 		}
-		const timer = window.setTimeout(() => setCopyState("idle"), 2200);
+		const timer = window.setTimeout(
+			() => setCopyState("idle"),
+			copyState === "failed" ? 7000 : 2600,
+		);
 		return () => window.clearTimeout(timer);
 	}, [copyState]);
 	const exportRows = ordered.map((r) => ({ ...r, name: formatDisplayName(r.name) }));
@@ -142,6 +168,14 @@ export function ResultsPanel({
 				: copyState === "failed"
 					? "Copy failed"
 					: "Copy results";
+	const copyNote =
+		copyState === "copied"
+			? "Results copied to your clipboard."
+			: copyState === "shared"
+				? "Results shared."
+				: copyState === "failed"
+					? "Couldn't copy here. Use Export CSV to save your results instead."
+					: "";
 	const champLabel = champions.map((c) => formatDisplayName(c.name)).join(" & ") || "—";
 	const isPair = champions.length > 1;
 	const orbSize = isPair ? (isMobile ? 92 : 128) : isMobile ? 132 : 176;
@@ -269,10 +303,21 @@ export function ResultsPanel({
 							</button>
 						)}
 					</div>
-					<p className="mt-2 text-sm text-foreground/70 max-sm:hidden">
+					<p
+						className={`mt-2 min-h-5 text-sm ${copyState === "failed" ? "field-error" : "text-foreground/80"}`}
+						role="status"
+						aria-live="polite"
+					>
+						{copyNote}
+					</p>
+					<p className="text-sm text-foreground/70 max-sm:hidden">
 						Nudge names up or down to fine-tune your order before you share it.
 					</p>
+					<span className="sr-only" role="status" aria-live="polite">
+						{rankNote}
+					</span>
 					<ol
+						ref={listRef}
 						className="mt-2 flex flex-col divide-y divide-foreground/10"
 						aria-label="Final rankings"
 					>
@@ -326,7 +371,9 @@ export function ResultsPanel({
 										<button
 											type="button"
 											onClick={() => move(i, -1)}
-											disabled={i === 0}
+											aria-disabled={i === 0}
+											data-move="up"
+											data-row-id={r.id}
 											aria-label={`Move ${formatDisplayName(r.name)} up`}
 											className="reorder-btn"
 										>
@@ -335,7 +382,9 @@ export function ResultsPanel({
 										<button
 											type="button"
 											onClick={() => move(i, 1)}
-											disabled={i === ordered.length - 1}
+											aria-disabled={i === ordered.length - 1}
+											data-move="down"
+											data-row-id={r.id}
 											aria-label={`Move ${formatDisplayName(r.name)} down`}
 											className="reorder-btn"
 										>

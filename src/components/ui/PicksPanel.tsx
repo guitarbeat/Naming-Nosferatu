@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, List, Lock, Play, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { formatDisplayName } from "@/lib/utils";
+import { resolveTournamentMode } from "@/tournament/tournamentEngine";
 import type { NameItem } from "@/types";
 import { btnGhost, btnGhostCompact, btnPrimary } from "./dockStyles";
 
@@ -45,10 +46,14 @@ export function PicksPanel({
 	}, [count, updateScrollCue]);
 	const status =
 		count === 0
-			? "No picks yet. Tap names on the wall or browse the list."
+			? "Pick at least 2 names to start a bracket. Tap names on the wall or browse the full list."
 			: count === 1
-				? "Pick at least 1 more name to start."
-				: `Ready: ${count} names in the bracket${count >= 8 ? " (pair matches)" : ""}.`;
+				? "1 picked. Pick at least 1 more name to start."
+				: `Ready: ${count} names in the bracket.`;
+	const pairHint =
+		resolveTournamentMode(count) === "2v2"
+			? "Pair matches: you'll vote on a team of two names against another team of two."
+			: "";
 
 	return (
 		<section aria-labelledby="picks-heading" className="flex min-h-0 flex-1 flex-col">
@@ -80,7 +85,11 @@ export function PicksPanel({
 						</span>
 					)}
 				</div>
-				<button type="button" onClick={onBrowse} className={btnGhostCompact}>
+				<button
+					type="button"
+					onClick={onBrowse}
+					className={`${btnGhostCompact} browse-cta ${canStart ? "" : "browse-cta--lead"}`}
+				>
 					<List className="size-4" aria-hidden="true" />
 					Browse all names
 				</button>
@@ -172,6 +181,7 @@ export function PicksPanel({
 							Or drag across the wall to net several at once.
 						</span>
 					)}
+					{pairHint && <span className="text-foreground/75"> {pairHint}</span>}
 					{lockedCount > 0 && removable === 0 && count > 0 && (
 						<span className="text-foreground/75"> Locked picks stay.</span>
 					)}

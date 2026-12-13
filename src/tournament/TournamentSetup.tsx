@@ -663,18 +663,33 @@ export function TournamentSetup() {
 	const { isComplete, ratings, userId, userName } = useTournamentSetupState();
 	const tournamentActions = useAppStore((s) => s.tournamentActions);
 	const hasSavedRef = useRef(false);
+	const [saveNotice, setSaveNotice] = useState(false);
+	useEffect(() => {
+		if (!saveNotice) {
+			return;
+		}
+		const timer = window.setTimeout(() => setSaveNotice(false), 9000);
+		return () => window.clearTimeout(timer);
+	}, [saveNotice]);
 
 	const saveRatingsMutation = useMutation({
 		mutationFn: ({ userId, ratings }: { userId: string; ratings: Record<string, RatingData> }) =>
 			ratingsAPI.saveRatings(userId, ratings, userName || undefined),
+		onSuccess: (result) => {
+			if (result.remote === "failed") {
+				setSaveNotice(true);
+			}
+		},
 		onError: (error) => {
 			console.error("Tournament ratings save failed:", error);
+			setSaveNotice(true);
 		},
 	});
 
 	useEffect(() => {
 		if (!isComplete) {
 			hasSavedRef.current = false;
+			setSaveNotice(false);
 			return;
 		}
 		if (hasSavedRef.current) {
@@ -700,6 +715,26 @@ export function TournamentSetup() {
 	return (
 		<div className="w-full flex flex-col flex-1 min-h-screen">
 			<NameSelector onTournamentComplete={handleArenaComplete} />
+			<div
+				role="status"
+				aria-live="polite"
+				className="pointer-events-none fixed inset-x-0 bottom-3 z-[70] flex justify-center px-3"
+			>
+				{saveNotice && (
+					<div className="save-notice pointer-events-auto flex max-w-md items-center gap-2 rounded-[3px] border border-secondary/50 bg-background px-4 py-2 text-sm text-foreground shadow-lg">
+						<span>
+							Couldn't add your results to the shared leaderboard. They're saved on this device.
+						</span>
+						<button
+							type="button"
+							onClick={() => setSaveNotice(false)}
+							className="min-h-11 shrink-0 rounded-[3px] px-3 font-semibold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+						>
+							Dismiss
+						</button>
+					</div>
+				)}
+			</div>
 		</div>
 	);
 }
