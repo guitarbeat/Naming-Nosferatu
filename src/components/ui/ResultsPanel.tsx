@@ -40,6 +40,38 @@ interface ResultsPanelProps {
 }
 
 const SPARK_COUNT = 14;
+/** Rosette edge for the "Best in Show" seal. */
+const SEAL_EDGE = Array.from({ length: 48 }, (_, i) => {
+	const r = i % 2 === 0 ? 49 : 44;
+	const a = (Math.PI / 24) * i;
+	return `${(50 + r * Math.cos(a)).toFixed(2)},${(50 + r * Math.sin(a)).toFixed(2)}`;
+}).join(" ");
+const ROMAN: [number, string][] = [
+	[1000, "M"],
+	[900, "CM"],
+	[500, "D"],
+	[400, "CD"],
+	[100, "C"],
+	[90, "XC"],
+	[50, "L"],
+	[40, "XL"],
+	[10, "X"],
+	[9, "IX"],
+	[5, "V"],
+	[4, "IV"],
+	[1, "I"],
+];
+function toRoman(value: number) {
+	let n = Math.max(1, Math.floor(value));
+	let out = "";
+	for (const [v, s] of ROMAN) {
+		while (n >= v) {
+			out += s;
+			n -= v;
+		}
+	}
+	return out;
+}
 const EASE_OUT_EXPO = [0.16, 1, 0.3, 1] as const;
 
 function pluralize(count: number, singular: string, plural = `${singular}s`) {
@@ -116,8 +148,19 @@ export function ResultsPanel({
 	return (
 		<section aria-labelledby="results-heading" className="flex min-h-0 flex-1 flex-col">
 			<div className="dock-scroll min-h-0 flex-1 overflow-y-auto lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:overflow-hidden">
-				<div className="champion-stage relative flex flex-col items-center justify-center px-4 pt-6 pb-5 text-center sm:px-8 lg:min-h-0 lg:py-8">
+				<div className="champion-stage certificate relative flex flex-col items-center justify-center px-4 pt-6 pb-5 text-center sm:px-8 lg:min-h-0 lg:py-8">
 					<CatConfetti />
+					<span className="certificate__seal" aria-hidden="true">
+						<svg viewBox="0 0 100 100" focusable="false">
+							<polygon points={SEAL_EDGE} />
+							<circle cx="50" cy="50" r="38" />
+						</svg>
+						<span className="certificate__seal-text">
+							Best
+							<br />
+							in Show
+						</span>
+					</span>
 					<div className="champion-crown">
 						{!isPair && <span className="champion-crown__halo" aria-hidden="true" />}
 						<Sparks distance={orbSize * 0.62} />
@@ -148,7 +191,7 @@ export function ResultsPanel({
 						tabIndex={-1}
 						className="champion-name mt-4 flex max-w-full items-center justify-center gap-3 font-display text-4xl leading-[1.05] font-black tracking-[-0.02em] text-balance break-words text-foreground focus:outline-none sm:text-6xl"
 					>
-						<Trophy className="size-8 shrink-0 text-primary sm:size-11" aria-hidden="true" />
+						<Trophy className="champion-trophy size-8 shrink-0 sm:size-10" aria-hidden="true" />
 						<span className="sr-only">Champion: </span>
 						{champLabel}
 						{!isPair && champions[0] && <SpeakButton name={formatDisplayName(champions[0].name)} />}
@@ -165,7 +208,7 @@ export function ResultsPanel({
 							) : null,
 						)}
 						<p className="mt-1 text-sm text-foreground/70">
-							Crowned after {pluralize(totalMatches, "match", "matches")} ·{" "}
+							Officially christened after {pluralize(totalMatches, "match", "matches")} ·{" "}
 							{pluralize(rows.length, "name")}
 						</p>
 					</div>
@@ -178,10 +221,10 @@ export function ResultsPanel({
 						</h3>
 						<span className="flex items-center gap-3 text-sm text-foreground/80">
 							<span className="inline-flex items-center gap-1.5">
-								<span className="size-2 rounded-full bg-primary" aria-hidden="true" /> Champion
+								<span className="size-2 rotate-45 bg-[#e6c37a]" aria-hidden="true" /> Champion
 							</span>
 							<span className="inline-flex items-center gap-1.5">
-								<span className="size-2 rounded-full bg-secondary" aria-hidden="true" /> Podium
+								<span className="size-2 rotate-45 bg-secondary" aria-hidden="true" /> Podium
 							</span>
 						</span>
 					</div>
@@ -236,17 +279,13 @@ export function ResultsPanel({
 						{ordered.map((r, i) => {
 							const rank = adjusted ? i + 1 : r.rank;
 							const podium = rank <= 3;
-							const tone = rank === 1 ? "bg-primary/10" : podium ? "bg-secondary/8" : "";
+							const tone = rank === 1 ? "ledger-row--champ" : podium ? "ledger-row--podium" : "";
 							const badge =
-								rank === 1
-									? "bg-primary text-primary-foreground"
-									: podium
-										? "bg-secondary text-secondary-foreground"
-										: "bg-foreground/12 text-foreground";
+								rank === 1 ? "text-[#e6c37a]" : podium ? "text-secondary" : "text-foreground/75";
 							return (
 								<motion.li
 									key={r.id}
-									className={`flex items-center gap-3 rounded-xl px-2 sm:px-3 ${podium ? "py-3" : "py-2.5"} ${tone}`}
+									className={`ledger-row flex items-center gap-3 px-2 sm:px-3 ${podium ? "py-3" : "py-2.5"} ${tone}`}
 									initial={{ opacity: 0, y: 8 }}
 									animate={{ opacity: 1, y: 0 }}
 									transition={{
@@ -256,9 +295,11 @@ export function ResultsPanel({
 									}}
 								>
 									<span
-										className={`flex h-7 min-w-9 shrink-0 items-center justify-center rounded-full px-2 text-sm font-bold tabular-nums ${badge}`}
+										className={`ledger-rank flex h-7 min-w-9 shrink-0 items-center justify-center px-1 font-display text-base font-bold ${badge}`}
+										title={`Rank ${rank}`}
 									>
-										#{rank}
+										<span className="sr-only">Rank {rank}</span>
+										<span aria-hidden="true">{toRoman(rank)}</span>
 									</span>
 									<div className="min-w-0 flex-1">
 										<p

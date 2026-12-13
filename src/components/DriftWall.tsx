@@ -895,7 +895,7 @@ export const DriftWall = memo(function DriftWall({
 					>
 						<div
 							aria-hidden="true"
-							className="pointer-events-none absolute top-0 left-8 right-8 z-10 h-px bg-gradient-to-r from-transparent via-primary to-transparent opacity-60"
+							className="pointer-events-none absolute top-0 left-8 right-8 z-10 h-px bg-gradient-to-r from-transparent via-[#e6c37a] to-transparent opacity-50"
 						/>
 						<AnimatePresence>
 							{rippleKey > 0 && !reduced && (
@@ -924,7 +924,7 @@ export const DriftWall = memo(function DriftWall({
 				{marqueeBox && (
 					<div
 						aria-hidden="true"
-						className="pointer-events-none absolute z-40 rounded-2xl border-2 border-secondary/85 bg-secondary/14 backdrop-blur-[2px]"
+						className="pointer-events-none absolute z-40 rounded-[2px] border border-dashed border-[#e6c37a] bg-[#e6c37a]/8"
 						style={{
 							left: `${marqueeBox.left}px`,
 							top: `${marqueeBox.top}px`,
@@ -935,7 +935,7 @@ export const DriftWall = memo(function DriftWall({
 						}}
 					>
 						{marqueeBox.targetedCount > 0 && (
-							<div className="absolute -top-8 left-2 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-secondary px-3 py-1 text-xs font-bold text-secondary-foreground shadow-md">
+							<div className="absolute -top-8 left-2 inline-flex items-center gap-1.5 whitespace-nowrap rounded-[2px] bg-[#e6c37a] px-3 py-1 text-xs font-bold text-secondary-foreground shadow-md">
 								<span className="font-mono tabular-nums">+{marqueeBox.targetedCount}</span>
 								<span>
 									{marqueeBox.targetedCount === 1 ? "cat name in net" : "cat names in net"}
@@ -965,9 +965,9 @@ export const DriftWall = memo(function DriftWall({
 						>
 							<defs>
 								<linearGradient id="mouse-fur-grad" x1="1" y1="0" x2="0" y2="0">
-									<stop offset="0%" stopColor="#f8fafc" />
-									<stop offset="65%" stopColor="#cbd5e1" />
-									<stop offset="100%" stopColor="#94a3b8" />
+									<stop offset="0%" stopColor="#f6efe4" />
+									<stop offset="65%" stopColor="#d9cbb8" />
+									<stop offset="100%" stopColor="#a8988a" />
 								</linearGradient>
 							</defs>
 							<path
@@ -978,23 +978,23 @@ export const DriftWall = memo(function DriftWall({
 								strokeWidth="2.8"
 								strokeLinecap="round"
 							/>
-							<ellipse cx="-17" cy="-8.5" rx="3.2" ry="1.8" fill="#fda4af" />
-							<ellipse cx="-17" cy="8.5" rx="3.2" ry="1.8" fill="#fda4af" />
+							<ellipse cx="-17" cy="-8.5" rx="3.2" ry="1.8" fill="#ff6b7a" />
+							<ellipse cx="-17" cy="8.5" rx="3.2" ry="1.8" fill="#ff6b7a" />
 							<path
 								d="M 0 0 C -3 -6.5, -9 -10.5, -15 -10.5 C -21.5 -10.5, -24.5 -5.8, -24.5 0 C -24.5 5.8, -21.5 10.5, -15 10.5 C -9 10.5, -3 6.5, 0 0 Z"
 								fill="url(#mouse-fur-grad)"
-								stroke="#334155"
+								stroke="#3a2c3f"
 								strokeWidth="1.4"
 							/>
 							<g transform="translate(-8.5, -8.2) rotate(-18)">
-								<circle cx="0" cy="0" r="5.2" fill="#cbd5e1" stroke="#334155" strokeWidth="1.2" />
+								<circle cx="0" cy="0" r="5.2" fill="#d9cbb8" stroke="#3a2c3f" strokeWidth="1.2" />
 								<circle cx="0.4" cy="0.2" r="3.1" fill="var(--primary)" opacity="0.85" />
 							</g>
 							<g transform="translate(-8.5, 8.2) rotate(18)">
-								<circle cx="0" cy="0" r="5.2" fill="#cbd5e1" stroke="#334155" strokeWidth="1.2" />
+								<circle cx="0" cy="0" r="5.2" fill="#d9cbb8" stroke="#3a2c3f" strokeWidth="1.2" />
 								<circle cx="0.4" cy="-0.2" r="3.1" fill="var(--primary)" opacity="0.85" />
 							</g>
-							<g stroke="#e2e8f0" strokeWidth="1" strokeLinecap="round" opacity="0.9">
+							<g stroke="#e6c37a" strokeWidth="1" strokeLinecap="round" opacity="0.9">
 								<line x1="-2.5" y1="-2.2" x2="4.5" y2="-8.5" />
 								<line x1="-3.5" y1="-3" x2="2.5" y2="-11.5" />
 								<line x1="-4.5" y1="-3.2" x2="-1" y2="-12" />
@@ -1002,9 +1002,9 @@ export const DriftWall = memo(function DriftWall({
 								<line x1="-3.5" y1="3" x2="2.5" y2="11.5" />
 								<line x1="-4.5" y1="3.2" x2="-1" y2="12" />
 							</g>
-							<circle cx="-4.8" cy="-3.3" r="1.65" fill="#0f172a" />
+							<circle cx="-4.8" cy="-3.3" r="1.65" fill="#120e16" />
 							<circle cx="-4.3" cy="-3.6" r="0.6" fill="#ffffff" />
-							<circle cx="-4.8" cy="3.3" r="1.65" fill="#0f172a" />
+							<circle cx="-4.8" cy="3.3" r="1.65" fill="#120e16" />
 							<circle cx="-4.3" cy="3.0" r="0.6" fill="#ffffff" />
 							<circle
 								cx="0"

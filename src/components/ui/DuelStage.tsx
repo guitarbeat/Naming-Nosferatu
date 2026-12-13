@@ -47,6 +47,12 @@ const MAX_TICKS = 24;
 /** Names longer than this outgrow the orb, so they also get a caption. */
 const ORB_NAME_MAX = 11;
 const EASE_OUT_EXPO = [0.16, 1, 0.3, 1] as const;
+/** Sixteen-point studio-flash starburst behind the "vs." seal. */
+const VS_STAR = Array.from({ length: 32 }, (_, i) => {
+	const r = i % 2 === 0 ? 49 : 36;
+	const a = (Math.PI / 16) * i - Math.PI / 2;
+	return `${(50 + r * Math.cos(a)).toFixed(2)},${(50 + r * Math.sin(a)).toFixed(2)}`;
+}).join(" ");
 
 export function getRoundLabel(round: number, stage: string) {
 	const s = (stage || "").trim();
@@ -98,18 +104,20 @@ function DuelSide({
 				aria-keyshortcuts={isLeft ? "ArrowLeft" : "ArrowRight"}
 				className={`duel-side ${isLeft ? "duel-side--left focus-visible:ring-primary/70" : "duel-side--right focus-visible:ring-secondary/70"} ${isWinner ? "is-winner" : ""} ${isLoser ? "is-loser" : ""} group relative flex min-h-0 min-w-0 flex-1 flex-col items-center justify-center gap-3 overflow-hidden rounded-[28px] border border-foreground/12 px-2 py-5 text-center transition-[background,border-color,opacity] duration-200 focus-visible:outline-none focus-visible:ring-4 sm:gap-4 sm:px-6 sm:py-8`}
 			>
-				<span className={`inline-flex items-center gap-1.5 text-sm font-semibold ${tone}`}>
+				<span
+					className={`stage-cue inline-flex items-center gap-1.5 text-sm font-semibold ${tone}`}
+				>
 					{isWinner ? (
 						<>
 							<Check className="size-4" aria-hidden="true" /> Your pick
 						</>
 					) : isLeft ? (
 						<>
-							<SideArrow className="size-4" aria-hidden="true" /> Left
+							<SideArrow className="size-4" aria-hidden="true" /> Stage left
 						</>
 					) : (
 						<>
-							Right <SideArrow className="size-4" aria-hidden="true" />
+							Stage right <SideArrow className="size-4" aria-hidden="true" />
 						</>
 					)}
 				</span>
@@ -126,7 +134,7 @@ function DuelSide({
 								{idx > 0 && (
 									<span
 										aria-hidden="true"
-										className="relative z-10 -mx-1.5 flex size-7 shrink-0 items-center justify-center rounded-full border border-foreground/30 bg-background font-display text-base font-black text-foreground sm:mx-2 sm:size-9"
+										className="relative z-10 -mx-1.5 flex size-7 shrink-0 items-center justify-center rounded-[3px] border border-foreground/30 bg-background font-display text-base font-black text-foreground sm:mx-2 sm:size-9"
 									>
 										+
 									</span>
@@ -182,6 +190,11 @@ function DuelSide({
 						)}
 					</span>
 				</motion.span>
+				{isWinner && (
+					<span className="ballot-stamp" aria-hidden="true">
+						Ballot cast
+					</span>
+				)}
 			</button>
 			{solo && (
 				<SpeakButton
@@ -286,7 +299,7 @@ export function DuelStage(props: DuelStageProps) {
 						id="duel-heading"
 						ref={headingRef}
 						tabIndex={-1}
-						className="font-display text-xl font-bold text-foreground focus:outline-none sm:text-2xl"
+						className="intertitle-heading font-display text-xl font-bold text-foreground focus:outline-none sm:text-2xl"
 					>
 						<motion.span
 							key={roundLabel}
@@ -300,7 +313,7 @@ export function DuelStage(props: DuelStageProps) {
 					</h2>
 					<div className="flex items-center gap-2 text-sm">
 						{props.isPairMatch && (
-							<span className="rounded-full border border-secondary/50 bg-secondary/15 px-2.5 py-0.5 text-xs font-semibold text-foreground">
+							<span className="rounded-[3px] border border-secondary/50 bg-secondary/15 px-2.5 py-0.5 text-xs font-semibold text-foreground">
 								Pair match (2v2)
 							</span>
 						)}
@@ -326,10 +339,11 @@ export function DuelStage(props: DuelStageProps) {
 
 			<div className="dock-scroll flex min-h-0 flex-1 flex-col overflow-y-auto px-2.5 py-3 sm:px-7 sm:py-5">
 				<div
-					className="duel-arena relative flex min-h-full flex-1 items-stretch gap-2 sm:gap-5"
+					className="duel-arena intertitle-frame relative flex min-h-full flex-1 items-stretch gap-2 sm:gap-5"
 					data-heat={props.heat}
 				>
 					<ArenaCallout callout={props.callout} />
+					<span className="duel-arena__divider" aria-hidden="true" />
 					<DuelSide
 						side="left"
 						members={shown.left}
@@ -346,9 +360,19 @@ export function DuelStage(props: DuelStageProps) {
 					<div className="pointer-events-none absolute top-1/2 left-1/2 z-10 -translate-x-1/2 -translate-y-1/2">
 						<span
 							aria-hidden="true"
-							className={`duel-vs size-11 sm:size-16 ${votingSide === "left" ? "is-left" : votingSide === "right" ? "is-right" : ""}`}
+							className={`duel-vs size-14 sm:size-20 ${votingSide === "left" ? "is-left" : votingSide === "right" ? "is-right" : ""}`}
 						>
-							<span className="font-display text-sm font-black text-foreground sm:text-lg">VS</span>
+							<svg
+								className="duel-vs__seal"
+								viewBox="0 0 100 100"
+								aria-hidden="true"
+								focusable="false"
+							>
+								<polygon points={VS_STAR} />
+								<circle cx="50" cy="50" r="27" />
+								<circle cx="50" cy="50" r="23" />
+							</svg>
+							<span className="duel-vs__text font-display">vs.</span>
 						</span>
 					</div>
 					<DuelSide
@@ -379,7 +403,7 @@ export function DuelStage(props: DuelStageProps) {
 						{props.queue.map((q) => (
 							<li
 								key={q.id}
-								className="shrink-0 rounded-full border border-primary/35 bg-background/60 px-3 py-1 text-sm font-semibold text-foreground"
+								className="ticket-chip shrink-0 rounded-[3px] border border-primary/35 bg-background/60 px-3 py-1 text-sm font-semibold text-foreground"
 							>
 								{formatDisplayName(q.name)}
 							</li>

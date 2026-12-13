@@ -50,7 +50,7 @@ export function SheetDialog({
 		>
 			{open && (
 				<>
-					<div className="flex items-center justify-between gap-3 px-4 pt-3 pb-2 sm:px-6 sm:pt-5">
+					<div className="sheet-dialog__head flex items-center justify-between gap-3 px-4 pt-3 pb-2 sm:px-6 sm:pt-5">
 						<h2
 							id={titleId}
 							className="min-w-0 font-display text-xl font-bold text-foreground sm:text-2xl"
@@ -61,7 +61,7 @@ export function SheetDialog({
 							type="button"
 							onClick={onClose}
 							aria-label="Close"
-							className="flex size-11 shrink-0 items-center justify-center rounded-full text-foreground hover:bg-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+							className="flex size-11 shrink-0 items-center justify-center rounded-[3px] text-foreground hover:bg-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
 						>
 							<X className="size-5" aria-hidden="true" />
 						</button>

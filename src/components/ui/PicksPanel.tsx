@@ -62,7 +62,7 @@ export function PicksPanel({
 					</h2>
 					<span
 						key={count}
-						className="count-pop min-w-6 rounded-full bg-primary/15 px-2 py-0.5 text-center text-sm font-bold tabular-nums text-primary"
+						className="count-pop min-w-6 rounded-[3px] bg-primary/15 px-2 py-0.5 text-center text-sm font-bold tabular-nums text-primary"
 						role="img"
 						aria-label={`${count} picked`}
 					>
@@ -70,7 +70,7 @@ export function PicksPanel({
 					</span>
 					{lockedCount > 0 && (
 						<span
-							className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-primary/35 bg-primary/10 px-2 py-0.5 text-xs font-semibold text-foreground/90"
+							className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-[3px] border border-primary/35 bg-primary/10 px-2 py-0.5 text-xs font-semibold text-foreground/90"
 							title={`${lockedCount} locked in — always in the bracket`}
 						>
 							<Lock className="size-3 text-primary" aria-hidden="true" />
@@ -117,7 +117,7 @@ export function PicksPanel({
 												locked ? `${label} — locked in, always in the bracket` : `Remove ${label}`
 											}
 											title={locked ? "Locked in — always in the bracket" : `Remove ${label}`}
-											className={`pick-card group relative flex h-full min-h-11 w-full sm:min-h-14 flex-col items-start justify-center rounded-2xl border px-2.5 py-1.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+											className={`pick-card group relative flex h-full min-h-11 w-full sm:min-h-14 flex-col items-start justify-center rounded-[3px] border px-2.5 py-1.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
 												locked
 													? "cursor-default border-primary/45 bg-primary/12"
 													: "border-primary/35 bg-background/55 hover:border-primary hover:bg-primary/15"

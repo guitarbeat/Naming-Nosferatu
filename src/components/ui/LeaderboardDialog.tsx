@@ -96,7 +96,7 @@ export function LeaderboardDialog() {
 						["Names", stats.names],
 						["Ratings", stats.ratings],
 					].map(([label, value]) => (
-						<div key={label} className="rounded-2xl bg-foreground/6 px-2 py-2.5">
+						<div key={label} className="rounded-[3px] bg-foreground/6 px-2 py-2.5">
 							<dt className="text-xs font-semibold text-foreground/70">{label}</dt>
 							<dd className="font-display text-xl font-bold tabular-nums text-foreground">
 								{Number(value).toLocaleString()}
@@ -108,12 +108,12 @@ export function LeaderboardDialog() {
 			{query.isPending && (
 				<ul className="mt-4 flex flex-col gap-2" aria-label="Loading leaderboard">
 					{Array.from({ length: 6 }, (_, i) => (
-						<li key={i} className="h-11 animate-pulse rounded-xl bg-foreground/8" />
+						<li key={i} className="h-11 animate-pulse rounded-[3px] bg-foreground/8" />
 					))}
 				</ul>
 			)}
 			{query.isError && (
-				<div className="mt-5 flex flex-col items-center gap-3 rounded-2xl border border-foreground/12 px-4 py-6 text-center">
+				<div className="mt-5 flex flex-col items-center gap-3 rounded-[3px] border border-foreground/12 px-4 py-6 text-center">
 					<WifiOff className="size-6 text-foreground/70" aria-hidden="true" />
 					<p className="text-sm text-pretty text-foreground/85">
 						The shared leaderboard is offline right now. Your bracket still works on this device.
@@ -138,7 +138,7 @@ export function LeaderboardDialog() {
 						return (
 							<li key={r.id} className="flex items-center gap-3 px-1 py-2.5">
 								<span
-									className={`flex h-7 min-w-9 shrink-0 items-center justify-center rounded-full px-2 text-sm font-bold tabular-nums ${badge}`}
+									className={`flex h-7 min-w-9 shrink-0 items-center justify-center rounded-[3px] px-2 text-sm font-bold tabular-nums ${badge}`}
 								>
 									#{i + 1}
 								</span>

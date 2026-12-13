@@ -21,7 +21,7 @@ export const usePortraitViewer = create<PortraitViewerState>((set) => ({
 }));
 
 const navBtn =
-	"flex size-11 shrink-0 items-center justify-center rounded-full border border-foreground/20 bg-background/70 text-foreground transition-colors hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
+	"flex size-11 shrink-0 items-center justify-center rounded-[3px] border border-foreground/20 bg-background/70 text-foreground transition-colors hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
 
 export function PortraitLightbox() {
 	const index = usePortraitViewer((s) => s.index);

@@ -92,14 +92,14 @@ function ToastContainer({
 				return (
 					<div
 						key={toast.id}
-						className={`flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium shadow-lg backdrop-blur-md transition-all duration-200 ${style.bg}`}
+						className={`flex items-center gap-3 rounded-[3px] px-4 py-3 text-sm font-medium shadow-lg transition-all duration-200 ${style.bg}`}
 						role="alert"
 					>
 						<span aria-hidden={true}>{style.icon}</span>
 						<span className="flex-1">{toast.message}</span>
 						<button
 							onClick={() => onDismiss(toast.id)}
-							className="ml-1 -mr-1 rounded-full p-1 opacity-75 transition-opacity hover:opacity-100"
+							className="ml-1 -mr-1 rounded-[3px] p-1 opacity-75 transition-opacity hover:opacity-100"
 							aria-label="Dismiss"
 							type="button"
 						>
@@ -295,7 +295,7 @@ export const SkipToMainButton = memo(function SkipToMainButton() {
 	return (
 		<button
 			type="button"
-			className="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:top-4 focus:left-4 focus:px-4 focus:py-2.5 focus:bg-card focus:text-foreground focus:rounded-xl focus:shadow-lg focus:font-bold"
+			className="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:top-4 focus:left-4 focus:px-4 focus:py-2.5 focus:bg-card focus:text-foreground focus:rounded-[3px] focus:shadow-lg focus:font-bold"
 			onClick={() => {
 				const main = document.getElementById("main-content");
 				main?.focus();

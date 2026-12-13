@@ -36,7 +36,7 @@ function PlayerNamePill({ editable }: { editable: boolean }) {
 		return (
 			<form
 				onSubmit={submit}
-				className="pointer-events-auto flex items-center gap-1.5 rounded-full border border-primary/40 bg-background/85 p-1 pl-3 backdrop-blur-md"
+				className="ticket pointer-events-auto flex items-center gap-1.5 rounded-[3px] border border-primary/40 bg-background/85 p-1 pl-3"
 			>
 				<label htmlFor="player-name" className="sr-only">
 					Your name
@@ -58,7 +58,7 @@ function PlayerNamePill({ editable }: { editable: boolean }) {
 				<button
 					type="submit"
 					aria-label="Save name"
-					className="flex size-9 items-center justify-center rounded-full bg-primary text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+					className="flex size-9 items-center justify-center rounded-[3px] bg-primary text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
 				>
 					<Check className="size-4" />
 				</button>
@@ -66,7 +66,7 @@ function PlayerNamePill({ editable }: { editable: boolean }) {
 					type="button"
 					aria-label="Cancel"
 					onClick={() => setEditing(false)}
-					className="flex size-9 items-center justify-center rounded-full text-foreground/80 hover:bg-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+					className="flex size-9 items-center justify-center rounded-[3px] text-foreground/80 hover:bg-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
 				>
 					<X className="size-4" />
 				</button>
@@ -76,7 +76,7 @@ function PlayerNamePill({ editable }: { editable: boolean }) {
 
 	if (userName) {
 		return (
-			<div className="pointer-events-auto flex items-center gap-1 rounded-full border border-secondary/40 bg-background/80 py-1 pr-1 pl-3 text-sm backdrop-blur-md">
+			<div className="ticket pointer-events-auto flex items-center gap-1 rounded-[3px] border border-secondary/40 bg-background/80 py-1 pr-1 pl-3 text-sm">
 				<User className="size-4 text-secondary" aria-hidden="true" />
 				<span
 					className="max-w-[9rem] truncate text-foreground"
@@ -88,7 +88,7 @@ function PlayerNamePill({ editable }: { editable: boolean }) {
 					<button
 						type="button"
 						onClick={() => logout()}
-						className="ml-1 min-h-9 rounded-full px-3 text-xs font-semibold text-foreground/85 hover:bg-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+						className="ml-1 min-h-9 rounded-[3px] px-3 text-xs font-semibold text-foreground/85 hover:bg-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
 					>
 						Switch to guest
 					</button>
@@ -107,7 +107,7 @@ function PlayerNamePill({ editable }: { editable: boolean }) {
 					? "Guests vote locally. Add a name to save your ratings."
 					: "Finish or exit the bracket to change players"
 			}
-			className="pointer-events-auto flex min-h-11 items-center gap-2 rounded-full border border-foreground/25 bg-background/80 px-3.5 text-sm text-foreground backdrop-blur-md transition-colors hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-default disabled:hover:border-foreground/25"
+			className="ticket pointer-events-auto flex min-h-11 items-center gap-2 rounded-[3px] border border-foreground/25 bg-background/80 px-3.5 text-sm text-foreground transition-colors hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-default disabled:hover:border-foreground/25"
 		>
 			<User className="size-4 text-primary" aria-hidden="true" />
 			<span>
@@ -129,7 +129,7 @@ function PortraitMedallion() {
 			onClick={() => open(0)}
 			aria-label="Open kitten portrait gallery"
 			aria-haspopup="dialog"
-			className="portrait-medallion -my-1 relative size-9 shrink-0 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background before:absolute before:-inset-1.5 before:content-[''] sm:-my-0.5 sm:size-12"
+			className="portrait-medallion -my-1 relative size-10 shrink-0 sm:size-12 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background before:absolute before:-inset-1.5 before:content-[''] sm:-my-0.5 sm:size-12"
 		>
 			<img
 				src={PORTRAIT_AVATAR}
@@ -137,7 +137,7 @@ function PortraitMedallion() {
 				width={96}
 				height={96}
 				decoding="async"
-				className="portrait-medallion__img size-full rounded-full border-2 border-primary/80 object-cover"
+				className="portrait-medallion__img size-full rounded-full object-cover"
 			/>
 		</button>
 	);
@@ -145,15 +145,16 @@ function PortraitMedallion() {
 
 export function AppHeader({ phase }: AppHeaderProps) {
 	return (
-		<header className="flex w-full items-start justify-between gap-3 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-2 sm:px-7 sm:pt-5">
+		<header className="masthead flex w-full items-start justify-between gap-3 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-2 sm:px-7 sm:pt-5">
 			<div className="min-w-0 pointer-events-auto">
 				<div className="flex items-center gap-2.5 sm:gap-3.5">
 					<PortraitMedallion />
-					<h1 className="whitespace-nowrap font-display text-[1.75rem] font-black leading-none tracking-[-0.02em] text-foreground drop-shadow sm:text-[2.75rem]">
-						Name <span className="text-primary">Nosferatu</span>
+					<h1 className="masthead__title whitespace-nowrap font-display leading-none text-foreground">
+						<span className="masthead__pre">Name</span>{" "}
+						<span className="masthead__name">Nosferatu</span>
 					</h1>
 				</div>
-				<p className="mt-1.5 max-w-xl text-sm leading-snug text-pretty text-foreground/85 sm:text-base">
+				<p className="masthead__tagline mt-2 max-w-xl text-sm leading-snug text-pretty text-foreground/85 sm:text-base">
 					{INSTRUCTIONS[phase]}
 				</p>
 			</div>

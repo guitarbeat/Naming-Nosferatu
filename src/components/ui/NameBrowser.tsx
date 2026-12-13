@@ -66,7 +66,7 @@ export function NameBrowser({
 
 	return (
 		<div
-			className="fixed inset-0 z-[60] flex items-end justify-center bg-black/55 backdrop-blur-sm sm:items-center sm:p-6"
+			className="fixed inset-0 z-[60] flex items-end justify-center bg-black/55 sm:items-center sm:p-6"
 			onClick={onClose}
 			role="presentation"
 		>
@@ -77,7 +77,7 @@ export function NameBrowser({
 				data-dock-footer="true"
 				onClick={(e) => e.stopPropagation()}
 				onKeyDown={(e) => e.stopPropagation()}
-				className="sanctuary-panel flex max-h-[86vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-[28px] sm:rounded-[28px]"
+				className="sanctuary-panel flex max-h-[86vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-[3px] sm:rounded-[3px]"
 			>
 				<div className="flex items-center justify-between gap-2 px-4 pt-4 sm:px-5">
 					<h2 id="browser-heading" className="font-display text-lg font-bold text-foreground">
@@ -90,13 +90,13 @@ export function NameBrowser({
 						type="button"
 						onClick={onClose}
 						aria-label="Close name list"
-						className="flex size-11 items-center justify-center rounded-full text-foreground hover:bg-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+						className="flex size-11 items-center justify-center rounded-[3px] text-foreground hover:bg-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
 					>
 						<X className="size-5" />
 					</button>
 				</div>
 				<div className="px-4 pt-2 sm:px-5">
-					<label className="flex min-h-11 items-center gap-2 rounded-full border border-foreground/25 bg-background/60 px-3.5 focus-within:border-primary">
+					<label className="flex min-h-11 items-center gap-2 rounded-[3px] border border-foreground/25 bg-background/60 px-3.5 focus-within:border-primary">
 						<Search className="size-4 text-foreground/75" aria-hidden="true" />
 						<span className="sr-only">Search names</span>
 						<input
@@ -123,11 +123,11 @@ export function NameBrowser({
 									aria-pressed={picked}
 									aria-disabled={locked}
 									onClick={() => !locked && onToggle(id)}
-									className={`flex min-h-14 w-full items-start gap-2.5 rounded-2xl border px-3 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${picked ? "border-primary/60 bg-primary/15" : "border-foreground/15 bg-background/40 hover:border-primary/50"}`}
+									className={`flex min-h-14 w-full items-start gap-2.5 rounded-[3px] border px-3 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${picked ? "border-primary/60 bg-primary/15" : "border-foreground/15 bg-background/40 hover:border-primary/50"}`}
 								>
 									<span
 										aria-hidden="true"
-										className={`mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border-2 ${picked ? "border-primary bg-primary text-primary-foreground" : "border-foreground/40"}`}
+										className={`mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-[3px] border-2 ${picked ? "border-primary bg-primary text-primary-foreground" : "border-foreground/40"}`}
 									>
 										{picked && <Check className="size-3.5" strokeWidth={3.5} />}
 									</span>

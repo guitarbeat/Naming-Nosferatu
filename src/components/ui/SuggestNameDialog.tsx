@@ -111,7 +111,7 @@ export function SuggestNameDialog() {
 	};
 
 	const field =
-		"mt-1.5 h-11 w-full rounded-xl border border-foreground/25 bg-background/60 px-3.5 text-base text-foreground placeholder:text-foreground/55 focus:border-primary focus:outline-none";
+		"mt-1.5 h-11 w-full rounded-[3px] border border-foreground/25 bg-background/60 px-3.5 text-base text-foreground placeholder:text-foreground/55 focus:border-primary focus:outline-none";
 
 	return (
 		<SheetDialog open={open} onClose={close} titleId="suggest-heading" title="Suggest a name">
