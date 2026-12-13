@@ -1113,3 +1113,218 @@ img.img-fallback-applied {
 		transform: rotate(6deg);
 	}
 }
+
+/* Pass 4: sheets, arena callouts, heat, streaks, presence, confetti, reorder */
+.sheet-dialog {
+	margin: auto;
+	width: min(94vw, 600px);
+	max-height: min(88dvh, 760px);
+	padding: 0;
+	overflow: hidden;
+	color: var(--foreground);
+	background: var(--background);
+	border: 1px solid oklch(var(--accent) / 0.4);
+	border-radius: 28px;
+	box-shadow: 0 40px 80px -30px oklch(0 0 0 / 0.8);
+}
+.sheet-dialog[open] {
+	display: flex;
+	flex-direction: column;
+	animation: sheet-in 280ms var(--ease-out-expo) both;
+}
+.sheet-dialog--wide {
+	width: min(96vw, 1000px);
+}
+.sheet-dialog::backdrop {
+	background: oklch(0 0 0 / 0.66);
+	backdrop-filter: blur(6px);
+}
+@media (max-width: 639px) {
+	.sheet-dialog,
+	.sheet-dialog--wide {
+		margin: auto 0 0;
+		width: 100%;
+		max-width: 100%;
+		max-height: 88dvh;
+		border-bottom: 0;
+		border-radius: 28px 28px 0 0;
+		padding-bottom: env(safe-area-inset-bottom);
+	}
+}
+@keyframes sheet-in {
+	from {
+		opacity: 0;
+		transform: translateY(14px);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+.arena-callout {
+	display: inline-flex;
+	max-width: 100%;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0.5rem 1rem;
+	border-radius: 999px;
+	border: 1px solid oklch(1 0 0 / 0.18);
+	background: oklch(0.18 0.03 300 / 0.9);
+	color: var(--foreground);
+	font-weight: 700;
+	font-size: 0.9375rem;
+	white-space: nowrap;
+	box-shadow: 0 14px 32px -14px oklch(0 0 0 / 0.75);
+	backdrop-filter: blur(8px);
+	animation: callout-life 2300ms var(--ease-out-expo) both;
+}
+.arena-callout--open,
+.arena-callout--round {
+	border-color: color-mix(in oklch, var(--primary) 55%, transparent);
+}
+.arena-callout--open svg,
+.arena-callout--round svg {
+	color: var(--primary);
+}
+.arena-callout--streak {
+	border-color: oklch(0.78 0.15 60 / 0.65);
+	color: oklch(0.93 0.07 75);
+}
+@keyframes callout-life {
+	0% {
+		opacity: 0;
+		transform: translateY(-8px) scale(0.96);
+	}
+	12% {
+		opacity: 1;
+		transform: none;
+	}
+	84% {
+		opacity: 1;
+		transform: none;
+	}
+	100% {
+		opacity: 0;
+		transform: translateY(-4px);
+	}
+}
+
+.duel-arena::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	border-radius: 32px;
+	background: radial-gradient(70% 60% at 50% 100%, oklch(0.72 0.17 52 / 0.38), transparent 72%);
+	opacity: 0;
+	transition: opacity 600ms var(--ease-out-expo);
+}
+.duel-arena[data-heat="1"]::before {
+	opacity: 0.4;
+}
+.duel-arena[data-heat="2"]::before {
+	opacity: 0.7;
+}
+.duel-arena[data-heat="3"]::before {
+	opacity: 1;
+}
+.streak-chip {
+	color: oklch(0.86 0.12 62);
+}
+
+.presence-dot {
+	animation: presence-pulse 2.4s ease-in-out infinite;
+}
+@keyframes presence-pulse {
+	50% {
+		opacity: 0.35;
+	}
+}
+
+.cat-confetti {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	pointer-events: none;
+}
+.cat-confetti__piece {
+	position: absolute;
+	top: -24px;
+	left: var(--x);
+	width: var(--size);
+	height: var(--size);
+	opacity: 0;
+	animation: cat-fall var(--dur) cubic-bezier(0.25, 0.6, 0.35, 1) var(--delay) both;
+}
+@keyframes cat-fall {
+	0% {
+		opacity: 0;
+		transform: translate3d(0, 0, 0) rotate(0deg);
+	}
+	12% {
+		opacity: 0.95;
+	}
+	75% {
+		opacity: 0.85;
+	}
+	100% {
+		opacity: 0;
+		transform: translate3d(var(--drift), 420px, 0) rotate(var(--spin));
+	}
+}
+
+.reorder-btn {
+	display: inline-flex;
+	width: 2.25rem;
+	height: 2.25rem;
+	align-items: center;
+	justify-content: center;
+	border-radius: 999px;
+	border: 1px solid oklch(1 0 0 / 0.16);
+	color: var(--foreground);
+	transition:
+		background-color 150ms var(--ease-out-expo),
+		border-color 150ms var(--ease-out-expo);
+}
+.reorder-btn:hover:not(:disabled) {
+	background: oklch(1 0 0 / 0.1);
+	border-color: color-mix(in oklch, var(--primary) 60%, transparent);
+}
+.reorder-btn:focus-visible {
+	outline: 2px solid var(--primary);
+	outline-offset: 2px;
+}
+.reorder-btn:disabled {
+	opacity: 0.35;
+	cursor: not-allowed;
+}
+@media (pointer: coarse) {
+	.reorder-btn {
+		width: 2.75rem;
+		height: 2.75rem;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.sheet-dialog[open],
+	.presence-dot {
+		animation: none;
+	}
+	.arena-callout {
+		animation-name: callout-fade;
+	}
+	.cat-confetti {
+		display: none;
+	}
+}
+@keyframes callout-fade {
+	0%,
+	100% {
+		opacity: 0;
+	}
+	12%,
+	84% {
+		opacity: 1;
+	}
+}

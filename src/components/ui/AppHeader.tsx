@@ -2,6 +2,7 @@ import { Check, User, X } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { PORTRAIT_AVATAR } from "@/lib/portraits";
 import useAppStore from "@/store";
+import { HeaderActions } from "./HeaderActions";
 import { PortraitLightbox, usePortraitViewer } from "./PortraitLightbox";
 
 interface AppHeaderProps {
@@ -156,8 +157,9 @@ export function AppHeader({ phase }: AppHeaderProps) {
 					{INSTRUCTIONS[phase]}
 				</p>
 			</div>
-			<div className="shrink-0">
+			<div className="flex shrink-0 flex-col items-end gap-2">
 				<PlayerNamePill editable={phase === "setup"} />
+				<HeaderActions />
 			</div>
 			<PortraitLightbox />
 		</header>

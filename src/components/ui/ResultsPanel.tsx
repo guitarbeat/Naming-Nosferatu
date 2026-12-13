@@ -1,16 +1,31 @@
 import { motion } from "framer-motion";
-import { ListRestart, RotateCcw, Trophy } from "lucide-react";
+import {
+	ChevronDown,
+	ChevronUp,
+	ClipboardCopy,
+	Download,
+	Globe,
+	ListRestart,
+	Network,
+	RotateCcw,
+	Trophy,
+} from "lucide-react";
 import type { CSSProperties } from "react";
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { NameOrb } from "@/components/GlassEffects";
+import { copyResults, downloadResultsCsv } from "@/lib/exportResults";
 import { formatDisplayName } from "@/lib/utils";
-import { btnGhost, btnPrimary } from "./dockStyles";
+import { useAppDialogs } from "@/store/dialogs";
+import { CatConfetti } from "./CatConfetti";
+import { btnGhost, btnGhostCompact, btnPrimary } from "./dockStyles";
 import { PortraitKeepsake } from "./PortraitKeepsake";
+import { SpeakButton } from "./SpeakButton";
 
 export interface LeaderboardRow {
 	id: string;
 	name: string;
 	description?: string;
+	pronunciation?: string;
 	rank: number;
 	elo: number;
 }
@@ -60,13 +75,49 @@ export function ResultsPanel({
 	useEffect(() => {
 		headingRef.current?.focus({ preventScroll: true });
 	}, []);
+	const show = useAppDialogs((s) => s.show);
+	const [order, setOrder] = useState(() => rows.map((r) => r.id));
+	useEffect(() => {
+		setOrder(rows.map((r) => r.id));
+	}, [rows]);
+	const byId = useMemo(() => new Map(rows.map((r) => [r.id, r])), [rows]);
+	const ordered = order.map((id) => byId.get(id)).filter((r): r is LeaderboardRow => Boolean(r));
+	const adjusted = order.some((id, i) => id !== rows[i]?.id);
+	const move = (index: number, delta: number) =>
+		setOrder((prev) => {
+			const next = [...prev];
+			const target = index + delta;
+			if (target < 0 || target >= next.length) {
+				return prev;
+			}
+			[next[index], next[target]] = [next[target] as string, next[index] as string];
+			return next;
+		});
+	const [copyState, setCopyState] = useState<"idle" | "copied" | "shared" | "failed">("idle");
+	useEffect(() => {
+		if (copyState === "idle") {
+			return;
+		}
+		const timer = window.setTimeout(() => setCopyState("idle"), 2200);
+		return () => window.clearTimeout(timer);
+	}, [copyState]);
+	const exportRows = ordered.map((r) => ({ ...r, name: formatDisplayName(r.name) }));
+	const copyLabel =
+		copyState === "copied"
+			? "Copied"
+			: copyState === "shared"
+				? "Shared"
+				: copyState === "failed"
+					? "Copy failed"
+					: "Copy results";
 	const champLabel = champions.map((c) => formatDisplayName(c.name)).join(" & ") || "—";
 	const isPair = champions.length > 1;
 	const orbSize = isPair ? (isMobile ? 92 : 128) : isMobile ? 132 : 176;
 	return (
 		<section aria-labelledby="results-heading" className="flex min-h-0 flex-1 flex-col">
 			<div className="dock-scroll min-h-0 flex-1 overflow-y-auto lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:overflow-hidden">
-				<div className="champion-stage flex flex-col items-center justify-center px-4 pt-6 pb-5 text-center sm:px-8 lg:min-h-0 lg:py-8">
+				<div className="champion-stage relative flex flex-col items-center justify-center px-4 pt-6 pb-5 text-center sm:px-8 lg:min-h-0 lg:py-8">
+					<CatConfetti />
 					<div className="champion-crown">
 						{!isPair && <span className="champion-crown__halo" aria-hidden="true" />}
 						<Sparks distance={orbSize * 0.62} />
@@ -100,6 +151,7 @@ export function ResultsPanel({
 						<Trophy className="size-8 shrink-0 text-primary sm:size-11" aria-hidden="true" />
 						<span className="sr-only">Champion: </span>
 						{champLabel}
+						{!isPair && champions[0] && <SpeakButton name={formatDisplayName(champions[0].name)} />}
 					</h2>
 					<div className="champion-name mt-3 flex max-w-[44ch] flex-col gap-1">
 						{champions.map((c) =>
@@ -122,7 +174,7 @@ export function ResultsPanel({
 				<div className="flex min-h-0 flex-col px-4 pb-3 sm:px-8 lg:overflow-y-auto lg:border-l lg:border-foreground/10 lg:py-6">
 					<div className="flex items-baseline justify-between gap-2">
 						<h3 className="font-display text-lg font-bold text-foreground sm:text-xl">
-							Final rankings
+							{adjusted ? "Your order" : "Final rankings"}
 						</h3>
 						<span className="flex items-center gap-3 text-sm text-foreground/80">
 							<span className="inline-flex items-center gap-1.5">
@@ -133,15 +185,60 @@ export function ResultsPanel({
 							</span>
 						</span>
 					</div>
+					<div className="mt-3 flex flex-wrap gap-2">
+						<button
+							type="button"
+							onClick={() => downloadResultsCsv(exportRows)}
+							className={btnGhostCompact}
+						>
+							<Download className="size-4" aria-hidden="true" /> Export CSV
+						</button>
+						<button
+							type="button"
+							onClick={() => void copyResults(exportRows).then(setCopyState)}
+							className={btnGhostCompact}
+						>
+							<ClipboardCopy className="size-4" aria-hidden="true" /> {copyLabel}
+						</button>
+						<button
+							type="button"
+							onClick={() => show("bracket")}
+							aria-haspopup="dialog"
+							className={btnGhostCompact}
+						>
+							<Network className="size-4" aria-hidden="true" /> Bracket
+						</button>
+						<button
+							type="button"
+							onClick={() => show("leaderboard")}
+							aria-haspopup="dialog"
+							className={btnGhostCompact}
+						>
+							<Globe className="size-4" aria-hidden="true" /> Global
+						</button>
+						{adjusted && (
+							<button
+								type="button"
+								onClick={() => setOrder(rows.map((r) => r.id))}
+								className={btnGhostCompact}
+							>
+								<RotateCcw className="size-4" aria-hidden="true" /> Reset order
+							</button>
+						)}
+					</div>
+					<p className="mt-2 text-sm text-foreground/70 max-sm:hidden">
+						Nudge names up or down to fine-tune your order before you share it.
+					</p>
 					<ol
-						className="mt-3 flex flex-col divide-y divide-foreground/10"
+						className="mt-2 flex flex-col divide-y divide-foreground/10"
 						aria-label="Final rankings"
 					>
-						{rows.map((r, i) => {
-							const podium = r.rank <= 3;
-							const tone = r.rank === 1 ? "bg-primary/10" : podium ? "bg-secondary/8" : "";
+						{ordered.map((r, i) => {
+							const rank = adjusted ? i + 1 : r.rank;
+							const podium = rank <= 3;
+							const tone = rank === 1 ? "bg-primary/10" : podium ? "bg-secondary/8" : "";
 							const badge =
-								r.rank === 1
+								rank === 1
 									? "bg-primary text-primary-foreground"
 									: podium
 										? "bg-secondary text-secondary-foreground"
@@ -161,13 +258,18 @@ export function ResultsPanel({
 									<span
 										className={`flex h-7 min-w-9 shrink-0 items-center justify-center rounded-full px-2 text-sm font-bold tabular-nums ${badge}`}
 									>
-										#{r.rank}
+										#{rank}
 									</span>
 									<div className="min-w-0 flex-1">
 										<p
 											className={`font-display font-bold text-foreground ${podium ? "text-lg" : "text-base"}`}
 										>
 											{formatDisplayName(r.name)}
+											{r.pronunciation && (
+												<span className="ml-2 font-sans text-xs font-medium tracking-wide text-foreground/65 max-sm:hidden">
+													/{r.pronunciation}/
+												</span>
+											)}
 										</p>
 										{r.description && (
 											<p className="line-clamp-2 text-sm leading-snug text-pretty text-foreground/75">
@@ -175,8 +277,29 @@ export function ResultsPanel({
 											</p>
 										)}
 									</div>
-									<span className="shrink-0 text-sm tabular-nums text-foreground/75">
+									<SpeakButton name={formatDisplayName(r.name)} className="max-sm:hidden" />
+									<span className="shrink-0 text-sm tabular-nums text-foreground/75 max-sm:hidden">
 										Elo {Math.round(r.elo)}
+									</span>
+									<span className="flex shrink-0 gap-1">
+										<button
+											type="button"
+											onClick={() => move(i, -1)}
+											disabled={i === 0}
+											aria-label={`Move ${formatDisplayName(r.name)} up`}
+											className="reorder-btn"
+										>
+											<ChevronUp className="size-4" aria-hidden="true" />
+										</button>
+										<button
+											type="button"
+											onClick={() => move(i, 1)}
+											disabled={i === ordered.length - 1}
+											aria-label={`Move ${formatDisplayName(r.name)} down`}
+											className="reorder-btn"
+										>
+											<ChevronDown className="size-4" aria-hidden="true" />
+										</button>
 									</span>
 								</motion.li>
 							);

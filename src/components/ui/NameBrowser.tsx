@@ -1,6 +1,7 @@
-import { Check, Lock, Search, X } from "lucide-react";
+import { Check, Lightbulb, Lock, Search, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { formatDisplayName } from "@/lib/utils";
+import { useAppDialogs } from "@/store/dialogs";
 import type { NameItem } from "@/types";
 import { btnGhost, btnPrimary } from "./dockStyles";
 
@@ -26,6 +27,7 @@ export function NameBrowser({
 	onClose,
 }: NameBrowserProps) {
 	const [query, setQuery] = useState("");
+	const suggest = useAppDialogs((s) => s.show);
 	const inputRef = useRef<HTMLInputElement>(null);
 	const returnFocusRef = useRef<HTMLElement | null>(null);
 
@@ -132,6 +134,11 @@ export function NameBrowser({
 									<span className="min-w-0 flex-1">
 										<span className="flex items-center gap-1.5 font-display text-sm font-bold text-foreground">
 											{formatDisplayName(n.name)}
+											{n.pronunciation && (
+												<span className="font-sans text-xs font-medium tracking-wide text-foreground/65">
+													/{n.pronunciation}/
+												</span>
+											)}
 											{locked && (
 												<span className="inline-flex items-center gap-0.5 text-xs font-semibold text-primary">
 													<Lock className="size-3" aria-hidden="true" /> locked in
@@ -151,6 +158,13 @@ export function NameBrowser({
 					{filtered.length === 0 && (
 						<li className="py-6 text-center text-sm text-foreground/80 sm:col-span-2">
 							No names match “{query}”. Try a shorter search or a word from its meaning.
+							<button
+								type="button"
+								onClick={() => suggest("suggest", query.trim())}
+								className={`${btnGhost} mx-auto mt-3 flex`}
+							>
+								<Lightbulb className="size-4" aria-hidden="true" /> Suggest “{query.trim()}”
+							</button>
 						</li>
 					)}
 				</ul>

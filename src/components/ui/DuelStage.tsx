@@ -1,14 +1,17 @@
 import { motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, Check, Undo2, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Flame, Network, Undo2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { NameOrb } from "@/components/GlassEffects";
 import { formatDisplayName } from "@/lib/utils";
-import { btnDanger, btnGhost } from "./dockStyles";
+import { ArenaCallout, type Callout } from "./ArenaCallout";
+import { btnDanger, btnGhost, btnGhostCompact } from "./dockStyles";
+import { SpeakButton } from "./SpeakButton";
 
 export interface DuelMember {
 	id: string;
 	name: string;
 	description?: string;
+	pronunciation?: string;
 }
 
 interface DuelStageProps {
@@ -30,6 +33,11 @@ interface DuelStageProps {
 	onVote: (side: "left" | "right") => void;
 	onUndo: () => void;
 	onExit: () => void;
+	onOpenBracket: () => void;
+	heat: number;
+	leftStreak: number;
+	rightStreak: number;
+	callout: Callout | null;
 }
 
 /** How long "Exit bracket" stays armed for a confirming second tap. */
@@ -58,9 +66,11 @@ function DuelSide({
 	isLoser,
 	disabled,
 	isMobile,
+	streak,
 	onVote,
 }: {
 	side: "left" | "right";
+	streak: number;
 	members: DuelMember[];
 	matchKey: string;
 	elo?: number;
@@ -77,83 +87,109 @@ function DuelSide({
 	const showCaption = isPairMatch || label.length > ORB_NAME_MAX;
 	const SideArrow = isLeft ? ArrowLeft : ArrowRight;
 	const tone = isLeft ? "text-primary" : "text-secondary";
+	const solo = members.length === 1 ? members[0] : undefined;
 	return (
-		<button
-			type="button"
-			onClick={onVote}
-			disabled={disabled}
-			aria-label={`Vote ${isLeft ? "left" : "right"}: ${label}`}
-			aria-keyshortcuts={isLeft ? "ArrowLeft" : "ArrowRight"}
-			className={`duel-side ${isLeft ? "duel-side--left focus-visible:ring-primary/70" : "duel-side--right focus-visible:ring-secondary/70"} ${isWinner ? "is-winner" : ""} ${isLoser ? "is-loser" : ""} group relative flex min-h-0 min-w-0 flex-1 flex-col items-center justify-center gap-3 overflow-hidden rounded-[28px] border border-foreground/12 px-2 py-5 text-center transition-[background,border-color,opacity] duration-200 focus-visible:outline-none focus-visible:ring-4 sm:gap-4 sm:px-6 sm:py-8`}
-		>
-			<span className={`inline-flex items-center gap-1.5 text-sm font-semibold ${tone}`}>
-				{isWinner ? (
-					<>
-						<Check className="size-4" aria-hidden="true" /> Your pick
-					</>
-				) : isLeft ? (
-					<>
-						<SideArrow className="size-4" aria-hidden="true" /> Left
-					</>
-				) : (
-					<>
-						Right <SideArrow className="size-4" aria-hidden="true" />
-					</>
-				)}
-			</span>
-			<motion.span
-				key={matchKey}
-				className="flex w-full flex-col items-center gap-3 sm:gap-4"
-				initial={{ opacity: 0, x: isLeft ? -28 : 28, scale: 0.94 }}
-				animate={{ opacity: 1, x: 0, scale: 1 }}
-				transition={{ duration: 0.42, ease: EASE_OUT_EXPO }}
+		<div className="relative flex min-h-0 min-w-0 flex-1">
+			<button
+				type="button"
+				onClick={onVote}
+				disabled={disabled}
+				aria-label={`Vote ${isLeft ? "left" : "right"}: ${label}`}
+				aria-keyshortcuts={isLeft ? "ArrowLeft" : "ArrowRight"}
+				className={`duel-side ${isLeft ? "duel-side--left focus-visible:ring-primary/70" : "duel-side--right focus-visible:ring-secondary/70"} ${isWinner ? "is-winner" : ""} ${isLoser ? "is-loser" : ""} group relative flex min-h-0 min-w-0 flex-1 flex-col items-center justify-center gap-3 overflow-hidden rounded-[28px] border border-foreground/12 px-2 py-5 text-center transition-[background,border-color,opacity] duration-200 focus-visible:outline-none focus-visible:ring-4 sm:gap-4 sm:px-6 sm:py-8`}
 			>
-				<span className="relative flex items-center justify-center">
-					{members.map((m, idx) => (
-						<span key={m.id} className="flex items-center">
-							{idx > 0 && (
-								<span
-									aria-hidden="true"
-									className="relative z-10 -mx-1.5 flex size-7 shrink-0 items-center justify-center rounded-full border border-foreground/30 bg-background font-display text-base font-black text-foreground sm:mx-2 sm:size-9"
-								>
-									+
-								</span>
-							)}
-							<span
-								className={`duel-orb block rounded-full ${isLeft ? "duel-orb--left" : "duel-orb--right"}`}
-							>
-								<NameOrb orbId={`duel-${m.id}`} name={formatDisplayName(m.name)} size={orbSize} />
-							</span>
-						</span>
-					))}
-				</span>
-				{showCaption && (
-					<span className="font-display text-xl leading-tight font-extrabold text-balance text-foreground sm:text-3xl">
-						{label}
-					</span>
-				)}
-				<span className="flex min-h-[4.2em] w-full max-w-[34ch] flex-col gap-1">
-					{members.map((m) =>
-						m.description ? (
-							<span
-								key={m.id}
-								className="line-clamp-3 text-sm leading-snug text-pretty text-foreground/85 sm:text-base"
-							>
-								{isPairMatch && (
-									<strong className="font-semibold text-foreground">
-										{formatDisplayName(m.name)}:{" "}
-									</strong>
-								)}
-								{m.description}
-							</span>
-						) : null,
+				<span className={`inline-flex items-center gap-1.5 text-sm font-semibold ${tone}`}>
+					{isWinner ? (
+						<>
+							<Check className="size-4" aria-hidden="true" /> Your pick
+						</>
+					) : isLeft ? (
+						<>
+							<SideArrow className="size-4" aria-hidden="true" /> Left
+						</>
+					) : (
+						<>
+							Right <SideArrow className="size-4" aria-hidden="true" />
+						</>
 					)}
 				</span>
-				{typeof elo === "number" && (
-					<span className="text-sm tabular-nums text-foreground/65">Elo {Math.round(elo)}</span>
-				)}
-			</motion.span>
-		</button>
+				<motion.span
+					key={matchKey}
+					className="flex w-full flex-col items-center gap-3 sm:gap-4"
+					initial={{ opacity: 0, x: isLeft ? -28 : 28, scale: 0.94 }}
+					animate={{ opacity: 1, x: 0, scale: 1 }}
+					transition={{ duration: 0.42, ease: EASE_OUT_EXPO }}
+				>
+					<span className="relative flex items-center justify-center">
+						{members.map((m, idx) => (
+							<span key={m.id} className="flex items-center">
+								{idx > 0 && (
+									<span
+										aria-hidden="true"
+										className="relative z-10 -mx-1.5 flex size-7 shrink-0 items-center justify-center rounded-full border border-foreground/30 bg-background font-display text-base font-black text-foreground sm:mx-2 sm:size-9"
+									>
+										+
+									</span>
+								)}
+								<span
+									className={`duel-orb block rounded-full ${isLeft ? "duel-orb--left" : "duel-orb--right"}`}
+								>
+									<NameOrb orbId={`duel-${m.id}`} name={formatDisplayName(m.name)} size={orbSize} />
+								</span>
+							</span>
+						))}
+					</span>
+					{members.some((m) => m.pronunciation) && (
+						<span className="-mt-1 text-sm tracking-wide text-foreground/70">
+							{members
+								.map((m) => m.pronunciation)
+								.filter(Boolean)
+								.map((p) => `/${p}/`)
+								.join(" + ")}
+						</span>
+					)}
+					{showCaption && (
+						<span className="font-display text-xl leading-tight font-extrabold text-balance text-foreground sm:text-3xl">
+							{label}
+						</span>
+					)}
+					<span className="flex min-h-[4.2em] w-full max-w-[34ch] flex-col gap-1">
+						{members.map((m) =>
+							m.description ? (
+								<span
+									key={m.id}
+									className="line-clamp-3 text-sm leading-snug text-pretty text-foreground/85 sm:text-base"
+								>
+									{isPairMatch && (
+										<strong className="font-semibold text-foreground">
+											{formatDisplayName(m.name)}:{" "}
+										</strong>
+									)}
+									{m.description}
+								</span>
+							) : null,
+						)}
+					</span>
+					<span className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm">
+						{typeof elo === "number" && (
+							<span className="tabular-nums text-foreground/65">Elo {Math.round(elo)}</span>
+						)}
+						{streak >= 2 && (
+							<span className="streak-chip inline-flex items-center gap-1 font-semibold">
+								<Flame className="size-4" aria-hidden="true" />
+								<span className="tabular-nums">{streak}</span> wins in a row
+							</span>
+						)}
+					</span>
+				</motion.span>
+			</button>
+			{solo && (
+				<SpeakButton
+					name={formatDisplayName(solo.name)}
+					className={`absolute top-2 ${isLeft ? "left-2" : "right-2"} z-10`}
+				/>
+			)}
+		</div>
 	);
 }
 
@@ -271,6 +307,14 @@ export function DuelStage(props: DuelStageProps) {
 						<span className="font-semibold tabular-nums text-foreground/90">
 							Match {props.matchNumber} of {props.totalMatches}
 						</span>
+						<button
+							type="button"
+							onClick={props.onOpenBracket}
+							aria-haspopup="dialog"
+							className={btnGhostCompact}
+						>
+							<Network className="size-4" aria-hidden="true" /> Bracket
+						</button>
 					</div>
 				</div>
 				<BracketProgress
@@ -281,7 +325,11 @@ export function DuelStage(props: DuelStageProps) {
 			</div>
 
 			<div className="dock-scroll flex min-h-0 flex-1 flex-col overflow-y-auto px-2.5 py-3 sm:px-7 sm:py-5">
-				<div className="relative flex min-h-full flex-1 items-stretch gap-2 sm:gap-5">
+				<div
+					className="duel-arena relative flex min-h-full flex-1 items-stretch gap-2 sm:gap-5"
+					data-heat={props.heat}
+				>
+					<ArenaCallout callout={props.callout} />
 					<DuelSide
 						side="left"
 						members={shown.left}
@@ -292,6 +340,7 @@ export function DuelStage(props: DuelStageProps) {
 						isLoser={votingSide === "right"}
 						disabled={isVoting}
 						isMobile={props.isMobile}
+						streak={props.leftStreak}
 						onVote={() => props.onVote("left")}
 					/>
 					<div className="pointer-events-none absolute top-1/2 left-1/2 z-10 -translate-x-1/2 -translate-y-1/2">
@@ -312,6 +361,7 @@ export function DuelStage(props: DuelStageProps) {
 						isLoser={votingSide === "left"}
 						disabled={isVoting}
 						isMobile={props.isMobile}
+						streak={props.rightStreak}
 						onVote={() => props.onVote("right")}
 					/>
 				</div>

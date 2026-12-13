@@ -4,13 +4,17 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DriftWall, type DriftWallItem } from "@/components/DriftWall";
 import { Button, Loading } from "@/components/UiPrimitives";
 import { AppHeader } from "@/components/ui/AppHeader";
-import { DuelStage } from "@/components/ui/DuelStage";
+import type { Callout } from "@/components/ui/ArenaCallout";
+import { BracketTreeDialog } from "@/components/ui/BracketTreeDialog";
+import { DuelStage, getRoundLabel } from "@/components/ui/DuelStage";
 import { NameBrowser } from "@/components/ui/NameBrowser";
 import { PicksPanel } from "@/components/ui/PicksPanel";
 import { ResultsPanel } from "@/components/ui/ResultsPanel";
 import { useTimedState } from "@/hooks/useCommonHooks";
 import { useTournamentState } from "@/hooks/useTournamentState";
 import { namesQueryOptions, ratingsAPI, SUPABASE_UNAVAILABLE_MSG } from "@/lib/api";
+import { heatFromStreak } from "@/lib/heat";
+import { playSfx } from "@/lib/sound";
 import {
 	DEFAULT_SAMPLE_NAMES,
 	formatDisplayName,
@@ -22,83 +26,15 @@ import {
 	normalizeRatingsWithStats,
 } from "@/lib/utils";
 import useAppStore, { useTournamentSetupState } from "@/store";
+import { useAppDialogs } from "@/store/dialogs";
 import type { NameItem, RatingData } from "@/types";
 import {
 	createIdToNameMap,
 	extractMatchData,
+	getContestantStreak,
 	getMatchSideId,
 	normalizeParticipant,
 } from "./tournamentEngine";
-
-/* ==========================================================================
-   SYNTHESIZED WEB AUDIO FEEDBACK (ZERO-DEPENDENCY GAME CHIMES)
-   ========================================================================== */
-
-let sharedAudioCtx: AudioContext | null = null;
-
-function playSanctuaryTone(kind: "select" | "start" | "vote" | "undo" | "champion") {
-	if (typeof window === "undefined") {
-		return;
-	}
-	try {
-		const AudioCtor =
-			window.AudioContext ||
-			(window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-		if (!AudioCtor) {
-			return;
-		}
-		if (!sharedAudioCtx) {
-			sharedAudioCtx = new AudioCtor();
-		}
-		const ctx = sharedAudioCtx;
-		if (ctx.state === "suspended") {
-			void ctx.resume();
-		}
-		const now = ctx.currentTime;
-
-		const playNote = (
-			freq: number,
-			startOffset: number,
-			duration: number,
-			gainPeak = 0.045,
-			type: OscillatorType = "sine",
-		) => {
-			const osc = ctx.createOscillator();
-			const gain = ctx.createGain();
-			osc.type = type;
-			osc.frequency.setValueAtTime(freq, now + startOffset);
-			gain.gain.setValueAtTime(0.0001, now + startOffset);
-			gain.gain.exponentialRampToValueAtTime(gainPeak, now + startOffset + 0.018);
-			gain.gain.exponentialRampToValueAtTime(0.0001, now + startOffset + duration);
-			osc.connect(gain);
-			gain.connect(ctx.destination);
-			osc.start(now + startOffset);
-			osc.stop(now + startOffset + duration + 0.02);
-		};
-
-		if (kind === "select") {
-			playNote(523.25, 0, 0.14, 0.035, "sine");
-			playNote(659.25, 0.045, 0.16, 0.03, "triangle");
-		} else if (kind === "start") {
-			playNote(440, 0, 0.18, 0.04, "triangle");
-			playNote(554.37, 0.06, 0.2, 0.04, "triangle");
-			playNote(659.25, 0.12, 0.28, 0.048, "sine");
-		} else if (kind === "vote") {
-			playNote(587.33, 0, 0.14, 0.045, "triangle");
-			playNote(880, 0.05, 0.22, 0.042, "sine");
-		} else if (kind === "undo") {
-			playNote(587.33, 0, 0.12, 0.035, "sine");
-			playNote(440, 0.05, 0.16, 0.035, "sine");
-		} else if (kind === "champion") {
-			playNote(523.25, 0, 0.22, 0.048, "triangle");
-			playNote(659.25, 0.08, 0.24, 0.048, "triangle");
-			playNote(783.99, 0.16, 0.28, 0.05, "triangle");
-			playNote(1046.5, 0.25, 0.45, 0.055, "sine");
-		}
-	} catch {
-		// Ignore audio context restrictions
-	}
-}
 
 /* ==========================================================================
    1. CONTINUOUS FLOATING ARENA & EXPANDING SANCTUARY STAGE
@@ -174,7 +110,7 @@ export const NameSelector = memo(function NameSelector({
 		}
 		if (!hasNotifiedCompleteRef.current) {
 			hasNotifiedCompleteRef.current = true;
-			playSanctuaryTone("champion");
+			playSfx("wow");
 			onTournamentComplete?.(normalizeRatingsWithStats(ts.ratings));
 		}
 	}, [isTournamentActive, ts.isComplete, ts.totalMatches, ts.ratings, onTournamentComplete]);
@@ -202,7 +138,7 @@ export const NameSelector = memo(function NameSelector({
 				return;
 			}
 			hapticNavTap();
-			playSanctuaryTone("select");
+			playSfx("select");
 			const nextSelection = selectedIds.has(String(nameId))
 				? storeSelectedNames.filter((n) => String(n.id) !== String(nameId))
 				: [...storeSelectedNames, nameItem];
@@ -232,7 +168,7 @@ export const NameSelector = memo(function NameSelector({
 			}
 			if (additions.length > 0) {
 				hapticNavTap();
-				playSanctuaryTone("select");
+				playSfx("select");
 				tournamentActions.setSelection([...storeSelectedNames, ...additions]);
 			}
 		},
@@ -263,7 +199,7 @@ export const NameSelector = memo(function NameSelector({
 	const handleStartSelected = useCallback(() => {
 		if (storeSelectedNames.length >= 2) {
 			hapticNavTap();
-			playSanctuaryTone("start");
+			playSfx("start");
 			tournamentActions.setNames(storeSelectedNames);
 		}
 	}, [storeSelectedNames, tournamentActions]);
@@ -287,7 +223,7 @@ export const NameSelector = memo(function NameSelector({
 				return;
 			}
 			hapticVoteTap(15);
-			playSanctuaryTone("vote");
+			playSfx("vote");
 			setVotingSide(side, 290);
 			const leftId = getMatchSideId(ts.currentMatch, "left");
 			const rightId = getMatchSideId(ts.currentMatch, "right");
@@ -304,7 +240,7 @@ export const NameSelector = memo(function NameSelector({
 			return;
 		}
 		hapticNavTap();
-		playSanctuaryTone("undo");
+		playSfx("undo");
 		ts.handleUndo();
 	}, [isTournamentActive, ts]);
 
@@ -391,6 +327,7 @@ export const NameSelector = memo(function NameSelector({
 					id: String(id),
 					name: n?.name ?? fallbackName,
 					description: n?.description ?? desc,
+					pronunciation: n?.pronunciation,
 				};
 			});
 		const left = normalizeParticipant(ts.currentMatch.left);
@@ -406,6 +343,8 @@ export const NameSelector = memo(function NameSelector({
 			leftElo: ts.ratings[m.leftId] ?? ts.ratings[String(left.memberIds[0])],
 			rightElo: ts.ratings[m.rightId] ?? ts.ratings[String(right.memberIds[0])],
 			isPair: left.memberIds.length > 1 || right.memberIds.length > 1,
+			leftStreak: getContestantStreak(m.leftId, ts.matchHistory),
+			rightStreak: getContestantStreak(m.rightId, ts.matchHistory),
 			queue,
 		};
 	}, [
@@ -413,10 +352,89 @@ export const NameSelector = memo(function NameSelector({
 		ts.isComplete,
 		ts.currentMatch,
 		ts.ratings,
+		ts.matchHistory,
 		namesById,
 		activeTournamentNames,
 		eliminatedNameIds,
 	]);
+
+	const labelFor = useCallback(
+		(id: string) => {
+			const team = ts.teams.find((t) => t.id === id);
+			if (team) {
+				return team.memberNames.map(formatDisplayName).join(" + ");
+			}
+			const n = namesById.get(id);
+			return n ? formatDisplayName(n.name) : id;
+		},
+		[ts.teams, namesById],
+	);
+
+	// Arena callouts: opening reveal, new rounds, and win streaks (with matching sounds).
+	const [callout, setCallout] = useState<Callout | null>(null);
+	const calloutSeqRef = useRef(0);
+	const prevHistoryLenRef = useRef(0);
+	const prevRoundRef = useRef(0);
+	useEffect(() => {
+		if (!isTournamentActive) {
+			prevHistoryLenRef.current = 0;
+			prevRoundRef.current = 0;
+			return;
+		}
+		const len = ts.matchHistory.length;
+		const prevLen = prevHistoryLenRef.current;
+		const prevRound = prevRoundRef.current;
+		prevHistoryLenRef.current = len;
+		prevRoundRef.current = ts.round;
+		if (ts.isComplete) {
+			return;
+		}
+		const show = (next: Omit<Callout, "id">) => {
+			calloutSeqRef.current += 1;
+			setCallout({ ...next, id: calloutSeqRef.current });
+		};
+		if (prevRound === 0) {
+			if (len === 0) {
+				const rounds = Math.max(1, Math.ceil(Math.log2(Math.max(2, activeTournamentNames.length))));
+				show({
+					kind: "open",
+					title: `${activeTournamentNames.length} names enter`,
+					detail: `${rounds} ${rounds === 1 ? "round" : "rounds"} to a champion`,
+				});
+			}
+			return;
+		}
+		if (len <= prevLen) {
+			return;
+		}
+		if (ts.round > prevRound) {
+			playSfx("level-up");
+			show({ kind: "round", title: getRoundLabel(ts.round, ts.bracketStage) });
+			return;
+		}
+		const last = ts.matchHistory[len - 1];
+		const streak = last?.winner ? getContestantStreak(last.winner, ts.matchHistory) : 0;
+		if (last?.winner && streak >= 2) {
+			playSfx("streak");
+			show({ kind: "streak", title: `${labelFor(String(last.winner))} · ${streak} wins in a row` });
+		}
+	}, [
+		isTournamentActive,
+		ts.matchHistory,
+		ts.round,
+		ts.isComplete,
+		ts.bracketStage,
+		activeTournamentNames.length,
+		labelFor,
+	]);
+	useEffect(() => {
+		if (!callout) {
+			return;
+		}
+		const timer = window.setTimeout(() => setCallout(null), 2300);
+		return () => window.clearTimeout(timer);
+	}, [callout]);
+	const showDialog = useAppDialogs((s) => s.show);
 
 	// Final standings: champion first, then by how late each name was eliminated, then Elo.
 	const results = useMemo(() => {
@@ -443,6 +461,7 @@ export const NameSelector = memo(function NameSelector({
 				id,
 				name: n.name,
 				description: n.description,
+				pronunciation: n.pronunciation,
 				elo: ts.ratings[id] ?? n.rating ?? 1500,
 				key: groupKey(id),
 			};
@@ -452,6 +471,7 @@ export const NameSelector = memo(function NameSelector({
 			id: p.id,
 			name: p.name,
 			description: p.description,
+			pronunciation: p.pronunciation,
 			elo: p.elo,
 			rank: 1 + participants.filter((q) => q.key > p.key).length,
 		}));
@@ -562,6 +582,11 @@ export const NameSelector = memo(function NameSelector({
 				onVote={onVoteSide}
 				onUndo={handleUndoMove}
 				onExit={handleExitTournament}
+				onOpenBracket={() => showDialog("bracket")}
+				heat={heatFromStreak(Math.max(duel.leftStreak, duel.rightStreak))}
+				leftStreak={duel.leftStreak}
+				rightStreak={duel.rightStreak}
+				callout={callout}
 			/>
 		);
 	} else if (phase === "setup") {
@@ -609,6 +634,23 @@ export const NameSelector = memo(function NameSelector({
 				onClear={handleClearSelection}
 				onClose={() => setBrowserOpen(false)}
 			/>
+			{isTournamentActive && (
+				<BracketTreeDialog
+					history={ts.matchHistory}
+					current={
+						ts.currentMatch
+							? {
+									left: getMatchSideId(ts.currentMatch, "left"),
+									right: getMatchSideId(ts.currentMatch, "right"),
+								}
+							: null
+					}
+					round={ts.round}
+					totalRounds={ts.totalRounds}
+					isComplete={ts.isComplete}
+					labelFor={labelFor}
+				/>
+			)}
 		</div>
 	);
 });
