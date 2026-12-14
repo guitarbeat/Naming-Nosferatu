@@ -3204,16 +3204,10 @@ li:nth-child(4n + 4) > .pick-card {
 	color: rgba(35, 19, 43, 0.7);
 }
 
-/* Pass 9: phone clarity. Thicker bracket progress, and the waiting queue
-   steps aside on short phones so both contenders fit without scrolling. */
+/* Pass 9: phone clarity. Thicker bracket progress. */
 @media (max-width: 639px) {
 	:root .bracket-tick {
 		height: 6px;
-	}
-}
-@media (max-width: 639px) and (max-height: 799px) {
-	.duel-queue {
-		display: none;
 	}
 }
 /* The masthead's spans carry their own rem sizes; give the h1 itself the
@@ -3228,5 +3222,144 @@ li:nth-child(4n + 4) > .pick-card {
 	}
 	:root .masthead__pre {
 		font-size: 0.9rem;
+	}
+}
+
+/* ---------- Pass 10: trim the playbill, bring the cats back ----------
+   Real cat photos return as cast headshots, the "vs." band carries the
+   announcements, phones lose the double-rule ornament, and the setup
+   wall rests calmer so the picks and the duel get the color. */
+
+/* Cast headshot: the same cat for the same name, pinned to the orb. */
+.duel-headshot {
+	position: absolute;
+	right: -8%;
+	bottom: -6%;
+	z-index: 2;
+	max-width: none;
+	border-radius: 9999px;
+	object-fit: cover;
+	border: 3px solid var(--panel);
+	box-shadow:
+		0 0 0 2px var(--side, var(--primary)),
+		0 10px 16px -8px rgba(8, 2, 16, 0.6);
+	pointer-events: none;
+}
+.duel-orb--left .duel-headshot {
+	right: auto;
+	left: -8%;
+}
+.pick-headshot {
+	border-radius: 9999px;
+	object-fit: cover;
+	box-shadow: 0 0 0 1.5px var(--rule);
+}
+
+/* Announcements sit between the contenders, never over one: on the phone "vs."
+   band, or as a marquee tab on the arena's top rule on wider screens. */
+.arena-callout-slot--seal {
+	top: 50%;
+	transform: translate(-50%, -50%);
+}
+.arena-callout-slot--marquee {
+	top: -1.15rem;
+	transform: translateX(-50%);
+}
+.arena-callout-slot {
+	left: 50%;
+	width: max-content;
+	max-width: calc(100vw - 2.5rem);
+}
+.arena-callout-slot .arena-callout {
+	max-width: 100%;
+	overflow: hidden;
+}
+
+/* Calmer wall at rest: softer jewel rims until a name is hovered, netted or picked,
+   so the picks tray and the duel own the strongest color. */
+.drift-wall__tile:not(:hover):not(.is-active):not(.is-selected):not(.is-targeted)
+.glass-surface--fallback {
+	border-color: color-mix(in oklch, var(--jw) 55%, transparent);
+}
+.drift-wall__tile:not(:hover):not(.is-active):not(.is-selected):not(.is-targeted)
+	.glass-surface__caustic-ring {
+	box-shadow:
+		inset 0 0 0 5px transparent,
+		inset 0 0 0 6px color-mix(in oklch, var(--jw, #e6c37a) 32%, transparent);
+}
+/* Day: paper tokens with a jewel rim and jewel-ink name. */
+[data-theme="day"]
+	.drift-wall__tile:not(:hover):not(.is-active):not(.is-selected):not(.is-targeted)
+	.glass-surface--fallback {
+	background: color-mix(in oklch, var(--jw) 14%, #fffafb);
+	border-color: var(--jw);
+}
+[data-theme="day"]
+	.drift-wall__tile:not(:hover):not(.is-active):not(.is-selected):not(.is-targeted)
+	.drift-wall__center-name {
+	fill: color-mix(in oklch, var(--jw) 80%, #23132b);
+}
+
+@media (max-width: 639px) {
+	/* Phones: one clean rule around the arena; the corner flourishes and inner
+	   rule are chrome around small content. */
+	:root .intertitle-frame::after {
+		display: none;
+	}
+	:root .intertitle-frame {
+		box-shadow: none;
+		padding: 6px;
+	}
+	/* The waiting queue becomes one compact line instead of disappearing. */
+	.duel-queue {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+	}
+	.duel-queue h3 {
+		margin: 0;
+		white-space: nowrap;
+	}
+	.duel-queue ul {
+		min-width: 0;
+		flex: 1;
+		padding-bottom: 0;
+	}
+}
+@media (max-width: 639px) and (max-height: 799px) {
+	/* Short phones: both teams of a pair match fit above the fold. */
+	.duel-desc--pair {
+		display: none;
+	}
+	:root .duel-side {
+		gap: 0.25rem;
+		padding-top: 0.375rem;
+		padding-bottom: 0.375rem;
+	}
+	.duel-vs-slot {
+		height: 2.375rem;
+	}
+	.duel-vs-slot .duel-vs {
+		width: 2.375rem;
+		height: 2.375rem;
+	}
+	:root .duel-head {
+		gap: 0.375rem;
+		padding-top: 0.625rem;
+	}
+	.dock-scroll:has(> .duel-arena) {
+		padding-top: 0.375rem;
+		padding-bottom: 0.375rem;
+	}
+	.duel-queue {
+		padding-bottom: 0.375rem;
+	}
+	.duel-queue h3,
+	.duel-queue li {
+		font-size: 0.8125rem;
+	}
+	.duel-queue li {
+		padding-top: 1px;
+		padding-bottom: 1px;
 	}
 }

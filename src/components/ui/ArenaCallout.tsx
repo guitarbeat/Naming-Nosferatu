@@ -9,12 +9,19 @@ export interface Callout {
 
 const ICONS = { open: Sparkles, round: Swords, streak: Flame } as const;
 
-/** Brief, non-blocking banner over the arena for the bracket reveal, new rounds and streaks. */
-export function ArenaCallout({ callout }: { callout: Callout | null }) {
+/** Brief, non-blocking banner for the bracket reveal, new rounds and streaks, placed clear of both contenders. */
+export function ArenaCallout({
+	callout,
+	placement,
+}: {
+	callout: Callout | null;
+	/** "seal": centered on the phone "vs." band. "marquee": a tab on the arena's top rule. */
+	placement: "seal" | "marquee";
+}) {
 	const Icon = callout ? ICONS[callout.kind] : null;
 	return (
 		<div
-			className="pointer-events-none absolute inset-x-0 top-[calc(50%-5.75rem)] z-20 flex justify-center px-3"
+			className={`arena-callout-slot arena-callout-slot--${placement} pointer-events-none absolute z-20 flex justify-center`}
 			aria-live="polite"
 		>
 			{callout && Icon && (

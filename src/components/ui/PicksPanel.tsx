@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, List, Lock, Play, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { PORTRAITS, portraitIndexFor } from "@/lib/portraits";
 import { formatDisplayName } from "@/lib/utils";
 import { resolveTournamentMode } from "@/tournament/tournamentEngine";
 import type { NameItem } from "@/types";
@@ -132,8 +133,17 @@ export function PicksPanel({
 													: "border-primary/35 bg-background/55 hover:border-primary hover:bg-primary/15"
 											}`}
 										>
-											<span className="flex w-full items-center gap-1">
-												<span className="truncate font-display text-sm font-bold text-foreground">
+											<span className="flex w-full items-center gap-2">
+												<img
+													className="pick-headshot size-7 shrink-0"
+													src={PORTRAITS[portraitIndexFor(p.name)]?.src}
+													alt=""
+													width={28}
+													height={28}
+													loading="lazy"
+													decoding="async"
+												/>
+												<span className="truncate text-[15px] font-semibold text-foreground">
 													{label}
 												</span>
 												{locked ? (
@@ -149,7 +159,7 @@ export function PicksPanel({
 												)}
 											</span>
 											{p.description && (
-												<span className="hidden w-full line-clamp-1 text-[13px] leading-tight text-foreground/75 sm:block">
+												<span className="hidden w-full line-clamp-1 pl-9 text-[13px] leading-tight text-foreground/75 sm:block">
 													{p.description}
 												</span>
 											)}

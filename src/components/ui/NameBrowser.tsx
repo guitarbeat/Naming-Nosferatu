@@ -161,7 +161,7 @@ export function NameBrowser({
 									{picked && <Check className="size-3.5" strokeWidth={3.5} />}
 								</span>
 								<span className="min-w-0 flex-1">
-									<span className="flex items-center gap-1.5 font-display text-sm font-bold text-foreground">
+									<span className="flex items-center gap-1.5 text-[15px] font-semibold text-foreground">
 										{formatDisplayName(n.name)}
 										{n.pronunciation && (
 											<span className="font-sans text-xs font-medium tracking-wide text-foreground/65">

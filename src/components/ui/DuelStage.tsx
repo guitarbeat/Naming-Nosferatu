@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Check, Flame, Network, Undo2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { NameOrb } from "@/components/GlassEffects";
+import { PORTRAITS, portraitIndexFor } from "@/lib/portraits";
 import { formatDisplayName } from "@/lib/utils";
 import { ArenaCallout, type Callout } from "./ArenaCallout";
 import { btnDanger, btnGhost, btnGhostCompact } from "./dockStyles";
@@ -92,6 +93,8 @@ function DuelSide({
 	// Phones stack the two sides, so each side gets the full width to itself.
 	const orbSize = isPairMatch ? (isMobile ? 72 : 148) : isMobile ? 92 : 224;
 	const showCaption = isPairMatch || label.length > ORB_NAME_MAX;
+	// A cast-photo cameo on the orb: the same cat for the same name, every match.
+	const headshotSize = Math.round(orbSize * (isMobile ? 0.5 : 0.38));
 	const SideArrow = isLeft ? ArrowLeft : ArrowRight;
 	const tone = isLeft ? "text-primary" : "text-secondary";
 	const speakable = members.map((m) => formatDisplayName(m.name)).join(" and ");
@@ -110,7 +113,7 @@ function DuelSide({
 				className={`duel-side ${isLeft ? "duel-side--left focus-visible:ring-primary/70" : "duel-side--right focus-visible:ring-secondary/70"} ${isWinner ? "is-winner" : ""} ${isLoser ? "is-loser" : ""} group relative flex min-h-0 min-w-0 flex-1 flex-col items-center justify-center gap-2 overflow-hidden rounded-[28px] border border-foreground/12 px-3 py-2.5 text-center transition-[background,border-color,opacity] duration-200 focus-visible:outline-none focus-visible:ring-4 sm:gap-4 sm:px-6 sm:py-8`}
 			>
 				<span
-					className={`stage-cue inline-flex items-center gap-1.5 text-sm font-semibold ${tone}`}
+					className={`stage-cue inline-flex max-w-full items-center gap-1.5 text-sm font-semibold ${tone}`}
 				>
 					{isWinner ? (
 						<>
@@ -120,12 +123,12 @@ function DuelSide({
 						<>
 							<SideArrow className="size-4 max-sm:hidden" aria-hidden="true" />
 							<span className="max-sm:hidden">Stage left</span>
-							<span className="sm:hidden">Tap to choose</span>
+							<span className="truncate sm:hidden">Choose {label}</span>
 						</>
 					) : (
 						<>
 							<span className="max-sm:hidden">Stage right</span>
-							<span className="sm:hidden">Tap to choose</span>
+							<span className="truncate sm:hidden">Choose {label}</span>
 							<SideArrow className="size-4 max-sm:hidden" aria-hidden="true" />
 						</>
 					)}
@@ -149,9 +152,18 @@ function DuelSide({
 									</span>
 								)}
 								<span
-									className={`duel-orb block rounded-full ${isLeft ? "duel-orb--left" : "duel-orb--right"}`}
+									className={`duel-orb relative block rounded-full ${isLeft ? "duel-orb--left" : "duel-orb--right"}`}
 								>
 									<NameOrb orbId={`duel-${m.id}`} name={formatDisplayName(m.name)} size={orbSize} />
+									<img
+										className="duel-headshot"
+										src={PORTRAITS[portraitIndexFor(m.name)]?.src}
+										alt=""
+										width={headshotSize}
+										height={headshotSize}
+										decoding="async"
+										style={{ width: headshotSize, height: headshotSize }}
+									/>
 								</span>
 							</span>
 						))}
@@ -175,7 +187,7 @@ function DuelSide({
 							m.description ? (
 								<span
 									key={m.id}
-									className={`text-sm leading-snug text-pretty text-foreground/85 sm:line-clamp-3 sm:text-base ${isPairMatch ? "line-clamp-1" : "line-clamp-3"}`}
+									className={`text-sm leading-snug text-pretty text-foreground/85 sm:line-clamp-3 sm:text-base ${isPairMatch ? "duel-desc--pair line-clamp-1" : "line-clamp-3"}`}
 								>
 									{isPairMatch && (
 										<strong className="font-semibold text-foreground">
@@ -302,7 +314,7 @@ export function DuelStage(props: DuelStageProps) {
 	};
 	return (
 		<section aria-labelledby="duel-heading" className="flex min-h-0 flex-1 flex-col">
-			<div className="flex flex-col gap-2.5 px-4 pt-4 sm:px-7 sm:pt-5">
+			<div className="duel-head flex flex-col gap-2.5 px-4 pt-4 sm:px-7 sm:pt-5">
 				<div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
 					<h2
 						id="duel-heading"
@@ -356,7 +368,7 @@ export function DuelStage(props: DuelStageProps) {
 					className="duel-arena intertitle-frame relative flex min-h-full flex-1 flex-col items-stretch sm:flex-row sm:gap-5"
 					data-heat={props.heat}
 				>
-					<ArenaCallout callout={props.callout} />
+					{!props.isMobile && <ArenaCallout callout={props.callout} placement="marquee" />}
 					<span className="duel-arena__divider max-sm:hidden" aria-hidden="true" />
 					<DuelSide
 						side="left"
@@ -372,7 +384,7 @@ export function DuelStage(props: DuelStageProps) {
 						onVote={() => props.onVote("left")}
 					/>
 					{/* Phones: the seal sits in its own band between the stacked sides, clear of both. */}
-					<div className="duel-vs-slot pointer-events-none z-10 flex shrink-0 items-center justify-center max-sm:h-14 sm:absolute sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2">
+					<div className="duel-vs-slot pointer-events-none relative z-20 flex shrink-0 items-center justify-center max-sm:h-14 sm:absolute sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2">
 						<span
 							aria-hidden="true"
 							className={`duel-vs size-14 sm:size-20 ${votingSide === "left" ? "is-left" : votingSide === "right" ? "is-right" : ""}`}
@@ -389,6 +401,7 @@ export function DuelStage(props: DuelStageProps) {
 							</svg>
 							<span className="duel-vs__text font-display">vs.</span>
 						</span>
+						{props.isMobile && <ArenaCallout callout={props.callout} placement="seal" />}
 					</div>
 					<DuelSide
 						side="right"
