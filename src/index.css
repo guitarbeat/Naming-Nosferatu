@@ -3363,3 +3363,116 @@ li:nth-child(4n + 4) > .pick-card {
 		padding-bottom: 1px;
 	}
 }
+
+/* ---------- Pass 10b: fewer borders ----------
+   One quiet edge per surface at most. Tone, spacing and soft shadow do the
+   separating: no corner flourishes, no double rules, no frame inside a frame.
+   Focus rings, picked states and the side colors stay. */
+:root .sanctuary-panel::before,
+:root .intertitle-frame::after,
+:root .champion-stage.certificate::after,
+:root .masthead::after,
+:root .pick-card::before,
+:root .pick-card::after {
+	display: none;
+}
+
+/* The page panel is the one framed surface: a soft shadow, no rule. */
+:root .sanctuary-panel,
+:root[data-theme="day"] .sanctuary-panel {
+	border-color: transparent;
+	box-shadow: 0 26px 56px -30px rgba(6, 2, 12, 0.75);
+}
+:root[data-theme="day"] .sanctuary-panel {
+	box-shadow: 0 22px 48px -28px rgba(35, 19, 43, 0.38);
+}
+:root .masthead,
+:root[data-theme="day"] .masthead {
+	border-bottom: 0;
+}
+
+/* Inside the panel nothing is framed again. */
+:root .intertitle-frame,
+:root[data-theme="day"] .intertitle-frame {
+	border: 0;
+	box-shadow: none;
+	background: transparent;
+	padding: 0;
+}
+:root .champion-stage.certificate,
+:root[data-theme="day"] .champion-stage.certificate {
+	border: 0;
+	box-shadow: none;
+}
+
+/* Duel cards: the side tint is the surface; a side-colored edge only on
+   hover, focus and the cast vote. */
+:root .duel-side,
+:root[data-theme="day"] .duel-side {
+	border-color: transparent;
+}
+:root .duel-side:hover,
+:root .duel-side:focus-visible,
+:root[data-theme="day"] .duel-side:hover,
+:root[data-theme="day"] .duel-side:focus-visible {
+	border-color: color-mix(in oklch, var(--side) 60%, transparent);
+}
+:root .duel-side.is-winner,
+:root[data-theme="day"] .duel-side.is-winner {
+	border-color: var(--side);
+	box-shadow: 0 0 0 2px var(--side);
+}
+.duel-headshot {
+	border: 2px solid var(--side, var(--primary));
+	box-shadow: 0 8px 14px -8px rgba(8, 2, 16, 0.6);
+}
+
+/* Orbs keep one rim; the inner caustic ring was a second line. */
+:root .glass-surface__caustic-ring,
+:root .drift-wall__tile .glass-surface__caustic-ring {
+	box-shadow: none;
+}
+
+/* Chips and tickets are tinted tokens, not boxed ones. */
+:root .ticket-chip,
+:root .ticket-chip:nth-child(n),
+:root[data-theme="day"] .ticket-chip:nth-child(n) {
+	border: 0;
+}
+:root .pick-card,
+:root[data-theme="day"] .pick-card,
+:root li:nth-child(n) > .pick-card,
+:root[data-theme="day"] li:nth-child(n) > .pick-card {
+	border-color: transparent;
+}
+:root .pick-card:hover,
+:root[data-theme="day"] .pick-card:hover {
+	border-color: color-mix(in oklch, var(--tk, var(--primary)) 70%, transparent);
+}
+:root .ticket {
+	border-left-style: solid;
+}
+
+/* Buttons: one edge or one fill, never a ring inside a ring. */
+:root .pageant-primary {
+	box-shadow: none;
+}
+
+/* Results ledger medals: a single ring. */
+:root .ledger-rank,
+:root .ledger-row--podium .ledger-rank,
+:root[data-theme="day"] .ledger-row--podium .ledger-rank,
+:root[data-theme="day"] .ledger-row--champ .ledger-rank {
+	box-shadow: inset 0 0 0 2px var(--medal, var(--rule));
+}
+
+/* Dialogs: one border, no inner rule. */
+:root[data-theme="day"] .sheet-dialog,
+:root[data-theme="day"] .portrait-dialog {
+	box-shadow: 0 40px 80px -36px rgba(35, 19, 43, 0.5);
+}
+
+/* The gap between the duel cards already divides them. */
+:root .duel-arena__divider {
+	display: none;
+}

@@ -76,7 +76,7 @@ export function PicksPanel({
 					</span>
 					{lockedCount > 0 && (
 						<span
-							className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-[3px] border border-primary/35 bg-primary/10 px-2 py-0.5 text-xs font-semibold text-foreground/90"
+							className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-[3px] bg-primary/12 px-2 py-0.5 text-xs font-semibold text-foreground/90"
 							title={`${lockedCount} locked in — always in the bracket`}
 						>
 							<Lock className="size-3 text-primary" aria-hidden="true" />
@@ -182,7 +182,7 @@ export function PicksPanel({
 				</div>
 			)}
 
-			<div className="mt-2 flex flex-col gap-2 border-t border-foreground/12 bg-background/45 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+			<div className="mt-2 flex flex-col gap-2 bg-background/45 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
 				<p className="text-sm text-foreground/85" aria-live="polite">
 					{status}
 					{count === 0 && (

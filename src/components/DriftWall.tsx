@@ -931,10 +931,6 @@ export const DriftWall = memo(function DriftWall({
 						className="pointer-events-auto cursor-auto absolute left-1/2 z-20 flex -translate-x-1/2 flex-col"
 						style={dockStyle}
 					>
-						<div
-							aria-hidden="true"
-							className="pointer-events-none absolute top-0 left-8 right-8 z-10 h-px bg-gradient-to-r from-transparent via-[#e6c37a] to-transparent opacity-50"
-						/>
 						<AnimatePresence>
 							{rippleKey > 0 && !reduced && (
 								<motion.div

@@ -152,7 +152,7 @@ export function NameBrowser({
 								aria-pressed={picked}
 								aria-disabled={locked}
 								onClick={() => !locked && onToggle(id)}
-								className={`flex min-h-14 w-full items-start gap-2.5 rounded-[3px] border px-3 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${picked ? "border-primary/60 bg-primary/15" : "border-foreground/15 bg-background/40 hover:border-primary/50"}`}
+								className={`flex min-h-14 w-full items-start gap-2.5 rounded-[3px] border px-3 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${picked ? "border-primary/60 bg-primary/15" : "border-transparent bg-foreground/[0.06] hover:border-primary/50"}`}
 							>
 								<span
 									aria-hidden="true"

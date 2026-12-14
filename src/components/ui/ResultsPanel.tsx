@@ -397,7 +397,7 @@ export function ResultsPanel({
 					</ol>
 				</div>
 			</div>
-			<div className="grid grid-cols-2 gap-2 border-t border-foreground/12 bg-background/45 px-4 py-2.5 sm:flex sm:justify-end sm:px-7">
+			<div className="grid grid-cols-2 gap-2 bg-background/45 px-4 py-2.5 sm:flex sm:justify-end sm:px-7">
 				<button type="button" onClick={onBackToPicks} className={btnGhost}>
 					<ListRestart className="size-4" aria-hidden="true" /> Back to picks
 				</button>

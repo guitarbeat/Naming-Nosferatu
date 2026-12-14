@@ -113,7 +113,7 @@ export function LeaderboardDialog() {
 				</ul>
 			)}
 			{query.isError && (
-				<div className="mt-5 flex flex-col items-center gap-3 rounded-[3px] border border-foreground/12 px-4 py-6 text-center">
+				<div className="mt-5 flex flex-col items-center gap-3 rounded-[3px] bg-foreground/[0.05] px-4 py-6 text-center">
 					<WifiOff className="size-6 text-foreground/70" aria-hidden="true" />
 					<p className="text-sm text-pretty text-foreground/85">
 						The shared leaderboard is offline right now. Your bracket still works on this device.

@@ -146,7 +146,7 @@ function DuelSide({
 								{idx > 0 && (
 									<span
 										aria-hidden="true"
-										className="relative z-10 -mx-1.5 flex size-7 shrink-0 items-center justify-center rounded-[3px] border border-foreground/30 bg-background font-display text-base font-black text-foreground sm:mx-2 sm:size-9"
+										className="relative z-10 -mx-1.5 flex size-7 shrink-0 items-center justify-center rounded-[3px] bg-background font-display text-base font-black text-foreground sm:mx-2 sm:size-9"
 									>
 										+
 									</span>
@@ -334,7 +334,7 @@ export function DuelStage(props: DuelStageProps) {
 					</h2>
 					<div className="flex items-center gap-2 text-sm">
 						{props.isPairMatch && (
-							<span className="whitespace-nowrap rounded-[3px] border border-secondary/50 bg-secondary/15 px-2.5 py-0.5 text-xs font-semibold text-foreground">
+							<span className="whitespace-nowrap rounded-[3px] bg-secondary/20 px-2.5 py-0.5 text-xs font-semibold text-foreground">
 								<span className="max-sm:hidden">Pair match (2v2)</span>
 								<span className="sm:hidden">Pairs (2v2)</span>
 							</span>
@@ -431,7 +431,7 @@ export function DuelStage(props: DuelStageProps) {
 						{props.queue.map((q) => (
 							<li
 								key={q.id}
-								className="ticket-chip shrink-0 rounded-[3px] border border-primary/35 bg-background/60 px-3 py-1 text-sm font-semibold text-foreground"
+								className="ticket-chip shrink-0 rounded-[3px] bg-background/60 px-3 py-1 text-sm font-semibold text-foreground"
 							>
 								{formatDisplayName(q.name)}
 							</li>
@@ -440,7 +440,7 @@ export function DuelStage(props: DuelStageProps) {
 				</div>
 			)}
 
-			<div className="flex items-center justify-between gap-2 border-t border-foreground/12 bg-background/45 px-4 py-2.5 sm:px-7">
+			<div className="flex items-center justify-between gap-2 bg-background/45 px-4 py-2.5 sm:px-7">
 				<span className="keyboard-hint text-sm text-foreground/80 max-sm:hidden">
 					Press <kbd className="kbd">←</kbd> / <kbd className="kbd">→</kbd> to vote,{" "}
 					<kbd className="kbd">U</kbd> to undo
