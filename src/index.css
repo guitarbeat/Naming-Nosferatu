@@ -9,26 +9,26 @@
 	--app-hero-padding-block-end: 4rem;
 	--app-section-padding-inline: 1.5rem;
 	--app-hero-preview-min-height: 400px;
-	--font-sans: "Quicksand", ui-sans-serif, system-ui, -apple-system, sans-serif;
-	--font-display: "Fredoka", ui-sans-serif, system-ui, -apple-system, sans-serif;
+	--font-sans: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+	--font-display: "Bodoni Moda", "Didot", Georgia, serif;
 	--spacing: 0.25rem;
-	--radius: 24px;
-	--radius-sm: 12px;
-	--radius-md: 24px;
-	--radius-lg: 32px;
+	--radius: 3px;
+	--radius-sm: 2px;
+	--radius-md: 3px;
+	--radius-lg: 4px;
 	--radius-pill: 9999px;
 
 	/* Default Nocturnal Velvet Dark Palette (low-glare, rich contrast) */
-	--bg: 0.16 0.025 285;
-	--surface: 0.21 0.03 285;
-	--fg: 0.93 0.015 285;
-	--muted: 0.25 0.03 285;
-	--border: 0.31 0.035 285;
-	--accent: 0.68 0.18 350;
-	--accent-fg: 0.17 0.03 285;
-	--secondary-accent: 0.76 0.12 165;
-	--success: 0.76 0.12 165;
-	--warning: 0.82 0.15 80;
+	--bg: 0.214 0.06 300.8;
+	--surface: 0.256 0.079 302.6;
+	--fg: 0.955 0.016 79.4;
+	--muted: 0.3 0.08 302;
+	--border: 0.38 0.08 305;
+	--accent: 0.695 0.2 12.5;
+	--accent-fg: 0.214 0.06 300.8;
+	--secondary-accent: 0.783 0.131 183;
+	--success: 0.746 0.103 172.7;
+	--warning: 0.832 0.1 84.7;
 	--error: 0.64 0.2 25;
 
 	--background: oklch(var(--bg));
@@ -40,15 +40,15 @@
 	--primary: oklch(var(--accent));
 	--primary-foreground: oklch(var(--accent-fg));
 	--secondary: oklch(var(--secondary-accent));
-	--secondary-foreground: oklch(0.17 0.03 285);
-	--muted-foreground: oklch(var(--fg) / 0.64);
+	--secondary-foreground: oklch(0.214 0.06 300.8);
+	--muted-foreground: #c5b8a8;
 	--destructive: oklch(var(--error));
 	--destructive-foreground: white;
 
-	--dw-name-fill: #f3effb;
-	--dw-arc-fill: #b8b0cc;
-	--dw-hover-name-fill: #ffffff;
-	--dw-text-shadow: rgba(6, 4, 14, 0.85);
+	--dw-name-fill: #f6efe4;
+	--dw-arc-fill: #c5b8a8;
+	--dw-hover-name-fill: #e6c37a;
+	--dw-text-shadow: rgba(10, 6, 12, 0.85);
 
 	--glass-bg: rgba(30, 24, 48, 0.56);
 	--glass-border: rgba(255, 255, 255, 0.13);
@@ -77,7 +77,6 @@
 	--duration-base: 200ms;
 	--ease-in-out-smooth: cubic-bezier(0.4, 0, 0.2, 1);
 	--ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-	--ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 	color-scheme: dark;
 }
 
@@ -142,19 +141,17 @@
 		outline: 2px solid var(--primary);
 		outline-offset: 2px;
 	}
-}
 
-@media (prefers-reduced-motion: reduce) {
-	*,
-	::before,
-	::after {
-		animation-duration: 0.01ms;
-		animation-iteration-count: 1;
-		transition-duration: 0.01ms;
-		scroll-behavior: auto;
+	::selection {
+		background: oklch(var(--accent) / 0.4);
+		color: var(--foreground);
+	}
+
+	p,
+	li {
+		text-wrap: pretty;
 	}
 }
-
 .app {
 	min-height: 100vh;
 	width: 100%;
@@ -409,7 +406,7 @@
 	pointer-events: none;
 	transition:
 		opacity 0.26s cubic-bezier(0.16, 1, 0.3, 1),
-		transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+		transform 0.32s var(--ease-out-expo);
 	will-change: opacity, transform;
 }
 
@@ -640,17 +637,12 @@ img.img-fallback-applied {
 .duel-orb--left .glass-surface {
 	box-shadow:
 		inset 0 0 0 3px var(--primary),
-		0 0 28px -4px oklch(var(--accent) / 0.55);
+		0 14px 26px -10px oklch(var(--accent) / 0.55);
 }
 .duel-orb--right .glass-surface {
 	box-shadow:
 		inset 0 0 0 3px var(--secondary),
-		0 0 28px -4px oklch(var(--secondary-accent) / 0.55);
-}
-.champion-banner .glass-surface {
-	box-shadow:
-		inset 0 0 0 3px var(--primary),
-		0 0 36px -2px oklch(var(--accent) / 0.6);
+		0 14px 26px -10px oklch(var(--secondary-accent) / 0.55);
 }
 
 .picks-scroll-cue {
@@ -661,4 +653,2826 @@ img.img-fallback-applied {
 	.keyboard-hint {
 		display: none;
 	}
+}
+
+/* ==========================================================================
+   DUEL ARENA — each side owns its color; the orb is the name.
+   ========================================================================== */
+.duel-side {
+	--side: var(--primary);
+	--side-raw: var(--accent);
+	background:
+		radial-gradient(120% 70% at 50% 38%, oklch(var(--side-raw) / 0.13) 0%, transparent 62%),
+		oklch(var(--bg) / 0.35);
+}
+.duel-side--right {
+	--side: var(--secondary);
+	--side-raw: var(--secondary-accent);
+}
+.duel-side:hover,
+.duel-side:focus-visible {
+	border-color: oklch(var(--side-raw) / 0.7);
+	background:
+		radial-gradient(120% 70% at 50% 38%, oklch(var(--side-raw) / 0.22) 0%, transparent 64%),
+		oklch(var(--bg) / 0.35);
+}
+
+/* Hover moves the orb, never the hit target. */
+.duel-orb {
+	position: relative;
+	transition:
+		transform 220ms var(--ease-out-expo),
+		filter 220ms var(--ease-out-expo),
+		opacity 220ms var(--ease-out-expo);
+}
+.duel-side:hover .duel-orb {
+	transform: translateY(-6px) scale(1.03);
+}
+.duel-side:active .duel-orb {
+	transform: translateY(-1px) scale(0.97);
+	transition-duration: 90ms;
+}
+
+.duel-orb::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: 9999px;
+	border: 3px solid var(--side, var(--primary));
+	opacity: 0;
+	pointer-events: none;
+}
+.duel-side.is-winner {
+	border-color: var(--side);
+	background:
+		radial-gradient(120% 75% at 50% 38%, oklch(var(--side-raw) / 0.32) 0%, transparent 66%),
+		oklch(var(--bg) / 0.35);
+}
+.duel-side.is-winner .duel-orb {
+	transform: translateY(-8px) scale(1.07);
+}
+.duel-side.is-winner .duel-orb::after {
+	animation: duel-burst 520ms var(--ease-out-expo) both;
+}
+.duel-side.is-loser .duel-orb {
+	transform: scale(0.9);
+	filter: grayscale(0.7) brightness(0.7);
+	opacity: 0.55;
+}
+.duel-side.is-loser {
+	opacity: 0.55;
+}
+
+@keyframes duel-burst {
+	from {
+		opacity: 0.9;
+		transform: scale(1);
+	}
+	to {
+		opacity: 0;
+		transform: scale(1.45);
+	}
+}
+
+/* VS medallion: split pink/mint ring that tips toward the chosen side. */
+.duel-vs {
+	position: relative;
+	display: grid;
+	place-items: center;
+	border-radius: 9999px;
+	background: conic-gradient(from 180deg, var(--primary) 0 50%, var(--secondary) 50% 100%);
+	box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.7);
+	transition: transform 320ms var(--ease-out-expo);
+}
+.duel-vs::before {
+	content: "";
+	position: absolute;
+	inset: 3px;
+	border-radius: inherit;
+	background: oklch(var(--bg));
+}
+.duel-vs > span {
+	position: relative;
+}
+.duel-vs.is-left {
+	transform: rotate(-24deg) scale(1.12);
+}
+.duel-vs.is-right {
+	transform: rotate(24deg) scale(1.12);
+}
+
+/* Bracket pacing: one tick per match. */
+.bracket-tick {
+	height: 6px;
+	flex: 1 1 0;
+	border-radius: 9999px;
+	background: oklch(var(--fg) / 0.12);
+	transition: background-color 300ms var(--ease-out-expo);
+}
+.bracket-tick.is-done {
+	background: var(--primary);
+}
+.bracket-tick.is-current {
+	background: oklch(var(--fg) / 0.55);
+}
+
+/* ==========================================================================
+   CORONATION — the champion's one authored moment
+   ========================================================================== */
+.champion-stage {
+	background: radial-gradient(70% 60% at 50% 32%, oklch(var(--accent) / 0.2) 0%, transparent 70%);
+}
+.champion-crown {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 18px;
+}
+.champion-crown__halo {
+	position: absolute;
+	inset: 0;
+	border-radius: 9999px;
+	background: conic-gradient(
+		from 0deg,
+		oklch(var(--accent) / 0.85),
+		oklch(var(--secondary-accent) / 0.55),
+		oklch(var(--accent) / 0.1),
+		oklch(var(--secondary-accent) / 0.55),
+		oklch(var(--accent) / 0.85)
+	);
+	-webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+	mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+	animation: champion-halo 14s linear infinite;
+}
+.champion-crown__orbs {
+	position: relative;
+	display: flex;
+	align-items: center;
+	animation: champion-rise 700ms var(--ease-out-expo) both;
+}
+.champion-crown .glass-surface {
+	box-shadow:
+		inset 0 0 0 3px var(--primary),
+		0 22px 40px -14px oklch(var(--accent) / 0.65);
+}
+.champion-spark {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: 7px;
+	height: 7px;
+	margin: -3.5px;
+	border-radius: 9999px;
+	background: var(--spark-color, var(--primary));
+	opacity: 0;
+	pointer-events: none;
+	animation: champion-spark 900ms var(--ease-out-expo) var(--spark-delay, 120ms) both;
+}
+
+@keyframes champion-halo {
+	to {
+		transform: rotate(360deg);
+	}
+}
+@keyframes champion-rise {
+	from {
+		opacity: 0;
+		transform: translateY(18px) scale(0.82);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+@keyframes champion-spark {
+	0% {
+		opacity: 0;
+		transform: rotate(var(--spark-angle)) translateY(0) scale(0.4);
+	}
+	20% {
+		opacity: 1;
+	}
+	100% {
+		opacity: 0;
+		transform: rotate(var(--spark-angle)) translateY(calc(var(--spark-distance, 120px) * -1))
+			scale(1);
+	}
+}
+
+.champion-name {
+	animation: champion-name 620ms var(--ease-out-expo) 160ms both;
+}
+@keyframes champion-name {
+	from {
+		opacity: 0;
+		transform: translateY(10px);
+		letter-spacing: 0.06em;
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+/* ==========================================================================
+   WALL / DOCK FRAMING
+   ========================================================================== */
+.drift-wall__vignette {
+	pointer-events: none;
+	position: absolute;
+	inset: 0;
+	z-index: 15;
+	background: radial-gradient(130% 90% at 50% 45%, transparent 55%, oklch(var(--bg) / 0.75) 100%);
+	transition: background 500ms var(--ease-out-expo);
+}
+.drift-wall__vignette.is-stage {
+	background: radial-gradient(
+		90% 75% at 50% 50%,
+		oklch(var(--bg) / 0.35) 40%,
+		oklch(var(--bg) / 0.92) 100%
+	);
+}
+.drift-wall__horizon {
+	pointer-events: none;
+	position: absolute;
+	inset-inline: 0;
+	z-index: 15;
+	background: linear-gradient(
+		180deg,
+		transparent 0%,
+		oklch(var(--bg) / 0.55) 65%,
+		oklch(var(--bg) / 0.8) 100%
+	);
+	-webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+	mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+}
+
+.count-pop {
+	animation: count-pop 260ms var(--ease-out-expo);
+}
+@keyframes count-pop {
+	from {
+		transform: scale(1.35);
+	}
+	to {
+		transform: none;
+	}
+}
+
+/* Reduced motion keeps state feedback (color, opacity, shadow) and drops travel,
+   scale and orbiting text. Spinners stay: they are status, not decoration. */
+@media (prefers-reduced-motion: reduce) {
+	html,
+	body {
+		scroll-behavior: auto;
+	}
+
+	.animate-pulse,
+	.drift-wall__arc-group {
+		animation: none;
+	}
+
+	.drift-wall__arc-reveal-group,
+	.drift-wall__inner,
+	.glass-surface {
+		transition-property: opacity, background-color, box-shadow, fill;
+		transition-duration: var(--duration-fast);
+	}
+
+	.drift-wall__arc-reveal-group {
+		transform: none;
+	}
+	.champion-crown__halo,
+	.champion-spark,
+	.champion-crown__orbs,
+	.champion-name,
+	.duel-side.is-winner .duel-orb::after,
+	.count-pop {
+		animation: none;
+	}
+
+	.champion-spark {
+		display: none;
+	}
+
+	.duel-orb,
+	.duel-vs {
+		transition-property: opacity, filter;
+	}
+
+	.duel-side:hover .duel-orb,
+	.duel-side:active .duel-orb,
+	.duel-side.is-winner .duel-orb,
+	.duel-side.is-loser .duel-orb,
+	.duel-vs.is-left,
+	.duel-vs.is-right {
+		transform: none;
+	}
+}
+
+/* Portraits: header medallion, gallery dialog, champion keepsake */
+.portrait-medallion__img {
+	box-shadow: 0 6px 12px -6px oklch(0 0 0 / 0.7);
+	transition: transform 320ms var(--ease-out-expo);
+}
+.portrait-medallion:hover .portrait-medallion__img {
+	transform: scale(1.08) rotate(-4deg);
+}
+.portrait-medallion:active .portrait-medallion__img {
+	transform: scale(0.95);
+}
+
+.portrait-dialog {
+	margin: auto;
+	width: min(94vw, 760px);
+	max-height: 94dvh;
+	padding: 14px 16px 16px;
+	overflow: auto;
+	color: var(--foreground);
+	background: var(--background);
+	border: 1px solid oklch(var(--accent) / 0.4);
+	border-radius: 28px;
+	box-shadow: 0 40px 80px -30px oklch(0 0 0 / 0.8);
+}
+.portrait-dialog::backdrop {
+	background: oklch(0 0 0 / 0.66);
+	backdrop-filter: blur(6px);
+}
+.portrait-dialog[open] {
+	animation: portrait-in 280ms var(--ease-out-expo) both;
+}
+.portrait-dialog__img {
+	display: block;
+	width: auto;
+	max-width: 100%;
+	max-height: min(66dvh, 720px);
+	object-fit: contain;
+	border-radius: 18px;
+	box-shadow: 0 18px 30px -16px oklch(0 0 0 / 0.8);
+	animation: portrait-swap 260ms var(--ease-out-expo) both;
+}
+@keyframes portrait-in {
+	from {
+		opacity: 0;
+		transform: translateY(14px) scale(0.97);
+	}
+}
+@keyframes portrait-swap {
+	from {
+		opacity: 0;
+		transform: scale(0.98);
+	}
+}
+
+.keepsake {
+	position: absolute;
+	right: -66px;
+	bottom: -10px;
+	z-index: 2;
+	width: 84px;
+	cursor: pointer;
+	border-radius: 6px;
+}
+.keepsake:focus-visible {
+	outline: 2px solid var(--primary);
+	outline-offset: 4px;
+}
+.keepsake__card {
+	display: block;
+	padding: 5px 5px 4px;
+	background: oklch(0.95 0.012 20);
+	border-radius: 4px;
+	color: oklch(0.25 0.03 300);
+	box-shadow: 0 16px 22px -12px oklch(0 0 0 / 0.75);
+	transform: rotate(6deg);
+	transition: transform 360ms var(--ease-out-expo);
+	animation: keepsake-in 700ms var(--ease-out-expo) 950ms both;
+}
+.keepsake:hover .keepsake__card {
+	transform: rotate(2deg) translateY(-4px) scale(1.04);
+}
+.keepsake:active .keepsake__card {
+	transform: rotate(4deg) scale(0.97);
+}
+.keepsake__photo {
+	display: block;
+	aspect-ratio: 4 / 5;
+	overflow: hidden;
+	border-radius: 2px;
+	background: oklch(0.2 0.02 300);
+}
+.keepsake__photo img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	object-position: 50% 50%;
+}
+.keepsake__caption {
+	display: none;
+	padding-top: 4px;
+	font-family: var(--font-display);
+	font-size: 14px;
+	font-weight: 700;
+	line-height: 1.2;
+	text-align: center;
+}
+@media (min-width: 640px) {
+	.keepsake {
+		right: -114px;
+		bottom: -14px;
+		width: 132px;
+	}
+	.keepsake__caption {
+		display: block;
+	}
+}
+@keyframes keepsake-in {
+	from {
+		opacity: 0;
+		transform: translateY(18px) rotate(16deg) scale(0.88);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.portrait-dialog[open],
+	.portrait-dialog__img,
+	.keepsake__card {
+		animation: none;
+	}
+	.portrait-medallion__img,
+	.keepsake__card {
+		transition: none;
+	}
+	.portrait-medallion:hover .portrait-medallion__img,
+	.portrait-medallion:active .portrait-medallion__img {
+		transform: none;
+	}
+	.keepsake:hover .keepsake__card,
+	.keepsake:active .keepsake__card {
+		transform: rotate(6deg);
+	}
+}
+
+/* Pass 4: sheets, arena callouts, heat, streaks, presence, confetti, reorder */
+.sheet-dialog {
+	margin: auto;
+	width: min(94vw, 600px);
+	max-height: min(88dvh, 760px);
+	padding: 0;
+	overflow: hidden;
+	color: var(--foreground);
+	background: var(--background);
+	border: 1px solid oklch(var(--accent) / 0.4);
+	border-radius: 28px;
+	box-shadow: 0 40px 80px -30px oklch(0 0 0 / 0.8);
+}
+.sheet-dialog[open] {
+	display: flex;
+	flex-direction: column;
+	animation: sheet-in 280ms var(--ease-out-expo) both;
+}
+.sheet-dialog--wide {
+	width: min(96vw, 1000px);
+}
+.sheet-dialog::backdrop {
+	background: oklch(0 0 0 / 0.66);
+	backdrop-filter: blur(6px);
+}
+@media (max-width: 639px) {
+	.sheet-dialog,
+	.sheet-dialog--wide {
+		margin: auto 0 0;
+		width: 100%;
+		max-width: 100%;
+		max-height: 88dvh;
+		border-bottom: 0;
+		border-radius: 28px 28px 0 0;
+		padding-bottom: env(safe-area-inset-bottom);
+	}
+}
+@keyframes sheet-in {
+	from {
+		opacity: 0;
+		transform: translateY(14px);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+.arena-callout {
+	display: inline-flex;
+	max-width: 100%;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0.5rem 1rem;
+	border-radius: 999px;
+	border: 1px solid oklch(1 0 0 / 0.18);
+	background: oklch(0.18 0.03 300 / 0.9);
+	color: var(--foreground);
+	font-weight: 700;
+	font-size: 0.9375rem;
+	white-space: nowrap;
+	box-shadow: 0 14px 32px -14px oklch(0 0 0 / 0.75);
+	backdrop-filter: blur(8px);
+	animation: callout-life 2300ms var(--ease-out-expo) both;
+}
+.arena-callout--open,
+.arena-callout--round {
+	border-color: color-mix(in oklch, var(--primary) 55%, transparent);
+}
+.arena-callout--open svg,
+.arena-callout--round svg {
+	color: var(--primary);
+}
+.arena-callout--streak {
+	border-color: oklch(0.78 0.15 60 / 0.65);
+	color: oklch(0.93 0.07 75);
+}
+@keyframes callout-life {
+	0% {
+		opacity: 0;
+		transform: translateY(-8px) scale(0.96);
+	}
+	12% {
+		opacity: 1;
+		transform: none;
+	}
+	84% {
+		opacity: 1;
+		transform: none;
+	}
+	100% {
+		opacity: 0;
+		transform: translateY(-4px);
+	}
+}
+
+.duel-arena::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	border-radius: 32px;
+	background: radial-gradient(70% 60% at 50% 100%, oklch(0.72 0.17 52 / 0.38), transparent 72%);
+	opacity: 0;
+	transition: opacity 600ms var(--ease-out-expo);
+}
+.duel-arena[data-heat="1"]::before {
+	opacity: 0.4;
+}
+.duel-arena[data-heat="2"]::before {
+	opacity: 0.7;
+}
+.duel-arena[data-heat="3"]::before {
+	opacity: 1;
+}
+.streak-chip {
+	color: oklch(0.86 0.12 62);
+}
+
+.presence-dot {
+	animation: presence-pulse 2.4s ease-in-out infinite;
+}
+@keyframes presence-pulse {
+	50% {
+		opacity: 0.35;
+	}
+}
+
+.cat-confetti {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	pointer-events: none;
+}
+.cat-confetti__piece {
+	position: absolute;
+	top: -24px;
+	left: var(--x);
+	width: var(--size);
+	height: var(--size);
+	opacity: 0;
+	animation: cat-fall var(--dur) cubic-bezier(0.25, 0.6, 0.35, 1) var(--delay) both;
+}
+@keyframes cat-fall {
+	0% {
+		opacity: 0;
+		transform: translate3d(0, 0, 0) rotate(0deg);
+	}
+	12% {
+		opacity: 0.95;
+	}
+	75% {
+		opacity: 0.85;
+	}
+	100% {
+		opacity: 0;
+		transform: translate3d(var(--drift), 420px, 0) rotate(var(--spin));
+	}
+}
+
+.reorder-btn {
+	display: inline-flex;
+	width: 2.25rem;
+	height: 2.25rem;
+	align-items: center;
+	justify-content: center;
+	border-radius: 999px;
+	border: 1px solid oklch(1 0 0 / 0.16);
+	color: var(--foreground);
+	transition:
+		background-color 150ms var(--ease-out-expo),
+		border-color 150ms var(--ease-out-expo);
+}
+.reorder-btn:hover:not(:disabled) {
+	background: oklch(1 0 0 / 0.1);
+	border-color: color-mix(in oklch, var(--primary) 60%, transparent);
+}
+.reorder-btn:focus-visible {
+	outline: 2px solid var(--primary);
+	outline-offset: 2px;
+}
+.reorder-btn:disabled {
+	opacity: 0.35;
+	cursor: not-allowed;
+}
+@media (pointer: coarse) {
+	.reorder-btn {
+		width: 2.75rem;
+		height: 2.75rem;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.sheet-dialog[open],
+	.presence-dot {
+		animation: none;
+	}
+	.arena-callout {
+		animation-name: callout-fade;
+	}
+	.cat-confetti {
+		display: none;
+	}
+}
+@keyframes callout-fade {
+	0%,
+	100% {
+		opacity: 0;
+	}
+	12%,
+	84% {
+		opacity: 1;
+	}
+}
+
+/* ==========================================================================
+   PASS 5 — 1922 silent-film intertitle × 1980s studio cat pageant
+   Velvet darkroom ground, archival ink, cherry / celadon / studio-flash brass.
+   ========================================================================== */
+:root {
+	--brass: #e6c37a;
+	--brass-raw: 0.832 0.1 84.7;
+	--cherry-deep: #e03e52;
+	--ink-2: #c5b8a8;
+	--velvet: #120e16;
+	--velvet-2: #191320;
+	--velvet-3: #221a2b;
+	--panel: #17111d;
+	--rule: oklch(var(--brass-raw) / 0.45);
+	--rule-soft: oklch(var(--brass-raw) / 0.22);
+	--corner-tl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28' fill='none' stroke='%23e6c37a'%3E%3Cg transform=''%3E%3Cpath d='M1 27V8L8 1h19' stroke-width='1.2'/%3E%3Cpath d='M5 27V10l5-5h17' stroke-opacity='.5'/%3E%3Cpath d='M10 10l2.5-2.5L15 10l-2.5 2.5z' fill='%23e6c37a' stroke='none'/%3E%3C/g%3E%3C/svg%3E");
+	--corner-tr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28' fill='none' stroke='%23e6c37a'%3E%3Cg transform='matrix(-1 0 0 1 28 0)'%3E%3Cpath d='M1 27V8L8 1h19' stroke-width='1.2'/%3E%3Cpath d='M5 27V10l5-5h17' stroke-opacity='.5'/%3E%3Cpath d='M10 10l2.5-2.5L15 10l-2.5 2.5z' fill='%23e6c37a' stroke='none'/%3E%3C/g%3E%3C/svg%3E");
+	--corner-bl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28' fill='none' stroke='%23e6c37a'%3E%3Cg transform='matrix(1 0 0 -1 0 28)'%3E%3Cpath d='M1 27V8L8 1h19' stroke-width='1.2'/%3E%3Cpath d='M5 27V10l5-5h17' stroke-opacity='.5'/%3E%3Cpath d='M10 10l2.5-2.5L15 10l-2.5 2.5z' fill='%23e6c37a' stroke='none'/%3E%3C/g%3E%3C/svg%3E");
+	--corner-br: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28' fill='none' stroke='%23e6c37a'%3E%3Cg transform='matrix(-1 0 0 -1 28 28)'%3E%3Cpath d='M1 27V8L8 1h19' stroke-width='1.2'/%3E%3Cpath d='M5 27V10l5-5h17' stroke-opacity='.5'/%3E%3Cpath d='M10 10l2.5-2.5L15 10l-2.5 2.5z' fill='%23e6c37a' stroke='none'/%3E%3C/g%3E%3C/svg%3E");
+	--star-ink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 0C21 14 26 19 40 20C26 21 21 26 20 40C19 26 14 21 0 20C14 19 19 14 20 0Z' fill='%23f6efe4'/%3E%3C/svg%3E");
+	--star-brass: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 0C21 14 26 19 40 20C26 21 21 26 20 40C19 26 14 21 0 20C14 19 19 14 20 0Z' fill='%23e6c37a'/%3E%3C/svg%3E");
+	--glass-bg: #1d1524;
+	--glass-border: oklch(var(--brass-raw) / 0.4);
+	--glass-shadow: 0 14px 26px -12px rgba(0, 0, 0, 0.7);
+	--glass-dome-shadow:
+		inset 0 1px 0 0 rgba(246, 239, 228, 0.16), inset 0 -12px 20px -6px rgba(0, 0, 0, 0.45);
+	--nav-shell-bg: #17111d;
+	--nav-shell-border: oklch(0.832 0.1 84.7 / 0.45);
+	--nav-shell-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.8);
+}
+
+html,
+body {
+	background-color: var(--velvet);
+	font-feature-settings: "kern", "liga";
+}
+
+.font-display {
+	font-optical-sizing: auto;
+	letter-spacing: 0;
+}
+
+/* Film grain over everything: one tiny SVG tile, no network, no JS. */
+body::after {
+	content: "";
+	position: fixed;
+	inset: 0;
+	z-index: 200;
+	pointer-events: none;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .95 0 0 0 0 .88 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23n)'/%3E%3C/svg%3E");
+	background-size: 180px 180px;
+	opacity: 0.07;
+	mix-blend-mode: overlay;
+}
+
+/* Studio backdrop: plum velvet folds with a soft key light that follows the pointer. */
+.iridescence-mesh {
+	inset: 0;
+	filter: none;
+	background:
+		radial-gradient(
+			circle at var(--iridescence-x, 50%) var(--iridescence-y, 40%),
+			rgba(246, 239, 228, 0.045) 0%,
+			transparent 38%
+		),
+		radial-gradient(ellipse 90% 70% at 50% 38%, #271d30 0%, transparent 72%),
+		linear-gradient(
+			90deg,
+			rgba(0, 0, 0, 0.42) 0%,
+			transparent 5%,
+			rgba(246, 239, 228, 0.018) 9%,
+			transparent 14%,
+			rgba(0, 0, 0, 0.22) 19%,
+			transparent 25%,
+			rgba(246, 239, 228, 0.016) 31%,
+			transparent 37%,
+			rgba(0, 0, 0, 0.2) 44%,
+			transparent 51%,
+			rgba(246, 239, 228, 0.018) 58%,
+			transparent 64%,
+			rgba(0, 0, 0, 0.22) 71%,
+			transparent 77%,
+			rgba(246, 239, 228, 0.016) 84%,
+			transparent 90%,
+			rgba(0, 0, 0, 0.42) 100%
+		),
+		var(--velvet);
+}
+
+/* Glamour-shot lens glints drifting in the backdrop. */
+.iridescence-container::before,
+.iridescence-container::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background-repeat: no-repeat;
+	animation: glint-twinkle 7s ease-in-out infinite;
+}
+.iridescence-container::before {
+	background-image: var(--star-ink), var(--star-brass), var(--star-ink), var(--star-brass);
+	background-size: 22px, 14px, 12px, 26px;
+	background-position:
+		12% 22%,
+		86% 16%,
+		64% 78%,
+		30% 88%;
+	opacity: 0.32;
+}
+.iridescence-container::after {
+	background-image: var(--star-brass), var(--star-ink), var(--star-ink), var(--star-brass);
+	background-size: 16px, 28px, 10px, 12px;
+	background-position:
+		92% 62%,
+		6% 58%,
+		48% 10%,
+		74% 40%;
+	opacity: 0.22;
+	animation-delay: -3.5s;
+}
+@keyframes glint-twinkle {
+	0%,
+	100% {
+		opacity: 0.12;
+	}
+	50% {
+		opacity: 0.38;
+	}
+}
+
+/* ---------- Intertitle frame: double hairline, Deco corners ---------- */
+.sanctuary-panel,
+.intertitle-frame {
+	position: relative;
+	border-radius: 0;
+	border: 1px solid var(--rule);
+	background: linear-gradient(180deg, #1b1422 0%, var(--panel) 100%);
+	box-shadow:
+		inset 0 0 0 4px var(--panel),
+		inset 0 0 0 5px var(--rule-soft),
+		0 28px 60px -30px rgba(0, 0, 0, 0.85);
+	backdrop-filter: none;
+	-webkit-backdrop-filter: none;
+}
+.sanctuary-panel::before,
+.intertitle-frame::after {
+	content: "";
+	position: absolute;
+	inset: 7px;
+	z-index: 1;
+	pointer-events: none;
+	background:
+		var(--corner-tl) top left / 18px no-repeat,
+		var(--corner-tr) top right / 18px no-repeat,
+		var(--corner-bl) bottom left / 18px no-repeat,
+		var(--corner-br) bottom right / 18px no-repeat;
+}
+.intertitle-frame {
+	background: linear-gradient(180deg, rgba(23, 17, 29, 0.55), rgba(18, 14, 22, 0.7));
+	box-shadow:
+		inset 0 0 0 5px rgba(18, 14, 22, 0.6),
+		inset 0 0 0 6px var(--rule-soft);
+	padding: 10px;
+}
+.intertitle-heading {
+	font-weight: 600;
+	font-style: italic;
+	color: var(--foreground);
+}
+.picks-scroll-cue {
+	background: linear-gradient(180deg, transparent 0%, var(--panel) 85%);
+}
+
+/* ---------- Masthead: theatrical playbill bar ---------- */
+.masthead {
+	position: relative;
+	background: linear-gradient(180deg, rgba(18, 14, 22, 0.96) 0%, rgba(18, 14, 22, 0.82) 100%);
+	border-bottom: 1px solid var(--rule);
+	padding-bottom: 0.85rem;
+}
+.masthead::after {
+	content: "";
+	position: absolute;
+	inset-inline: 0;
+	bottom: -5px;
+	height: 1px;
+	background: var(--rule-soft);
+	pointer-events: none;
+}
+.masthead__title {
+	display: flex;
+	align-items: baseline;
+	gap: 0.4rem;
+}
+.masthead__pre {
+	font-style: italic;
+	font-weight: 500;
+	font-size: 1.05rem;
+	color: var(--brass);
+}
+.masthead__name {
+	font-weight: 800;
+	font-size: 1.9rem;
+	letter-spacing: -0.01em;
+	color: var(--foreground);
+}
+.masthead__tagline {
+	color: var(--ink-2);
+}
+@media (min-width: 640px) {
+	.masthead__pre {
+		font-size: 1.45rem;
+	}
+	.masthead__name {
+		font-size: 3rem;
+	}
+}
+.portrait-medallion__img {
+	border: 1px solid var(--velvet);
+	box-shadow:
+		0 0 0 2px var(--brass),
+		0 0 0 5px var(--velvet),
+		0 0 0 6px var(--rule),
+		0 10px 18px -8px rgba(0, 0, 0, 0.8);
+}
+.portrait-medallion::after {
+	content: "";
+	position: absolute;
+	right: -9px;
+	top: -9px;
+	width: 14px;
+	height: 14px;
+	background: var(--star-brass) center / contain no-repeat;
+	pointer-events: none;
+}
+.marquee-btn {
+	border-radius: 0;
+	border: 1px solid var(--rule);
+	background: rgba(18, 14, 22, 0.85);
+	color: var(--foreground);
+	transition:
+		color 150ms var(--ease-out-expo),
+		border-color 150ms var(--ease-out-expo),
+		background-color 150ms var(--ease-out-expo);
+}
+.marquee-btn:hover {
+	border-color: var(--brass);
+	color: var(--brass);
+	background: oklch(var(--brass-raw) / 0.08);
+}
+.ticket {
+	position: relative;
+	border-radius: 0;
+	border: 1px solid var(--rule);
+	border-left: 1px dashed var(--rule);
+	background: rgba(18, 14, 22, 0.88);
+}
+.ticket:hover:not(:disabled) {
+	border-color: var(--brass);
+}
+
+/* ---------- Buttons: pageant ballot keys ---------- */
+.pageant-btn {
+	border-radius: 0;
+	letter-spacing: 0.01em;
+}
+.pageant-ghost {
+	border: 1px solid var(--rule);
+	background: transparent;
+	color: var(--foreground);
+}
+.pageant-ghost:hover:not(:disabled) {
+	border-color: var(--brass);
+	background: oklch(var(--brass-raw) / 0.1);
+	color: var(--foreground);
+}
+.pageant-ghost:disabled {
+	border-color: oklch(var(--brass-raw) / 0.16);
+	color: oklch(var(--fg) / 0.55);
+}
+.pageant-primary {
+	box-shadow:
+		inset 0 0 0 1px rgba(18, 14, 22, 0.35),
+		inset 0 0 0 3px oklch(var(--accent)),
+		inset 0 0 0 4px rgba(18, 14, 22, 0.3);
+}
+.pageant-primary:disabled {
+	box-shadow: none;
+}
+.kbd {
+	border-radius: 0;
+	border-color: var(--rule);
+	background: transparent;
+	font-family: var(--font-sans);
+}
+
+/* ---------- Ballot tray: raffle tickets ---------- */
+.pick-card {
+	border-radius: 0;
+	border: 1px solid var(--rule-soft);
+	background: var(--velvet-3);
+	padding-inline: 0.9rem;
+}
+.pick-card::before,
+.pick-card::after {
+	content: "";
+	position: absolute;
+	top: 50%;
+	width: 8px;
+	height: 8px;
+	margin-top: -4px;
+	border-radius: 9999px;
+	background: var(--panel);
+	border: 1px solid var(--rule-soft);
+}
+.pick-card::before {
+	left: -4.5px;
+}
+.pick-card::after {
+	right: -4.5px;
+}
+.pick-card:hover {
+	border-color: var(--brass);
+	background: #2a2033;
+}
+.pick-card[aria-disabled="true"] {
+	border-color: var(--rule);
+	background: linear-gradient(
+		180deg,
+		oklch(var(--brass-raw) / 0.12),
+		oklch(var(--brass-raw) / 0.05)
+	);
+}
+.ticket-chip {
+	border-radius: 0;
+	border: 1px solid var(--rule-soft);
+	border-left: 1px dashed var(--rule);
+	background: var(--velvet-3);
+}
+
+/* ---------- Orbs: glass-plate portrait medallions ---------- */
+.glass-surface--fallback {
+	background: radial-gradient(circle at 36% 30%, #33263d 0%, #1d1524 58%, #140f19 100%);
+	backdrop-filter: none;
+	-webkit-backdrop-filter: none;
+	border: 1px solid var(--glass-border);
+}
+.glass-surface__refraction-lens {
+	background: linear-gradient(140deg, rgba(246, 239, 228, 0.1) 0%, transparent 38%);
+}
+.glass-surface__caustic-ring {
+	background: radial-gradient(
+		circle,
+		transparent 84%,
+		oklch(var(--brass-raw) / 0.32) 85%,
+		transparent 86.5%
+	);
+}
+.drift-wall__center-name {
+	font-family: var(--font-display);
+	font-weight: 700;
+	letter-spacing: 0;
+}
+.drift-wall__arc-text {
+	font-weight: 500;
+}
+.drift-wall__tile:hover .drift-wall__inner,
+.drift-wall__tile.is-active .drift-wall__inner {
+	box-shadow:
+		0 12px 24px -10px rgba(0, 0, 0, 0.7),
+		inset 0 0 0 1px var(--brass);
+}
+.drift-wall__tile.is-selected .drift-wall__inner,
+.drift-wall__tile.is-dueling .drift-wall__inner,
+.drift-wall__tile.is-champion .drift-wall__inner {
+	box-shadow: 0 10px 22px -10px rgba(0, 0, 0, 0.7);
+}
+.drift-wall__tile.is-targeted .drift-wall__inner,
+.drift-wall__tile.is-dueling-right .drift-wall__inner,
+.drift-wall__tile.is-voted-winner .drift-wall__inner {
+	box-shadow: 0 10px 22px -10px rgba(0, 0, 0, 0.7);
+}
+
+/* ---------- Duel: silent-film face-off stage ---------- */
+.duel-side {
+	border-radius: 0;
+	border-color: transparent;
+	background:
+		radial-gradient(ellipse 55% 16% at 50% 92%, rgba(246, 239, 228, 0.07) 0%, transparent 100%),
+		linear-gradient(180deg, oklch(var(--side-raw) / 0.08) 0%, transparent 55%);
+}
+.duel-side:hover,
+.duel-side:focus-visible {
+	border-color: oklch(var(--side-raw) / 0.55);
+	background:
+		radial-gradient(ellipse 55% 16% at 50% 92%, rgba(246, 239, 228, 0.1) 0%, transparent 100%),
+		linear-gradient(180deg, oklch(var(--side-raw) / 0.15) 0%, transparent 60%);
+}
+.duel-side.is-winner {
+	background: linear-gradient(180deg, oklch(var(--side-raw) / 0.22) 0%, transparent 70%);
+}
+.duel-arena__divider {
+	position: absolute;
+	top: 12%;
+	bottom: 12%;
+	left: 50%;
+	width: 1px;
+	background: linear-gradient(180deg, transparent, var(--rule) 18%, var(--rule) 82%, transparent);
+	pointer-events: none;
+}
+.duel-arena::before {
+	border-radius: 0;
+}
+.stage-cue {
+	font-family: var(--font-display);
+	font-style: italic;
+	font-weight: 600;
+	font-size: 0.95rem;
+}
+.duel-orb--left .glass-surface {
+	box-shadow:
+		inset 0 0 0 2px var(--primary),
+		inset 0 0 0 6px var(--glass-bg),
+		inset 0 0 0 7px oklch(var(--accent) / 0.5),
+		0 18px 30px -16px rgba(0, 0, 0, 0.8);
+}
+.duel-orb--right .glass-surface {
+	box-shadow:
+		inset 0 0 0 2px var(--secondary),
+		inset 0 0 0 6px var(--glass-bg),
+		inset 0 0 0 7px oklch(var(--secondary-accent) / 0.5),
+		0 18px 30px -16px rgba(0, 0, 0, 0.8);
+}
+.duel-vs {
+	background: none;
+	box-shadow: none;
+	border-radius: 0;
+}
+.duel-vs::before {
+	content: none;
+}
+.duel-vs__seal {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+	filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.6));
+}
+.duel-vs__seal polygon {
+	fill: var(--brass);
+}
+.duel-vs__seal circle:first-of-type {
+	fill: var(--velvet);
+}
+.duel-vs__seal circle:last-of-type {
+	fill: none;
+	stroke: var(--brass);
+	stroke-width: 0.8;
+}
+.duel-vs__text {
+	position: relative;
+	font-style: italic;
+	font-weight: 700;
+	font-size: 1rem;
+	color: var(--brass);
+}
+@media (min-width: 640px) {
+	.duel-vs__text {
+		font-size: 1.35rem;
+	}
+}
+.ballot-stamp {
+	position: absolute;
+	top: 18%;
+	left: 50%;
+	z-index: 3;
+	padding: 0.3rem 0.85rem;
+	border: 2px solid var(--side);
+	outline: 1px solid var(--side);
+	outline-offset: 3px;
+	color: var(--side);
+	font-family: var(--font-display);
+	font-weight: 800;
+	font-size: 1.05rem;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	background: rgba(18, 14, 22, 0.86);
+	transform: translateX(-50%) rotate(-9deg);
+	animation: stamp-in 260ms var(--ease-out-expo) both;
+	pointer-events: none;
+}
+@keyframes stamp-in {
+	from {
+		opacity: 0;
+		transform: translateX(-50%) rotate(-9deg) scale(1.7);
+	}
+}
+.bracket-tick {
+	height: 3px;
+	border-radius: 0;
+	background: oklch(var(--brass-raw) / 0.16);
+}
+.bracket-tick.is-done {
+	background: var(--brass);
+}
+.bracket-tick.is-current {
+	background: var(--primary);
+}
+.arena-callout {
+	border-radius: 0;
+	border: 1px solid var(--rule);
+	outline: 1px solid var(--rule-soft);
+	outline-offset: 3px;
+	background: var(--velvet);
+	backdrop-filter: none;
+	font-family: var(--font-display);
+	font-style: italic;
+	font-weight: 600;
+	font-size: 1.05rem;
+}
+.arena-callout svg {
+	color: var(--brass);
+}
+.streak-chip {
+	color: var(--brass);
+}
+
+/* ---------- Champion: Best in Show certificate ---------- */
+.champion-stage.certificate {
+	margin: 12px;
+	background: linear-gradient(180deg, rgba(34, 26, 43, 0.6), rgba(18, 14, 22, 0.4));
+	border: 1px solid var(--rule);
+	box-shadow:
+		inset 0 0 0 5px var(--panel),
+		inset 0 0 0 6px var(--rule-soft);
+}
+.champion-stage.certificate::after {
+	content: "";
+	position: absolute;
+	inset: 9px;
+	pointer-events: none;
+	background:
+		var(--corner-tl) top left / 22px no-repeat,
+		var(--corner-tr) top right / 22px no-repeat,
+		var(--corner-bl) bottom left / 22px no-repeat,
+		var(--corner-br) bottom right / 22px no-repeat;
+}
+.certificate__seal {
+	position: absolute;
+	top: 18px;
+	left: 18px;
+	z-index: 3;
+	display: grid;
+	place-items: center;
+	width: 74px;
+	height: 74px;
+	transform: rotate(-12deg);
+	animation: seal-press 520ms var(--ease-out-expo) 700ms both;
+}
+.certificate__seal svg {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+}
+.certificate__seal polygon {
+	fill: var(--brass);
+}
+.certificate__seal circle {
+	fill: none;
+	stroke: var(--velvet);
+	stroke-width: 1.4;
+}
+.certificate__seal-text {
+	position: relative;
+	font-family: var(--font-display);
+	font-weight: 800;
+	font-size: 12px;
+	line-height: 1.05;
+	text-align: center;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	color: var(--velvet);
+}
+@media (min-width: 640px) {
+	.certificate__seal {
+		width: 96px;
+		height: 96px;
+		top: 24px;
+		left: 24px;
+	}
+	.certificate__seal-text {
+		font-size: 14px;
+	}
+}
+@keyframes seal-press {
+	from {
+		opacity: 0;
+		transform: rotate(-30deg) scale(1.5);
+	}
+}
+.champion-crown__halo {
+	inset: -22px;
+	background: conic-gradient(
+		from 0deg,
+		oklch(var(--brass-raw) / 0.5) 0deg 1.6deg,
+		transparent 1.6deg 22.5deg,
+		oklch(var(--brass-raw) / 0.5) 22.5deg 24.1deg,
+		transparent 24.1deg 45deg,
+		oklch(var(--brass-raw) / 0.5) 45deg 46.6deg,
+		transparent 46.6deg 67.5deg,
+		oklch(var(--brass-raw) / 0.5) 67.5deg 69.1deg,
+		transparent 69.1deg 90deg,
+		oklch(var(--brass-raw) / 0.5) 90deg 91.6deg,
+		transparent 91.6deg 112.5deg,
+		oklch(var(--brass-raw) / 0.5) 112.5deg 114.1deg,
+		transparent 114.1deg 135deg,
+		oklch(var(--brass-raw) / 0.5) 135deg 136.6deg,
+		transparent 136.6deg 157.5deg,
+		oklch(var(--brass-raw) / 0.5) 157.5deg 159.1deg,
+		transparent 159.1deg 180deg,
+		oklch(var(--brass-raw) / 0.5) 180deg 181.6deg,
+		transparent 181.6deg 202.5deg,
+		oklch(var(--brass-raw) / 0.5) 202.5deg 204.1deg,
+		transparent 204.1deg 225deg,
+		oklch(var(--brass-raw) / 0.5) 225deg 226.6deg,
+		transparent 226.6deg 247.5deg,
+		oklch(var(--brass-raw) / 0.5) 247.5deg 249.1deg,
+		transparent 249.1deg 270deg,
+		oklch(var(--brass-raw) / 0.5) 270deg 271.6deg,
+		transparent 271.6deg 292.5deg,
+		oklch(var(--brass-raw) / 0.5) 292.5deg 294.1deg,
+		transparent 294.1deg 315deg,
+		oklch(var(--brass-raw) / 0.5) 315deg 316.6deg,
+		transparent 316.6deg 337.5deg,
+		oklch(var(--brass-raw) / 0.5) 337.5deg 339.1deg,
+		transparent 339.1deg 360deg
+	);
+	-webkit-mask: radial-gradient(closest-side, transparent 62%, #000 70%, transparent 100%);
+	mask: radial-gradient(closest-side, transparent 62%, #000 70%, transparent 100%);
+	animation-duration: 60s;
+}
+.champion-crown .glass-surface {
+	box-shadow:
+		inset 0 0 0 2px var(--brass),
+		inset 0 0 0 7px var(--glass-bg),
+		inset 0 0 0 8px var(--rule),
+		0 24px 40px -18px rgba(0, 0, 0, 0.85);
+}
+.champion-spark {
+	width: 14px;
+	height: 14px;
+	margin: -7px;
+	border-radius: 0;
+	clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+}
+.champion-name {
+	font-weight: 800;
+	letter-spacing: -0.01em;
+}
+.champion-trophy {
+	color: var(--brass);
+}
+.keepsake__card {
+	background: #efe6d6;
+	border-radius: 0;
+	padding: 6px 6px 5px;
+	transform: rotate(-5deg);
+}
+.keepsake:hover .keepsake__card {
+	transform: rotate(-2deg) translateY(-4px) scale(1.04);
+}
+.keepsake__photo {
+	position: relative;
+	border-radius: 0;
+}
+.keepsake__photo::before,
+.keepsake__photo::after {
+	content: "";
+	position: absolute;
+	z-index: 1;
+	width: 14px;
+	height: 14px;
+	background: #2a1f30;
+}
+.keepsake__photo::before {
+	top: 0;
+	left: 0;
+	clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+.keepsake__photo::after {
+	right: 0;
+	bottom: 0;
+	clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+.keepsake__caption {
+	font-family: var(--font-display);
+	font-style: italic;
+	font-weight: 600;
+	color: #2a1f30;
+}
+.ledger-row {
+	border-radius: 0;
+}
+.ledger-row--champ {
+	background: linear-gradient(90deg, oklch(var(--brass-raw) / 0.12), transparent 80%);
+}
+.ledger-row--podium {
+	background: linear-gradient(90deg, oklch(var(--brass-raw) / 0.05), transparent 70%);
+}
+.ledger-rank {
+	min-width: 2.75rem;
+	border-radius: 0;
+	background: none;
+	border-right: 1px solid var(--rule-soft);
+	font-variant-numeric: tabular-nums;
+	justify-content: flex-start;
+}
+.reorder-btn {
+	border-radius: 0;
+	border-color: var(--rule-soft);
+}
+.reorder-btn:hover:not(:disabled) {
+	border-color: var(--brass);
+	background: oklch(var(--brass-raw) / 0.1);
+}
+
+/* ---------- Dialogs: darkroom contact sheets & pageant folios ---------- */
+.sheet-dialog,
+.portrait-dialog {
+	border-radius: 0;
+	border: 1px solid var(--rule);
+	background: var(--panel);
+	box-shadow:
+		inset 0 0 0 5px var(--panel),
+		inset 0 0 0 6px var(--rule-soft),
+		0 40px 80px -30px rgba(0, 0, 0, 0.9);
+}
+.sheet-dialog::backdrop,
+.portrait-dialog::backdrop {
+	background: rgba(10, 7, 12, 0.84);
+	backdrop-filter: none;
+}
+.sheet-dialog__head {
+	margin-inline: 10px;
+	border-bottom: 1px solid var(--rule-soft);
+	padding-bottom: 0.75rem;
+	margin-bottom: 0.5rem;
+}
+.sheet-dialog__head h2 {
+	font-style: italic;
+	font-weight: 600;
+}
+.portrait-dialog__img {
+	border-radius: 0;
+	border: 6px solid #efe6d6;
+	border-bottom-width: 18px;
+}
+@media (max-width: 639px) {
+	.sheet-dialog,
+	.sheet-dialog--wide {
+		border-radius: 0;
+		border-bottom: 0;
+	}
+}
+.global-loading-overlay {
+	background: rgba(10, 7, 12, 0.8);
+	backdrop-filter: none;
+}
+.floating-navbar-shell,
+.indicator {
+	border-radius: 0;
+	backdrop-filter: none;
+	-webkit-backdrop-filter: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.iridescence-container::before,
+	.iridescence-container::after,
+	.ballot-stamp,
+	.certificate__seal {
+		animation: none;
+	}
+}
+
+/* ==========================================================================
+   PASS 6 — Technicolor: aubergine velvet under 80s studio gels, jewel-tone medallions
+   ========================================================================== */
+:root {
+	--velvet: #1e1130;
+	--velvet-2: #2b1742;
+	--velvet-3: #361d52;
+	--panel: #26143b;
+	--gel-rose: #ff4f9a;
+	--gel-teal: #19c3c9;
+	--gel-amber: #ffb547;
+	--ruby: #ff5a7a;
+	--peacock: #2ed3c0;
+	--marigold: #ffc24a;
+	--orchid: #ff7ad6;
+	--rule: oklch(var(--brass-raw) / 0.6);
+	--rule-soft: oklch(var(--brass-raw) / 0.32);
+	--glass-bg: #2a1640;
+}
+
+.jewel-0 {
+	--jw: #ff5a7a;
+	--jw-fill: radial-gradient(circle at 36% 28%, #7a1a36 0%, #3d0b1e 72%, #160b22 100%);
+}
+.jewel-1 {
+	--jw: #ff7ad6;
+	--jw-fill: radial-gradient(circle at 36% 28%, #8a2068 0%, #470f37 72%, #1f0a1c 100%);
+}
+.jewel-2 {
+	--jw: #2ed3c0;
+	--jw-fill: radial-gradient(circle at 36% 28%, #0e5866 0%, #072c36 72%, #160b22 100%);
+}
+.jewel-3 {
+	--jw: #5fe0a8;
+	--jw-fill: radial-gradient(circle at 36% 28%, #16634a 0%, #0a3326 72%, #160b22 100%);
+}
+.jewel-4 {
+	--jw: #ffc24a;
+	--jw-fill: radial-gradient(circle at 36% 28%, #7a4d10 0%, #3d2508 72%, #160b22 100%);
+}
+.jewel-5 {
+	--jw: #6fb4ff;
+	--jw-fill: radial-gradient(circle at 36% 28%, #1d5a9e 0%, #0d2d55 72%, #0a1626 100%);
+}
+
+html,
+body {
+	background-color: var(--velvet);
+}
+
+/* Studio gels: rose key, peacock rim, amber fill washing over plum velvet folds. */
+.iridescence-mesh {
+	background:
+		radial-gradient(
+			circle at var(--iridescence-x, 50%) var(--iridescence-y, 40%),
+			rgba(255, 240, 220, 0.07) 0%,
+			transparent 34%
+		),
+		radial-gradient(ellipse 60% 55% at 8% 12%, rgba(255, 79, 154, 0.34) 0%, transparent 70%),
+		radial-gradient(ellipse 55% 60% at 96% 30%, rgba(25, 195, 201, 0.28) 0%, transparent 70%),
+		radial-gradient(ellipse 70% 50% at 55% 104%, rgba(255, 181, 71, 0.26) 0%, transparent 72%),
+		radial-gradient(ellipse 45% 40% at 30% 70%, rgba(255, 122, 214, 0.14) 0%, transparent 70%),
+		linear-gradient(
+			90deg,
+			rgba(10, 4, 18, 0.45) 0%,
+			transparent 5%,
+			rgba(255, 240, 220, 0.03) 9%,
+			transparent 14%,
+			rgba(10, 4, 18, 0.25) 19%,
+			transparent 25%,
+			rgba(255, 240, 220, 0.03) 31%,
+			transparent 37%,
+			rgba(10, 4, 18, 0.22) 44%,
+			transparent 51%,
+			rgba(255, 240, 220, 0.03) 58%,
+			transparent 64%,
+			rgba(10, 4, 18, 0.25) 71%,
+			transparent 77%,
+			rgba(255, 240, 220, 0.03) 84%,
+			transparent 90%,
+			rgba(10, 4, 18, 0.45) 100%
+		),
+		#24133a;
+}
+.iridescence-container::before {
+	opacity: 0.5;
+}
+.iridescence-container::after {
+	opacity: 0.4;
+}
+@keyframes glint-twinkle {
+	0%,
+	100% {
+		opacity: 0.25;
+	}
+	50% {
+		opacity: 0.7;
+	}
+}
+.drift-wall__vignette {
+	background: radial-gradient(130% 90% at 50% 45%, transparent 60%, rgba(20, 8, 32, 0.6) 100%);
+}
+
+/* ---------- Jewel-tone orb medallions ---------- */
+.glass-surface--fallback {
+	background: var(--jw-fill, #2c1745);
+	border: 1.5px solid var(--jw, var(--rule));
+}
+.glass-surface__caustic-ring {
+	background: none;
+	box-shadow:
+		inset 0 0 0 5px transparent,
+		inset 0 0 0 6px color-mix(in oklch, var(--jw, #e6c37a) 65%, transparent);
+}
+.glass-surface__refraction-lens {
+	background: linear-gradient(140deg, rgba(255, 245, 230, 0.16) 0%, transparent 40%);
+}
+.drift-wall__tile:hover .drift-wall__inner,
+.drift-wall__tile.is-active .drift-wall__inner {
+	box-shadow:
+		0 12px 24px -10px rgba(8, 2, 16, 0.75),
+		inset 0 0 0 2px var(--jw, var(--brass));
+}
+.drift-wall__tile:hover .drift-wall__center-name,
+.drift-wall__tile.is-active .drift-wall__center-name {
+	fill: #fff6e6;
+}
+.drift-wall__tile.is-selected .drift-wall__inner {
+	background: none;
+}
+.drift-wall__tile.is-selected .glass-surface__specular-dome {
+	box-shadow:
+		inset 0 0 0 3px var(--marigold),
+		inset 0 0 0 6px rgba(30, 17, 48, 0.6);
+}
+.drift-wall__tile.is-selected .drift-wall__center-name {
+	fill: var(--marigold);
+}
+
+/* ---------- Ballot tray ---------- */
+.sanctuary-panel {
+	background: #2c1745;
+}
+.intertitle-frame {
+	background: rgba(40, 21, 62, 0.7);
+	box-shadow:
+		inset 0 0 0 5px rgba(30, 17, 48, 0.55),
+		inset 0 0 0 6px var(--rule-soft);
+}
+.pick-card {
+	--tk: var(--ruby);
+	border: 1px solid var(--tk);
+	background: color-mix(in oklch, var(--tk) 20%, #26143b);
+}
+li:nth-child(4n + 2) > .pick-card {
+	--tk: var(--peacock);
+}
+li:nth-child(4n + 3) > .pick-card {
+	--tk: var(--marigold);
+}
+li:nth-child(4n + 4) > .pick-card {
+	--tk: var(--orchid);
+}
+.pick-card::before,
+.pick-card::after {
+	border-color: var(--tk);
+}
+.pick-card:hover {
+	border-color: var(--tk);
+	background: color-mix(in oklch, var(--tk) 32%, #26143b);
+}
+.pick-card[aria-disabled="true"] {
+	border-color: var(--marigold);
+	background: color-mix(in oklch, var(--marigold) 24%, #26143b);
+}
+.ticket-chip:nth-child(4n + 1) {
+	border-color: var(--ruby);
+	background: color-mix(in oklch, var(--ruby) 20%, #26143b);
+}
+.ticket-chip:nth-child(4n + 2) {
+	border-color: var(--peacock);
+	background: color-mix(in oklch, var(--peacock) 18%, #26143b);
+}
+.ticket-chip:nth-child(4n + 3) {
+	border-color: var(--marigold);
+	background: color-mix(in oklch, var(--marigold) 18%, #26143b);
+}
+.ticket-chip:nth-child(4n + 4) {
+	border-color: var(--orchid);
+	background: color-mix(in oklch, var(--orchid) 18%, #26143b);
+}
+.pageant-primary {
+	background: linear-gradient(180deg, #ff7a92 0%, #ff4f6f 100%);
+	color: #1e1130;
+	box-shadow:
+		inset 0 0 0 1px rgba(30, 17, 48, 0.4),
+		inset 0 0 0 3px #ff5a7a,
+		inset 0 0 0 4px rgba(255, 194, 74, 0.9),
+		0 10px 22px -12px rgba(8, 2, 16, 0.8);
+}
+.pageant-primary:disabled {
+	background: rgba(255, 245, 230, 0.12);
+	color: oklch(var(--fg) / 0.7);
+	box-shadow: none;
+}
+.pageant-ghost {
+	background: rgba(30, 17, 48, 0.4);
+}
+
+/* ---------- Masthead ---------- */
+.masthead {
+	background:
+		linear-gradient(
+			90deg,
+			rgba(255, 79, 154, 0.2) 0%,
+			transparent 40%,
+			transparent 65%,
+			rgba(25, 195, 201, 0.16) 100%
+		),
+		rgba(36, 19, 57, 0.95);
+}
+.masthead::after {
+	height: 2px;
+	bottom: -6px;
+	background: linear-gradient(90deg, var(--ruby) 0%, var(--marigold) 50%, var(--peacock) 100%);
+	opacity: 0.85;
+}
+.masthead__pre {
+	color: var(--marigold);
+}
+.masthead__name {
+	color: #fff6e6;
+}
+.marquee-btn {
+	background: rgba(38, 20, 59, 0.9);
+	color: var(--marigold);
+}
+.marquee-btn:nth-of-type(2) {
+	color: var(--peacock);
+}
+.marquee-btn:nth-of-type(3) {
+	color: var(--ruby);
+}
+.ticket {
+	background: rgba(38, 20, 59, 0.92);
+}
+
+/* ---------- Duel: saturated stage lighting ---------- */
+.duel-side {
+	border: 1px solid color-mix(in oklch, var(--side) 55%, transparent);
+	background:
+		linear-gradient(0deg, color-mix(in oklch, var(--side) 26%, #1e1130) 0%, transparent 30%),
+		linear-gradient(
+			180deg,
+			color-mix(in oklch, var(--side) 34%, #26143b) 0%,
+			color-mix(in oklch, var(--side) 12%, #1e1130) 70%
+		);
+}
+.duel-side:hover,
+.duel-side:focus-visible {
+	border-color: var(--side);
+	background:
+		linear-gradient(0deg, color-mix(in oklch, var(--side) 36%, #1e1130) 0%, transparent 32%),
+		linear-gradient(
+			180deg,
+			color-mix(in oklch, var(--side) 44%, #26143b) 0%,
+			color-mix(in oklch, var(--side) 16%, #1e1130) 75%
+		);
+}
+.duel-side.is-winner {
+	border-color: var(--side);
+	background: linear-gradient(
+		180deg,
+		color-mix(in oklch, var(--side) 55%, #26143b) 0%,
+		color-mix(in oklch, var(--side) 20%, #1e1130) 80%
+	);
+}
+.duel-orb--left .glass-surface {
+	background: radial-gradient(circle at 36% 28%, #9a2442 0%, #4e0f26 70%, #2a0716 100%);
+}
+.duel-orb--right .glass-surface {
+	background: radial-gradient(circle at 36% 28%, #127a74 0%, #08403f 70%, #052424 100%);
+}
+.duel-orb--left .glass-surface,
+.duel-orb--right .glass-surface {
+	border: 0;
+}
+.duel-vs__seal polygon {
+	fill: var(--marigold);
+}
+.duel-vs__seal circle:first-of-type {
+	fill: #7a1a36;
+}
+.duel-vs__seal circle:last-of-type {
+	stroke: var(--marigold);
+	stroke-width: 1.2;
+}
+.duel-vs__text {
+	color: #ffe2a0;
+}
+.bracket-tick {
+	height: 4px;
+	background: rgba(255, 245, 230, 0.14);
+}
+.bracket-tick.is-done {
+	background: linear-gradient(90deg, var(--ruby), var(--marigold));
+}
+.bracket-tick.is-current {
+	background: var(--peacock);
+}
+.duel-arena::before {
+	background: linear-gradient(
+		0deg,
+		rgba(255, 138, 61, 0.42) 0%,
+		rgba(255, 90, 122, 0.18) 45%,
+		transparent 80%
+	);
+}
+.streak-chip {
+	color: #ffb547;
+}
+.ballot-stamp {
+	color: #1e1130;
+	background: var(--side);
+	border-color: #1e1130;
+	outline-color: var(--side);
+}
+.arena-callout {
+	background: #31184a;
+	border-color: var(--marigold);
+}
+.arena-callout svg {
+	color: var(--marigold);
+}
+.stage-cue {
+	font-size: 1rem;
+}
+
+/* ---------- Champion certificate ---------- */
+.champion-stage.certificate {
+	background:
+		linear-gradient(160deg, rgba(255, 79, 154, 0.2) 0%, transparent 45%),
+		linear-gradient(340deg, rgba(25, 195, 201, 0.16) 0%, transparent 45%), #2c1745;
+}
+.champion-crown__halo {
+	background: conic-gradient(
+		from 0deg,
+		#ff5a7a 0deg 2.2deg,
+		transparent 2.2deg 22.5deg,
+		#ffc24a 22.5deg 24.7deg,
+		transparent 24.7deg 45deg,
+		#2ed3c0 45deg 47.2deg,
+		transparent 47.2deg 67.5deg,
+		#ffc24a 67.5deg 69.7deg,
+		transparent 69.7deg 90deg,
+		#ff5a7a 90deg 92.2deg,
+		transparent 92.2deg 112.5deg,
+		#ffc24a 112.5deg 114.7deg,
+		transparent 114.7deg 135deg,
+		#2ed3c0 135deg 137.2deg,
+		transparent 137.2deg 157.5deg,
+		#ffc24a 157.5deg 159.7deg,
+		transparent 159.7deg 180deg,
+		#ff5a7a 180deg 182.2deg,
+		transparent 182.2deg 202.5deg,
+		#ffc24a 202.5deg 204.7deg,
+		transparent 204.7deg 225deg,
+		#2ed3c0 225deg 227.2deg,
+		transparent 227.2deg 247.5deg,
+		#ffc24a 247.5deg 249.7deg,
+		transparent 249.7deg 270deg,
+		#ff5a7a 270deg 272.2deg,
+		transparent 272.2deg 292.5deg,
+		#ffc24a 292.5deg 294.7deg,
+		transparent 294.7deg 315deg,
+		#2ed3c0 315deg 317.2deg,
+		transparent 317.2deg 337.5deg,
+		#ffc24a 337.5deg 339.7deg,
+		transparent 339.7deg 360deg
+	);
+	-webkit-mask: radial-gradient(
+		closest-side,
+		transparent 60%,
+		#000 68%,
+		rgba(0, 0, 0, 0.4) 90%,
+		transparent 100%
+	);
+	mask: radial-gradient(
+		closest-side,
+		transparent 60%,
+		#000 68%,
+		rgba(0, 0, 0, 0.4) 90%,
+		transparent 100%
+	);
+}
+.champion-crown .glass-surface {
+	background: radial-gradient(circle at 36% 28%, #8a5a14 0%, #4a2c08 70%, #2a1704 100%);
+	box-shadow:
+		inset 0 0 0 3px var(--marigold),
+		inset 0 0 0 8px #3a2206,
+		inset 0 0 0 9px var(--ruby),
+		0 24px 40px -18px rgba(8, 2, 16, 0.85);
+}
+.certificate__seal::before,
+.certificate__seal::after {
+	content: "";
+	position: absolute;
+	top: 70%;
+	width: 22px;
+	height: 44px;
+	background: var(--ruby);
+	clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+	z-index: -1;
+}
+.certificate__seal::before {
+	left: 22%;
+	transform: rotate(14deg);
+}
+.certificate__seal::after {
+	right: 22%;
+	transform: rotate(-14deg);
+	background: var(--peacock);
+}
+.certificate__seal polygon {
+	fill: var(--marigold);
+}
+.certificate__seal circle {
+	stroke: #7a1a36;
+	stroke-width: 2;
+}
+.certificate__seal-text {
+	color: #3d0b1e;
+}
+.champion-trophy {
+	color: var(--marigold);
+}
+.ledger-rank {
+	min-width: 2.75rem;
+}
+.ledger-row--champ .ledger-rank,
+.ledger-row--podium .ledger-rank {
+	border-right: 0;
+	justify-content: center;
+	width: 2.25rem;
+	min-width: 2.25rem;
+	height: 2.25rem;
+	border-radius: 9999px;
+	color: #1e1130;
+	background: var(--medal, var(--marigold));
+	box-shadow:
+		inset 0 0 0 2px rgba(30, 17, 48, 0.35),
+		inset 0 0 0 4px var(--medal, var(--marigold));
+}
+.ledger-row--champ {
+	--medal: var(--marigold);
+	background: linear-gradient(90deg, rgba(255, 194, 74, 0.24), transparent 85%);
+}
+.ledger-row--podium {
+	--medal: var(--peacock);
+	background: linear-gradient(90deg, rgba(46, 211, 192, 0.16), transparent 80%);
+}
+.ledger-row--podium + .ledger-row--podium {
+	--medal: var(--ruby);
+	background: linear-gradient(90deg, rgba(255, 90, 122, 0.16), transparent 80%);
+}
+.keepsake__card {
+	background: #fff1dc;
+	box-shadow:
+		0 0 0 2px var(--ruby),
+		0 16px 22px -12px rgba(8, 2, 16, 0.8);
+}
+
+/* ---------- Dialogs ---------- */
+.sheet-dialog,
+.portrait-dialog {
+	background:
+		linear-gradient(160deg, rgba(255, 79, 154, 0.14) 0%, transparent 40%),
+		linear-gradient(340deg, rgba(25, 195, 201, 0.12) 0%, transparent 40%), #26143b;
+}
+.sheet-dialog::backdrop,
+.portrait-dialog::backdrop {
+	background: rgba(20, 8, 32, 0.82);
+}
+.sheet-dialog__head {
+	border-bottom: 2px solid transparent;
+	border-image: linear-gradient(90deg, var(--ruby), var(--marigold), var(--peacock)) 1;
+}
+.sheet-dialog__head h2 {
+	color: #fff6e6;
+}
+.duel-side--left .stage-cue {
+	color: #ffd3dc;
+}
+.duel-side--right .stage-cue {
+	color: #bff7ee;
+}
+
+.masthead__tagline {
+	color: #ece2d3;
+}
+.count-pop {
+	color: #ffd3dc;
+}
+.pageant-primary:disabled {
+	color: #efe6da;
+	background: rgba(255, 245, 230, 0.14);
+}
+.duel-orb--left .glass-surface {
+	--jw: var(--ruby);
+}
+.duel-orb--right .glass-surface {
+	--jw: var(--peacock);
+}
+.champion-crown .glass-surface {
+	--jw: var(--marigold);
+}
+.duel-side--left {
+	background:
+		linear-gradient(0deg, color-mix(in oklch, var(--ruby) 30%, #1e1130) 0%, transparent 30%),
+		linear-gradient(
+			180deg,
+			color-mix(in oklch, var(--ruby) 44%, #26143b) 0%,
+			color-mix(in oklch, var(--ruby) 16%, #1e1130) 72%
+		);
+}
+
+/* ==========================================================================
+   PASS 7 — Day theme "Matinee Playbill": rose-tinted playbill paper, plum ink,
+   letterpress jewel tones. Night ("Midnight Studio") is everything above.
+   ========================================================================== */
+:root[data-theme="day"] {
+	color-scheme: light;
+	--bg: 0.965 0.013 0.3;
+	--surface: 0.989 0.005 3.3;
+	--fg: 0.221 0.05 313.6;
+	--muted: 0.931 0.02 349.1;
+	--border: 0.839 0.029 343.7;
+	--accent: 0.538 0.19 18.8;
+	--accent-fg: 0.986 0.014 84.6;
+	--secondary-accent: 0.522 0.089 181.7;
+	--success: 0.522 0.089 181.7;
+	--warning: 0.597 0.123 77;
+	--secondary-foreground: oklch(0.986 0.014 84.6);
+	--muted-foreground: #5b4664;
+	--destructive-foreground: #fffaf0;
+	--dw-name-fill: #fffaf0;
+	--dw-arc-fill: #f6e6d8;
+	--dw-hover-name-fill: #ffffff;
+	--dw-text-shadow: rgba(35, 19, 43, 0.55);
+	--brass: #8a5d06;
+	--brass-raw: 0.597 0.123 77;
+	--ink-2: #5b4664;
+	--velvet: #fcf0f3;
+	--velvet-2: #f6e3ea;
+	--velvet-3: #f3e3ea;
+	--panel: #fffafb;
+	--glass-bg: #fffafb;
+	--rule: rgba(35, 19, 43, 0.5);
+	--rule-soft: rgba(35, 19, 43, 0.22);
+	--ruby: #c42840;
+	--peacock: #137a6d;
+	--marigold: #a87408;
+	--orchid: #a62678;
+	--corner-tl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28' fill='none' stroke='%2323132b'%3E%3Cg transform=''%3E%3Cpath d='M1 27V8L8 1h19' stroke-width='1.2'/%3E%3Cpath d='M5 27V10l5-5h17' stroke-opacity='.5'/%3E%3Cpath d='M10 10l2.5-2.5L15 10l-2.5 2.5z' fill='%23c42840' stroke='none'/%3E%3C/g%3E%3C/svg%3E");
+	--corner-tr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28' fill='none' stroke='%2323132b'%3E%3Cg transform='matrix(-1 0 0 1 28 0)'%3E%3Cpath d='M1 27V8L8 1h19' stroke-width='1.2'/%3E%3Cpath d='M5 27V10l5-5h17' stroke-opacity='.5'/%3E%3Cpath d='M10 10l2.5-2.5L15 10l-2.5 2.5z' fill='%23c42840' stroke='none'/%3E%3C/g%3E%3C/svg%3E");
+	--corner-bl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28' fill='none' stroke='%2323132b'%3E%3Cg transform='matrix(1 0 0 -1 0 28)'%3E%3Cpath d='M1 27V8L8 1h19' stroke-width='1.2'/%3E%3Cpath d='M5 27V10l5-5h17' stroke-opacity='.5'/%3E%3Cpath d='M10 10l2.5-2.5L15 10l-2.5 2.5z' fill='%23c42840' stroke='none'/%3E%3C/g%3E%3C/svg%3E");
+	--corner-br: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28' fill='none' stroke='%2323132b'%3E%3Cg transform='matrix(-1 0 0 -1 28 28)'%3E%3Cpath d='M1 27V8L8 1h19' stroke-width='1.2'/%3E%3Cpath d='M5 27V10l5-5h17' stroke-opacity='.5'/%3E%3Cpath d='M10 10l2.5-2.5L15 10l-2.5 2.5z' fill='%23c42840' stroke='none'/%3E%3C/g%3E%3C/svg%3E");
+	--star-ink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 0C21 14 26 19 40 20C26 21 21 26 20 40C19 26 14 21 0 20C14 19 19 14 20 0Z' fill='%23c42840'/%3E%3C/svg%3E");
+	--star-brass: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 0C21 14 26 19 40 20C26 21 21 26 20 40C19 26 14 21 0 20C14 19 19 14 20 0Z' fill='%23a87408'/%3E%3C/svg%3E");
+	--glass-shadow: 0 14px 24px -14px rgba(35, 19, 43, 0.45);
+	--nav-shell-bg: #fffafb;
+	--nav-shell-border: rgba(35, 19, 43, 0.5);
+	--nav-shell-shadow: 0 18px 40px -22px rgba(35, 19, 43, 0.4);
+}
+[data-theme="day"] .jewel-0 {
+	--jw: #c42840;
+	--jw-fill: radial-gradient(circle at 36% 28%, #c42840 0%, #c42840 45%, #86182b 100%);
+}
+[data-theme="day"] .jewel-1 {
+	--jw: #a62678;
+	--jw-fill: radial-gradient(circle at 36% 28%, #a62678 0%, #a62678 45%, #6c1650 100%);
+}
+[data-theme="day"] .jewel-2 {
+	--jw: #137a6d;
+	--jw-fill: radial-gradient(circle at 36% 28%, #137a6d 0%, #137a6d 45%, #0a4a42 100%);
+}
+[data-theme="day"] .jewel-3 {
+	--jw: #1f7a4c;
+	--jw-fill: radial-gradient(circle at 36% 28%, #1f7a4c 0%, #1f7a4c 45%, #11492d 100%);
+}
+[data-theme="day"] .jewel-4 {
+	--jw: #a87408;
+	--jw-fill: radial-gradient(circle at 36% 28%, #8a5d06 0%, #8a5d06 45%, #5c3e03 100%);
+}
+[data-theme="day"] .jewel-5 {
+	--jw: #2855a6;
+	--jw-fill: radial-gradient(circle at 36% 28%, #2855a6 0%, #2855a6 45%, #183670 100%);
+}
+
+[data-theme="day"] body::after {
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .14 0 0 0 0 .07 0 0 0 0 .17 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23n)'/%3E%3C/svg%3E");
+	mix-blend-mode: multiply;
+	opacity: 0.09;
+}
+[data-theme="day"] .iridescence-mesh {
+	background:
+		radial-gradient(
+			circle at var(--iridescence-x, 50%) var(--iridescence-y, 40%),
+			rgba(255, 255, 255, 0.5) 0%,
+			transparent 34%
+		),
+		radial-gradient(ellipse 60% 55% at 8% 12%, rgba(230, 80, 130, 0.2) 0%, transparent 70%),
+		radial-gradient(ellipse 55% 60% at 96% 30%, rgba(19, 160, 140, 0.16) 0%, transparent 70%),
+		radial-gradient(ellipse 70% 50% at 55% 104%, rgba(232, 168, 40, 0.22) 0%, transparent 72%),
+		radial-gradient(ellipse 45% 40% at 30% 70%, rgba(166, 38, 120, 0.08) 0%, transparent 70%),
+		linear-gradient(
+			90deg,
+			rgba(35, 19, 43, 0.05) 0%,
+			transparent 6%,
+			rgba(255, 255, 255, 0.35) 11%,
+			transparent 17%,
+			rgba(35, 19, 43, 0.03) 24%,
+			transparent 31%,
+			rgba(255, 255, 255, 0.3) 39%,
+			transparent 46%,
+			rgba(35, 19, 43, 0.03) 54%,
+			transparent 61%,
+			rgba(255, 255, 255, 0.3) 69%,
+			transparent 76%,
+			rgba(35, 19, 43, 0.03) 84%,
+			transparent 92%,
+			rgba(35, 19, 43, 0.05) 100%
+		),
+		#fcf0f3;
+}
+[data-theme="day"] .drift-wall__vignette {
+	background: radial-gradient(130% 90% at 50% 45%, transparent 62%, rgba(120, 50, 90, 0.14) 100%);
+}
+[data-theme="day"] .drift-wall__vignette.is-stage {
+	background: rgba(252, 240, 243, 0.55);
+}
+
+/* Paper & vellum surfaces with plum-ink double rules */
+[data-theme="day"] .sanctuary-panel {
+	background: #fffafb;
+	box-shadow:
+		inset 0 0 0 4px #fffafb,
+		inset 0 0 0 5px var(--rule-soft),
+		0 26px 50px -30px rgba(35, 19, 43, 0.45);
+}
+[data-theme="day"] .intertitle-frame {
+	background: rgba(252, 240, 243, 0.6);
+	box-shadow:
+		inset 0 0 0 5px rgba(255, 250, 251, 0.8),
+		inset 0 0 0 6px var(--rule-soft);
+}
+[data-theme="day"] .masthead {
+	background:
+		linear-gradient(
+			90deg,
+			rgba(230, 80, 130, 0.14) 0%,
+			transparent 40%,
+			transparent 65%,
+			rgba(19, 160, 140, 0.12) 100%
+		),
+		rgba(255, 250, 251, 0.94);
+}
+[data-theme="day"] .masthead__name {
+	color: #23132b;
+}
+[data-theme="day"] .masthead__tagline {
+	color: #5b4664;
+}
+[data-theme="day"] .marquee-btn {
+	background: rgba(255, 250, 251, 0.92);
+	color: #8a5d06;
+}
+[data-theme="day"] .marquee-btn:nth-of-type(2) {
+	color: #137a6d;
+}
+[data-theme="day"] .marquee-btn:nth-of-type(3) {
+	color: #c42840;
+}
+[data-theme="day"] .marquee-btn:nth-of-type(4) {
+	color: #a62678;
+}
+[data-theme="day"] .marquee-btn:hover {
+	border-color: #23132b;
+	background: rgba(168, 116, 8, 0.1);
+}
+[data-theme="day"] .ticket {
+	background: rgba(255, 250, 251, 0.94);
+}
+[data-theme="day"] .portrait-medallion__img {
+	box-shadow:
+		0 0 0 2px #a87408,
+		0 0 0 5px #fffafb,
+		0 0 0 6px var(--rule),
+		0 10px 18px -8px rgba(35, 19, 43, 0.45);
+}
+
+/* Buttons */
+[data-theme="day"] .pageant-primary {
+	background: linear-gradient(180deg, #d4354e 0%, #b8233a 100%);
+	color: #fffaf0;
+	box-shadow:
+		inset 0 0 0 1px rgba(35, 19, 43, 0.4),
+		inset 0 0 0 3px #c42840,
+		inset 0 0 0 4px #f0c45a,
+		0 10px 20px -12px rgba(120, 20, 40, 0.6);
+}
+[data-theme="day"] .pageant-primary:disabled {
+	background: rgba(35, 19, 43, 0.07);
+	color: #5b4664;
+	box-shadow: none;
+}
+[data-theme="day"] .pageant-ghost {
+	background: rgba(255, 250, 251, 0.75);
+}
+[data-theme="day"] .pageant-ghost:disabled {
+	color: rgba(35, 19, 43, 0.55);
+}
+
+/* Raffle tickets */
+[data-theme="day"] .pick-card {
+	background: color-mix(in oklch, var(--tk) 11%, #fffafb);
+}
+[data-theme="day"] .pick-card:hover {
+	background: color-mix(in oklch, var(--tk) 19%, #fffafb);
+}
+[data-theme="day"] .pick-card[aria-disabled="true"] {
+	background: color-mix(in oklch, var(--marigold) 18%, #fffafb);
+}
+[data-theme="day"] .ticket-chip:nth-child(4n + 1) {
+	background: color-mix(in oklch, var(--ruby) 12%, #fffafb);
+}
+[data-theme="day"] .ticket-chip:nth-child(4n + 2) {
+	background: color-mix(in oklch, var(--peacock) 12%, #fffafb);
+}
+[data-theme="day"] .ticket-chip:nth-child(4n + 3) {
+	background: color-mix(in oklch, var(--marigold) 14%, #fffafb);
+}
+[data-theme="day"] .ticket-chip:nth-child(4n + 4) {
+	background: color-mix(in oklch, var(--orchid) 12%, #fffafb);
+}
+[data-theme="day"] .count-pop {
+	color: #9e1f33;
+}
+
+/* Orb medallions: letterpress jewel enamel on paper */
+[data-theme="day"] .glass-surface--fallback {
+	border-color: rgba(35, 19, 43, 0.35);
+}
+[data-theme="day"] .glass-surface__caustic-ring {
+	box-shadow:
+		inset 0 0 0 5px transparent,
+		inset 0 0 0 6px rgba(255, 250, 240, 0.5);
+}
+[data-theme="day"] .glass-surface__refraction-lens {
+	background: linear-gradient(140deg, rgba(255, 255, 255, 0.22) 0%, transparent 42%);
+}
+[data-theme="day"] .drift-wall__tile:hover .drift-wall__inner,
+[data-theme="day"] .drift-wall__tile.is-active .drift-wall__inner {
+	box-shadow:
+		0 12px 22px -10px rgba(35, 19, 43, 0.5),
+		inset 0 0 0 2px #23132b;
+}
+[data-theme="day"] .drift-wall__tile.is-selected .glass-surface__specular-dome {
+	box-shadow:
+		inset 0 0 0 3px #f0c45a,
+		inset 0 0 0 6px rgba(35, 19, 43, 0.45);
+}
+[data-theme="day"] .drift-wall__tile.is-selected .drift-wall__center-name {
+	fill: #ffe39a;
+}
+
+/* Duel stage */
+[data-theme="day"] .duel-side {
+	background:
+		linear-gradient(0deg, color-mix(in oklch, var(--side) 16%, #fffafb) 0%, transparent 30%),
+		linear-gradient(
+			180deg,
+			color-mix(in oklch, var(--side) 18%, #fffafb) 0%,
+			color-mix(in oklch, var(--side) 6%, #fffafb) 72%
+		);
+}
+[data-theme="day"] .duel-side:hover,
+[data-theme="day"] .duel-side:focus-visible {
+	background:
+		linear-gradient(0deg, color-mix(in oklch, var(--side) 22%, #fffafb) 0%, transparent 32%),
+		linear-gradient(
+			180deg,
+			color-mix(in oklch, var(--side) 26%, #fffafb) 0%,
+			color-mix(in oklch, var(--side) 9%, #fffafb) 75%
+		);
+}
+[data-theme="day"] .duel-side.is-winner {
+	background: linear-gradient(
+		180deg,
+		color-mix(in oklch, var(--side) 32%, #fffafb) 0%,
+		color-mix(in oklch, var(--side) 12%, #fffafb) 80%
+	);
+}
+[data-theme="day"] .duel-side--left {
+	background:
+		linear-gradient(0deg, color-mix(in oklch, var(--ruby) 16%, #fffafb) 0%, transparent 30%),
+		linear-gradient(
+			180deg,
+			color-mix(in oklch, var(--ruby) 18%, #fffafb) 0%,
+			color-mix(in oklch, var(--ruby) 6%, #fffafb) 72%
+		);
+}
+[data-theme="day"] .duel-side--left:hover,
+[data-theme="day"] .duel-side--left:focus-visible {
+	background:
+		linear-gradient(0deg, color-mix(in oklch, var(--ruby) 22%, #fffafb) 0%, transparent 32%),
+		linear-gradient(
+			180deg,
+			color-mix(in oklch, var(--ruby) 26%, #fffafb) 0%,
+			color-mix(in oklch, var(--ruby) 9%, #fffafb) 75%
+		);
+}
+[data-theme="day"] .duel-side--left.is-winner {
+	background: linear-gradient(
+		180deg,
+		color-mix(in oklch, var(--ruby) 32%, #fffafb) 0%,
+		color-mix(in oklch, var(--ruby) 12%, #fffafb) 80%
+	);
+}
+[data-theme="day"] .duel-side--left .stage-cue {
+	color: #9e1f33;
+}
+[data-theme="day"] .duel-side--right .stage-cue {
+	color: #0e5f55;
+}
+[data-theme="day"] .duel-orb--left .glass-surface {
+	background: radial-gradient(circle at 36% 28%, #c42840 0%, #c42840 45%, #86182b 100%);
+	box-shadow:
+		inset 0 0 0 2px #23132b,
+		inset 0 0 0 6px #c42840,
+		inset 0 0 0 7px rgba(255, 250, 240, 0.6),
+		0 18px 30px -16px rgba(120, 20, 40, 0.55);
+}
+[data-theme="day"] .duel-orb--right .glass-surface {
+	background: radial-gradient(circle at 36% 28%, #137a6d 0%, #137a6d 45%, #0a4a42 100%);
+	box-shadow:
+		inset 0 0 0 2px #23132b,
+		inset 0 0 0 6px #137a6d,
+		inset 0 0 0 7px rgba(255, 250, 240, 0.6),
+		0 18px 30px -16px rgba(10, 74, 66, 0.55);
+}
+[data-theme="day"] .duel-vs__seal {
+	filter: drop-shadow(0 6px 8px rgba(35, 19, 43, 0.35));
+}
+[data-theme="day"] .duel-vs__seal polygon {
+	fill: #e3ad2f;
+	stroke: #23132b;
+	stroke-width: 0.8;
+}
+[data-theme="day"] .duel-vs__seal circle:first-of-type {
+	fill: #c42840;
+}
+[data-theme="day"] .duel-vs__seal circle:last-of-type {
+	stroke: #fff3d6;
+}
+[data-theme="day"] .duel-vs__text {
+	color: #fff3d6;
+}
+[data-theme="day"] .ballot-stamp {
+	background: var(--side);
+	color: #fffaf0;
+	border-color: #23132b;
+	outline-color: var(--side);
+}
+[data-theme="day"] .bracket-tick {
+	background: rgba(35, 19, 43, 0.12);
+}
+[data-theme="day"] .streak-chip {
+	color: #b4500a;
+}
+[data-theme="day"] .arena-callout {
+	background: #fffafb;
+	color: #23132b;
+}
+[data-theme="day"] .duel-arena::before {
+	background: linear-gradient(
+		0deg,
+		rgba(232, 120, 40, 0.3) 0%,
+		rgba(196, 40, 64, 0.12) 45%,
+		transparent 80%
+	);
+}
+
+/* Best in Show certificate */
+[data-theme="day"] .champion-stage.certificate {
+	background:
+		linear-gradient(160deg, rgba(230, 80, 130, 0.12) 0%, transparent 45%),
+		linear-gradient(340deg, rgba(19, 160, 140, 0.1) 0%, transparent 45%), #fffafb;
+	box-shadow:
+		inset 0 0 0 5px #fffafb,
+		inset 0 0 0 6px var(--rule-soft);
+}
+[data-theme="day"] .champion-crown__halo {
+	background: conic-gradient(
+		from 0deg,
+		#c42840 0deg 2.2deg,
+		transparent 2.2deg 22.5deg,
+		#e3ad2f 22.5deg 24.7deg,
+		transparent 24.7deg 45deg,
+		#137a6d 45deg 47.2deg,
+		transparent 47.2deg 67.5deg,
+		#a62678 67.5deg 69.7deg,
+		transparent 69.7deg 90deg,
+		#c42840 90deg 92.2deg,
+		transparent 92.2deg 112.5deg,
+		#e3ad2f 112.5deg 114.7deg,
+		transparent 114.7deg 135deg,
+		#137a6d 135deg 137.2deg,
+		transparent 137.2deg 157.5deg,
+		#a62678 157.5deg 159.7deg,
+		transparent 159.7deg 180deg,
+		#c42840 180deg 182.2deg,
+		transparent 182.2deg 202.5deg,
+		#e3ad2f 202.5deg 204.7deg,
+		transparent 204.7deg 225deg,
+		#137a6d 225deg 227.2deg,
+		transparent 227.2deg 247.5deg,
+		#a62678 247.5deg 249.7deg,
+		transparent 249.7deg 270deg,
+		#c42840 270deg 272.2deg,
+		transparent 272.2deg 292.5deg,
+		#e3ad2f 292.5deg 294.7deg,
+		transparent 294.7deg 315deg,
+		#137a6d 315deg 317.2deg,
+		transparent 317.2deg 337.5deg,
+		#a62678 337.5deg 339.7deg,
+		transparent 339.7deg 360deg
+	);
+}
+[data-theme="day"] .champion-crown .glass-surface {
+	background: radial-gradient(circle at 36% 28%, #8a5d06 0%, #8a5d06 45%, #5c3e03 100%);
+	box-shadow:
+		inset 0 0 0 3px #f0c45a,
+		inset 0 0 0 8px #5c3e03,
+		inset 0 0 0 9px #c42840,
+		0 24px 40px -18px rgba(92, 62, 3, 0.55);
+}
+[data-theme="day"] .certificate__seal polygon {
+	fill: #e3ad2f;
+	stroke: #23132b;
+	stroke-width: 0.8;
+}
+[data-theme="day"] .certificate__seal circle {
+	stroke: #c42840;
+}
+[data-theme="day"] .certificate__seal-text {
+	color: #3d0b1e;
+}
+[data-theme="day"] .champion-trophy {
+	color: #a87408;
+}
+[data-theme="day"] .ledger-row--champ {
+	--medal: #e3ad2f;
+	background: linear-gradient(90deg, rgba(227, 173, 47, 0.26), transparent 85%);
+}
+[data-theme="day"] .ledger-row--podium {
+	--medal: #137a6d;
+	background: linear-gradient(90deg, rgba(19, 122, 109, 0.12), transparent 80%);
+}
+[data-theme="day"] .ledger-row--podium + .ledger-row--podium {
+	--medal: #c42840;
+	background: linear-gradient(90deg, rgba(196, 40, 64, 0.12), transparent 80%);
+}
+[data-theme="day"] .ledger-row--podium .ledger-rank {
+	color: #fffaf0;
+	box-shadow:
+		inset 0 0 0 2px rgba(255, 250, 240, 0.45),
+		inset 0 0 0 4px var(--medal);
+}
+[data-theme="day"] .ledger-row--champ .ledger-rank {
+	color: #23132b;
+	box-shadow:
+		inset 0 0 0 2px rgba(35, 19, 43, 0.35),
+		inset 0 0 0 4px var(--medal);
+}
+[data-theme="day"] .keepsake__card {
+	background: #fffaf0;
+	box-shadow:
+		0 0 0 2px #c42840,
+		0 16px 22px -12px rgba(35, 19, 43, 0.45);
+}
+
+/* Folio dialogs */
+[data-theme="day"] .sheet-dialog,
+[data-theme="day"] .portrait-dialog {
+	background:
+		linear-gradient(160deg, rgba(230, 80, 130, 0.1) 0%, transparent 40%),
+		linear-gradient(340deg, rgba(19, 160, 140, 0.08) 0%, transparent 40%), #fffafb;
+	box-shadow:
+		inset 0 0 0 5px #fffafb,
+		inset 0 0 0 6px var(--rule-soft),
+		0 40px 80px -36px rgba(35, 19, 43, 0.5);
+}
+[data-theme="day"] .sheet-dialog::backdrop,
+[data-theme="day"] .portrait-dialog::backdrop {
+	background: rgba(35, 19, 43, 0.45);
+}
+[data-theme="day"] .sheet-dialog__head h2 {
+	color: #23132b;
+}
+[data-theme="day"] .portrait-dialog__img {
+	border-color: #fffaf0;
+	box-shadow:
+		0 0 0 1px var(--rule),
+		0 18px 30px -16px rgba(35, 19, 43, 0.5);
+}
+[data-theme="day"] .global-loading-overlay {
+	background: rgba(252, 240, 243, 0.85);
+}
+
+/* Theme toggle glyph swap */
+.theme-toggle svg {
+	transition: transform 320ms var(--ease-out-expo);
+}
+.theme-toggle:hover svg {
+	transform: rotate(-18deg);
+}
+@media (prefers-reduced-motion: reduce) {
+	.theme-toggle svg,
+	.theme-toggle:hover svg {
+		transition: none;
+		transform: none;
+	}
+}
+[data-theme="day"] .bracket-tick.is-done {
+	background: linear-gradient(90deg, #c42840, #a87408);
+}
+[data-theme="day"] .bracket-tick.is-current {
+	background: #137a6d;
+}
+[data-theme="day"] .pageant-btn[class*="border-destructive"] {
+	color: #9e1f33;
+	border-color: rgba(158, 31, 51, 0.55);
+	background: rgba(196, 40, 64, 0.08);
+}
+[data-theme="day"] .pageant-btn[class*="border-destructive"]:hover {
+	background: rgba(196, 40, 64, 0.16);
+}
+[data-theme="day"] .masthead__pre {
+	color: #8a5d06;
+}
+
+/* ---------- Pass 8: usability fixes ---------- */
+.field-error {
+	color: oklch(0.85 0.09 25);
+}
+[data-theme="day"] .field-error {
+	color: #9e1f33;
+}
+.browse-cta {
+	font-weight: 700;
+}
+.browse-cta--lead {
+	border-color: var(--brass);
+	background: oklch(var(--brass-raw) / 0.16);
+	box-shadow: inset 0 0 0 1px oklch(var(--brass-raw) / 0.35);
+}
+[data-theme="day"] .browse-cta--lead {
+	background: oklch(var(--brass-raw) / 0.14);
+}
+@media (max-width: 639px) {
+	.browse-cta {
+		min-height: 2.75rem;
+	}
+}
+.reorder-btn[aria-disabled="true"] {
+	opacity: 0.35;
+	cursor: not-allowed;
+}
+.reorder-btn[aria-disabled="true"]:hover {
+	background: transparent;
+	border-color: var(--rule-soft);
+}
+.duel-side[aria-disabled="true"] {
+	cursor: progress;
+}
+[data-theme="day"] .reorder-btn[aria-disabled="true"] {
+	color: rgba(35, 19, 43, 0.7);
+}
+
+/* Pass 9: phone clarity. Thicker bracket progress. */
+@media (max-width: 639px) {
+	:root .bracket-tick {
+		height: 6px;
+	}
+}
+/* The masthead's spans carry their own rem sizes; give the h1 itself the
+   display size so the heading scale reads as a real step above body copy. */
+.masthead__title {
+	font-size: 1.9rem;
+}
+/* Narrow phones (360px class): shrink the masthead so it clears the player pill. */
+@media (max-width: 379px) {
+	:root .masthead__name {
+		font-size: 1.5rem;
+	}
+	:root .masthead__pre {
+		font-size: 0.9rem;
+	}
+}
+
+/* ---------- Pass 10: trim the playbill, bring the cats back ----------
+   Real cat photos return as cast headshots, the "vs." band carries the
+   announcements, phones lose the double-rule ornament, and the setup
+   wall rests calmer so the picks and the duel get the color. */
+
+/* Cast headshot: the same cat for the same name, pinned to the orb. */
+.duel-headshot {
+	position: absolute;
+	right: -8%;
+	bottom: -6%;
+	z-index: 2;
+	max-width: none;
+	border-radius: 9999px;
+	object-fit: cover;
+	border: 3px solid var(--panel);
+	box-shadow:
+		0 0 0 2px var(--side, var(--primary)),
+		0 10px 16px -8px rgba(8, 2, 16, 0.6);
+	pointer-events: none;
+}
+.duel-orb--left .duel-headshot {
+	right: auto;
+	left: -8%;
+}
+.pick-headshot {
+	border-radius: 9999px;
+	object-fit: cover;
+	box-shadow: 0 0 0 1.5px var(--rule);
+}
+
+/* Announcements sit between the contenders, never over one: on the phone "vs."
+   band, or as a marquee tab on the arena's top rule on wider screens. */
+.arena-callout-slot--seal {
+	top: 50%;
+	transform: translate(-50%, -50%);
+}
+.arena-callout-slot--marquee {
+	top: -1.15rem;
+	transform: translateX(-50%);
+}
+.arena-callout-slot {
+	left: 50%;
+	width: max-content;
+	max-width: calc(100vw - 2.5rem);
+}
+.arena-callout-slot .arena-callout {
+	max-width: 100%;
+	overflow: hidden;
+}
+
+/* Calmer wall at rest: softer jewel rims until a name is hovered, netted or picked,
+   so the picks tray and the duel own the strongest color. */
+.drift-wall__tile:not(:hover):not(.is-active):not(.is-selected):not(.is-targeted)
+.glass-surface--fallback {
+	border-color: color-mix(in oklch, var(--jw) 55%, transparent);
+}
+.drift-wall__tile:not(:hover):not(.is-active):not(.is-selected):not(.is-targeted)
+	.glass-surface__caustic-ring {
+	box-shadow:
+		inset 0 0 0 5px transparent,
+		inset 0 0 0 6px color-mix(in oklch, var(--jw, #e6c37a) 32%, transparent);
+}
+/* Day: paper tokens with a jewel rim and jewel-ink name. */
+[data-theme="day"]
+	.drift-wall__tile:not(:hover):not(.is-active):not(.is-selected):not(.is-targeted)
+	.glass-surface--fallback {
+	background: color-mix(in oklch, var(--jw) 14%, #fffafb);
+	border-color: var(--jw);
+}
+[data-theme="day"]
+	.drift-wall__tile:not(:hover):not(.is-active):not(.is-selected):not(.is-targeted)
+	.drift-wall__center-name {
+	fill: color-mix(in oklch, var(--jw) 80%, #23132b);
+}
+
+@media (max-width: 639px) {
+	/* Phones: one clean rule around the arena; the corner flourishes and inner
+	   rule are chrome around small content. */
+	:root .intertitle-frame::after {
+		display: none;
+	}
+	:root .intertitle-frame {
+		box-shadow: none;
+		padding: 6px;
+	}
+	/* The waiting queue becomes one compact line instead of disappearing. */
+	.duel-queue {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+	}
+	.duel-queue h3 {
+		margin: 0;
+		white-space: nowrap;
+	}
+	.duel-queue ul {
+		min-width: 0;
+		flex: 1;
+		padding-bottom: 0;
+	}
+}
+@media (max-width: 639px) and (max-height: 799px) {
+	/* Short phones: both teams of a pair match fit above the fold. */
+	.duel-desc--pair {
+		display: none;
+	}
+	:root .duel-side {
+		gap: 0.25rem;
+		padding-top: 0.375rem;
+		padding-bottom: 0.375rem;
+	}
+	.duel-vs-slot {
+		height: 2.375rem;
+	}
+	.duel-vs-slot .duel-vs {
+		width: 2.375rem;
+		height: 2.375rem;
+	}
+	:root .duel-head {
+		gap: 0.375rem;
+		padding-top: 0.625rem;
+	}
+	.dock-scroll:has(> .duel-arena) {
+		padding-top: 0.375rem;
+		padding-bottom: 0.375rem;
+	}
+	.duel-queue {
+		padding-bottom: 0.375rem;
+	}
+	.duel-queue h3,
+	.duel-queue li {
+		font-size: 0.8125rem;
+	}
+	.duel-queue li {
+		padding-top: 1px;
+		padding-bottom: 1px;
+	}
+}
+
+/* ---------- Pass 10b: fewer borders ----------
+   One quiet edge per surface at most. Tone, spacing and soft shadow do the
+   separating: no corner flourishes, no double rules, no frame inside a frame.
+   Focus rings, picked states and the side colors stay. */
+:root .sanctuary-panel::before,
+:root .intertitle-frame::after,
+:root .champion-stage.certificate::after,
+:root .masthead::after,
+:root .pick-card::before,
+:root .pick-card::after {
+	display: none;
+}
+
+/* The page panel is the one framed surface: a soft shadow, no rule. */
+:root .sanctuary-panel,
+:root[data-theme="day"] .sanctuary-panel {
+	border-color: transparent;
+	box-shadow: 0 26px 56px -30px rgba(6, 2, 12, 0.75);
+}
+:root[data-theme="day"] .sanctuary-panel {
+	box-shadow: 0 22px 48px -28px rgba(35, 19, 43, 0.38);
+}
+:root .masthead,
+:root[data-theme="day"] .masthead {
+	border-bottom: 0;
+}
+
+/* Inside the panel nothing is framed again. */
+:root .intertitle-frame,
+:root[data-theme="day"] .intertitle-frame {
+	border: 0;
+	box-shadow: none;
+	background: transparent;
+	padding: 0;
+}
+:root .champion-stage.certificate,
+:root[data-theme="day"] .champion-stage.certificate {
+	border: 0;
+	box-shadow: none;
+}
+
+/* Duel cards: the side tint is the surface; a side-colored edge only on
+   hover, focus and the cast vote. */
+:root .duel-side,
+:root[data-theme="day"] .duel-side {
+	border-color: transparent;
+}
+:root .duel-side:hover,
+:root .duel-side:focus-visible,
+:root[data-theme="day"] .duel-side:hover,
+:root[data-theme="day"] .duel-side:focus-visible {
+	border-color: color-mix(in oklch, var(--side) 60%, transparent);
+}
+:root .duel-side.is-winner,
+:root[data-theme="day"] .duel-side.is-winner {
+	border-color: var(--side);
+	box-shadow: 0 0 0 2px var(--side);
+}
+.duel-headshot {
+	border: 2px solid var(--side, var(--primary));
+	box-shadow: 0 8px 14px -8px rgba(8, 2, 16, 0.6);
+}
+
+/* Orbs keep one rim; the inner caustic ring was a second line. */
+:root .glass-surface__caustic-ring,
+:root .drift-wall__tile .glass-surface__caustic-ring {
+	box-shadow: none;
+}
+
+/* Chips and tickets are tinted tokens, not boxed ones. */
+:root .ticket-chip,
+:root .ticket-chip:nth-child(n),
+:root[data-theme="day"] .ticket-chip:nth-child(n) {
+	border: 0;
+}
+:root .pick-card,
+:root[data-theme="day"] .pick-card,
+:root li:nth-child(n) > .pick-card,
+:root[data-theme="day"] li:nth-child(n) > .pick-card {
+	border-color: transparent;
+}
+:root .pick-card:hover,
+:root[data-theme="day"] .pick-card:hover {
+	border-color: color-mix(in oklch, var(--tk, var(--primary)) 70%, transparent);
+}
+:root .ticket {
+	border-left-style: solid;
+}
+
+/* Buttons: one edge or one fill, never a ring inside a ring. */
+:root .pageant-primary {
+	box-shadow: none;
+}
+
+/* Results ledger medals: a single ring. */
+:root .ledger-rank,
+:root .ledger-row--podium .ledger-rank,
+:root[data-theme="day"] .ledger-row--podium .ledger-rank,
+:root[data-theme="day"] .ledger-row--champ .ledger-rank {
+	box-shadow: inset 0 0 0 2px var(--medal, var(--rule));
+}
+
+/* Dialogs: one border, no inner rule. */
+:root[data-theme="day"] .sheet-dialog,
+:root[data-theme="day"] .portrait-dialog {
+	box-shadow: 0 40px 80px -36px rgba(35, 19, 43, 0.5);
+}
+
+/* The gap between the duel cards already divides them. */
+:root .duel-arena__divider {
+	display: none;
 }

@@ -1,13 +1,18 @@
-import { Undo2, X } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { motion } from "framer-motion";
+import { ArrowLeft, ArrowRight, Check, Flame, Network, Undo2, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { NameOrb } from "@/components/GlassEffects";
+import { PORTRAITS, portraitIndexFor } from "@/lib/portraits";
 import { formatDisplayName } from "@/lib/utils";
-import { btnDanger, btnGhost } from "./dockStyles";
+import { ArenaCallout, type Callout } from "./ArenaCallout";
+import { btnDanger, btnGhost, btnGhostCompact } from "./dockStyles";
+import { SpeakButton } from "./SpeakButton";
 
 export interface DuelMember {
 	id: string;
 	name: string;
 	description?: string;
+	pronunciation?: string;
 }
 
 interface DuelStageProps {
@@ -29,7 +34,26 @@ interface DuelStageProps {
 	onVote: (side: "left" | "right") => void;
 	onUndo: () => void;
 	onExit: () => void;
+	onOpenBracket: () => void;
+	heat: number;
+	leftStreak: number;
+	rightStreak: number;
+	callout: Callout | null;
 }
+
+/** How long "Exit bracket" stays armed for a confirming second tap. */
+const EXIT_CONFIRM_MS = 4000;
+/** Brackets up to this many matches get one progress tick per match. */
+const MAX_TICKS = 24;
+/** Names longer than this outgrow the orb, so they also get a caption. */
+const ORB_NAME_MAX = 11;
+const EASE_OUT_EXPO = [0.16, 1, 0.3, 1] as const;
+/** Sixteen-point studio-flash starburst behind the "vs." seal. */
+const VS_STAR = Array.from({ length: 32 }, (_, i) => {
+	const r = i % 2 === 0 ? 49 : 36;
+	const a = (Math.PI / 16) * i - Math.PI / 2;
+	return `${(50 + r * Math.cos(a)).toFixed(2)},${(50 + r * Math.sin(a)).toFixed(2)}`;
+}).join(" ");
 
 export function getRoundLabel(round: number, stage: string) {
 	const s = (stage || "").trim();
@@ -42,176 +66,362 @@ export function getRoundLabel(round: number, stage: string) {
 function DuelSide({
 	side,
 	members,
+	matchKey,
 	elo,
 	isPairMatch,
 	isWinner,
-	dimmed,
+	isLoser,
 	disabled,
 	isMobile,
+	streak,
 	onVote,
 }: {
 	side: "left" | "right";
+	streak: number;
 	members: DuelMember[];
+	matchKey: string;
 	elo?: number;
 	isPairMatch: boolean;
 	isWinner: boolean;
-	dimmed: boolean;
+	isLoser: boolean;
 	disabled: boolean;
 	isMobile: boolean;
 	onVote: () => void;
 }) {
 	const isLeft = side === "left";
 	const label = members.map((m) => formatDisplayName(m.name)).join(" + ");
-	const orbSize = isPairMatch ? (isMobile ? 54 : 128) : isMobile ? 112 : 176;
+	// Phones stack the two sides, so each side gets the full width to itself.
+	const orbSize = isPairMatch ? (isMobile ? 72 : 148) : isMobile ? 92 : 224;
+	const showCaption = isPairMatch || label.length > ORB_NAME_MAX;
+	// A cast-photo cameo on the orb: the same cat for the same name, every match.
+	const headshotSize = Math.round(orbSize * (isMobile ? 0.5 : 0.38));
+	const SideArrow = isLeft ? ArrowLeft : ArrowRight;
+	const tone = isLeft ? "text-primary" : "text-secondary";
+	const speakable = members.map((m) => formatDisplayName(m.name)).join(" and ");
 	return (
-		<button
-			type="button"
-			onClick={onVote}
-			disabled={disabled}
-			aria-label={`Vote ${isLeft ? "left" : "right"}: ${label}`}
-			aria-keyshortcuts={isLeft ? "ArrowLeft" : "ArrowRight"}
-			className={`duel-side group relative flex min-w-0 flex-1 flex-col items-center gap-2 rounded-3xl border-2 px-1.5 py-3 text-center transition-all duration-200 focus-visible:outline-none focus-visible:ring-4 sm:gap-3 sm:px-4 sm:py-5 ${
-				isLeft
-					? "border-primary/45 focus-visible:ring-primary/70 hover:border-primary hover:bg-primary/10"
-					: "border-secondary/45 focus-visible:ring-secondary/70 hover:border-secondary hover:bg-secondary/10"
-			} ${isWinner ? (isLeft ? "scale-[1.03] border-primary bg-primary/20" : "scale-[1.03] border-secondary bg-secondary/20") : "bg-background/35"} ${dimmed ? "opacity-50" : ""}`}
-		>
-			<span
-				className={`text-xs font-bold tracking-wider uppercase ${isLeft ? "text-primary" : "text-secondary"}`}
+		<div className="relative flex min-h-0 min-w-0 flex-1 max-sm:flex-none">
+			<button
+				type="button"
+				onClick={() => {
+					if (!disabled) {
+						onVote();
+					}
+				}}
+				aria-disabled={disabled}
+				aria-label={`Vote ${isLeft ? "left" : "right"}: ${label}`}
+				aria-keyshortcuts={isLeft ? "ArrowLeft" : "ArrowRight"}
+				className={`duel-side ${isLeft ? "duel-side--left focus-visible:ring-primary/70" : "duel-side--right focus-visible:ring-secondary/70"} ${isWinner ? "is-winner" : ""} ${isLoser ? "is-loser" : ""} group relative flex min-h-0 min-w-0 flex-1 flex-col items-center justify-center gap-2 overflow-hidden rounded-[28px] border border-foreground/12 px-3 py-2.5 text-center transition-[background,border-color,opacity] duration-200 focus-visible:outline-none focus-visible:ring-4 sm:gap-4 sm:px-6 sm:py-8`}
 			>
-				{isWinner ? "★ Winner!" : isLeft ? "← Left" : "Right →"}
-			</span>
-			<div className="relative flex items-center justify-center">
-				{members.map((m, idx) => (
-					<div key={m.id} className="flex items-center">
-						{idx > 0 && (
-							<span
-								aria-hidden="true"
-								className="relative z-10 -mx-1 flex size-6 shrink-0 items-center justify-center rounded-full border border-foreground/30 bg-background font-display text-base font-black text-foreground sm:mx-2 sm:size-8"
-							>
-								+
+				<span
+					className={`stage-cue inline-flex max-w-full items-center gap-1.5 text-sm font-semibold ${tone}`}
+				>
+					{isWinner ? (
+						<>
+							<Check className="size-4" aria-hidden="true" /> Your pick
+						</>
+					) : isLeft ? (
+						<>
+							<SideArrow className="size-4 max-sm:hidden" aria-hidden="true" />
+							<span className="max-sm:hidden">Stage left</span>
+							<span className="truncate sm:hidden">Choose {label}</span>
+						</>
+					) : (
+						<>
+							<span className="max-sm:hidden">Stage right</span>
+							<span className="truncate sm:hidden">Choose {label}</span>
+							<SideArrow className="size-4 max-sm:hidden" aria-hidden="true" />
+						</>
+					)}
+				</span>
+				<motion.span
+					key={matchKey}
+					className="flex w-full flex-col items-center gap-2 sm:gap-4"
+					initial={{ opacity: 0, x: isLeft ? -28 : 28, scale: 0.94 }}
+					animate={{ opacity: 1, x: 0, scale: 1 }}
+					transition={{ duration: 0.42, ease: EASE_OUT_EXPO }}
+				>
+					<span className="relative flex items-center justify-center">
+						{members.map((m, idx) => (
+							<span key={m.id} className="flex items-center">
+								{idx > 0 && (
+									<span
+										aria-hidden="true"
+										className="relative z-10 -mx-1.5 flex size-7 shrink-0 items-center justify-center rounded-[3px] bg-background font-display text-base font-black text-foreground sm:mx-2 sm:size-9"
+									>
+										+
+									</span>
+								)}
+								<span
+									className={`duel-orb relative block rounded-full ${isLeft ? "duel-orb--left" : "duel-orb--right"}`}
+								>
+									<NameOrb orbId={`duel-${m.id}`} name={formatDisplayName(m.name)} size={orbSize} />
+									<img
+										className="duel-headshot"
+										src={PORTRAITS[portraitIndexFor(m.name)]?.src}
+										alt=""
+										width={headshotSize}
+										height={headshotSize}
+										decoding="async"
+										style={{ width: headshotSize, height: headshotSize }}
+									/>
+								</span>
+							</span>
+						))}
+					</span>
+					{members.some((m) => m.pronunciation) && (
+						<span className="-mt-1 text-sm tracking-wide text-foreground/70">
+							{members
+								.map((m) => m.pronunciation)
+								.filter(Boolean)
+								.map((p) => `/${p}/`)
+								.join(" + ")}
+						</span>
+					)}
+					{showCaption && (
+						<span className="font-display text-xl leading-tight font-extrabold text-balance text-foreground sm:text-3xl">
+							{label}
+						</span>
+					)}
+					<span className="flex w-full max-w-[34ch] flex-col gap-1 sm:min-h-[4.2em]">
+						{members.map((m) =>
+							m.description ? (
+								<span
+									key={m.id}
+									className={`text-sm leading-snug text-pretty text-foreground/85 sm:line-clamp-3 sm:text-base ${isPairMatch ? "duel-desc--pair line-clamp-1" : "line-clamp-3"}`}
+								>
+									{isPairMatch && (
+										<strong className="font-semibold text-foreground">
+											{formatDisplayName(m.name)}:{" "}
+										</strong>
+									)}
+									{m.description}
+								</span>
+							) : null,
+						)}
+					</span>
+					<span className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm empty:hidden">
+						{typeof elo === "number" && !isMobile && (
+							<span className="tabular-nums text-foreground/65">Elo {Math.round(elo)}</span>
+						)}
+						{streak >= 2 && (
+							<span className="streak-chip inline-flex items-center gap-1 font-semibold">
+								<Flame className="size-4" aria-hidden="true" />
+								<span className="tabular-nums">{streak}</span> wins in a row
 							</span>
 						)}
-						<div
-							className={`duel-orb rounded-full ${isLeft ? "duel-orb--left" : "duel-orb--right"}`}
-						>
-							<NameOrb orbId={`duel-${m.id}`} name={formatDisplayName(m.name)} size={orbSize} />
-						</div>
-					</div>
-				))}
-			</div>
-			<span className="font-display text-lg font-extrabold leading-tight text-foreground sm:text-2xl">
-				{label}
-			</span>
-			<div className="flex w-full flex-col gap-0.5">
-				{members.map((m) =>
-					m.description ? (
-						<span
-							key={m.id}
-							className="line-clamp-2 text-xs leading-snug text-foreground/80 sm:text-sm"
-						>
-							{isPairMatch && (
-								<strong className="font-semibold text-foreground">
-									{formatDisplayName(m.name)}:{" "}
-								</strong>
-							)}
-							{m.description}
-						</span>
-					) : null,
+					</span>
+				</motion.span>
+				{isWinner && (
+					<span className="ballot-stamp" aria-hidden="true">
+						Ballot cast
+					</span>
 				)}
-			</div>
-			{typeof elo === "number" && (
-				<span className="rounded-full border border-foreground/20 bg-background/60 px-2.5 py-0.5 font-mono text-xs text-foreground/85">
-					Elo {Math.round(elo)}
-				</span>
+			</button>
+			<SpeakButton
+				name={speakable}
+				className={`absolute top-2 ${isLeft ? "left-2" : "right-2"} z-10`}
+			/>
+		</div>
+	);
+}
+
+function BracketProgress({
+	matchNumber,
+	totalMatches,
+	progress,
+}: {
+	matchNumber: number;
+	totalMatches: number;
+	progress: number;
+}) {
+	const useTicks = totalMatches > 1 && totalMatches <= MAX_TICKS;
+	return (
+		<div
+			className={
+				useTicks
+					? "flex w-full gap-1"
+					: "h-1.5 w-full overflow-hidden rounded-full bg-foreground/12"
+			}
+			role="progressbar"
+			aria-label="Bracket progress"
+			aria-valuenow={Math.round(progress)}
+			aria-valuemin={0}
+			aria-valuemax={100}
+			aria-valuetext={`Match ${matchNumber} of ${totalMatches}`}
+		>
+			{useTicks ? (
+				Array.from({ length: totalMatches }, (_, i) => (
+					<span
+						key={i}
+						className={`bracket-tick ${i < matchNumber - 1 ? "is-done" : i === matchNumber - 1 ? "is-current" : ""}`}
+					/>
+				))
+			) : (
+				<div
+					className="h-full rounded-full bg-primary transition-[width] duration-300 ease-[var(--ease-out-expo)]"
+					style={{ width: `${Math.max(4, progress)}%` }}
+				/>
 			)}
-		</button>
+		</div>
 	);
 }
 
 export function DuelStage(props: DuelStageProps) {
 	const headingRef = useRef<HTMLHeadingElement>(null);
+	const [confirmingExit, setConfirmingExit] = useState(false);
 	useEffect(() => {
 		headingRef.current?.focus({ preventScroll: true });
 	}, []);
+	useEffect(() => {
+		if (!confirmingExit) {
+			return;
+		}
+		const timer = window.setTimeout(() => setConfirmingExit(false), EXIT_CONFIRM_MS);
+		return () => window.clearTimeout(timer);
+	}, [confirmingExit]);
 
 	const { votingSide, isVoting } = props;
+	// Hold the voted pair on screen for the winner/loser beat, then let the next pair step in.
+	const shownRef = useRef({
+		left: props.left,
+		right: props.right,
+		leftElo: props.leftElo,
+		rightElo: props.rightElo,
+		isPairMatch: props.isPairMatch,
+	});
+	if (votingSide === null) {
+		shownRef.current = {
+			left: props.left,
+			right: props.right,
+			leftElo: props.leftElo,
+			rightElo: props.rightElo,
+			isPairMatch: props.isPairMatch,
+		};
+	}
+	const shown = shownRef.current;
+	const roundLabel = getRoundLabel(props.round, props.bracketStage);
+	// Votes left, counting the one on screen.
+	const remaining = Math.max(1, props.totalMatches - props.matchNumber + 1);
+	const matchKey = `${shown.left.map((m) => m.id).join("+")}:${shown.right.map((m) => m.id).join("+")}`;
+	// Exiting throws away every vote so far, so the first tap only arms the button.
+	const handleExit = () => {
+		if (!confirmingExit) {
+			setConfirmingExit(true);
+			return;
+		}
+		setConfirmingExit(false);
+		props.onExit();
+	};
 	return (
 		<section aria-labelledby="duel-heading" className="flex min-h-0 flex-1 flex-col">
-			<div className="flex flex-col gap-2 px-4 pt-3 sm:px-6 sm:pt-4">
-				<div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+			<div className="duel-head flex flex-col gap-2.5 px-4 pt-4 sm:px-7 sm:pt-5">
+				<div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
 					<h2
 						id="duel-heading"
 						ref={headingRef}
 						tabIndex={-1}
-						className="font-display text-lg font-bold text-foreground focus:outline-none sm:text-xl"
+						className="intertitle-heading font-display text-xl font-bold text-foreground focus:outline-none sm:text-2xl"
 					>
-						{getRoundLabel(props.round, props.bracketStage)}
+						<motion.span
+							key={roundLabel}
+							className="inline-block"
+							initial={{ opacity: 0, y: -8 }}
+							animate={{ opacity: 1, y: 0 }}
+							transition={{ duration: 0.36, ease: EASE_OUT_EXPO }}
+						>
+							{roundLabel}
+						</motion.span>
 					</h2>
 					<div className="flex items-center gap-2 text-sm">
 						{props.isPairMatch && (
-							<span className="rounded-full border border-secondary/50 bg-secondary/15 px-2.5 py-0.5 text-xs font-semibold text-foreground">
-								Pair match (2v2)
+							<span className="whitespace-nowrap rounded-[3px] bg-secondary/20 px-2.5 py-0.5 text-xs font-semibold text-foreground">
+								<span className="max-sm:hidden">Pair match (2v2)</span>
+								<span className="sm:hidden">Pairs (2v2)</span>
 							</span>
 						)}
-						<span className="font-mono font-semibold tabular-nums text-foreground/90">
+						<span className="whitespace-nowrap font-semibold tabular-nums text-foreground/90">
 							Match {props.matchNumber} of {props.totalMatches}
+							<span className="font-normal text-foreground/75">
+								{" "}
+								· {remaining === 1 ? "last vote" : `${remaining} to go`}
+							</span>
 						</span>
+						<button
+							type="button"
+							onClick={props.onOpenBracket}
+							aria-haspopup="dialog"
+							className={btnGhostCompact}
+						>
+							<Network className="size-4" aria-hidden="true" /> Bracket
+						</button>
 					</div>
 				</div>
-				<div
-					className="h-1.5 w-full overflow-hidden rounded-full bg-foreground/12"
-					role="progressbar"
-					aria-label="Bracket progress"
-					aria-valuenow={Math.round(props.progress)}
-					aria-valuemin={0}
-					aria-valuemax={100}
-				>
-					<div
-						className="h-full rounded-full bg-gradient-to-r from-primary to-secondary transition-all duration-300"
-						style={{ width: `${Math.max(4, props.progress)}%` }}
-					/>
-				</div>
+				<BracketProgress
+					matchNumber={props.matchNumber}
+					totalMatches={props.totalMatches}
+					progress={props.progress}
+				/>
 			</div>
 
-			<div className="dock-scroll flex min-h-0 flex-1 flex-col justify-center overflow-y-auto px-2.5 py-4 sm:px-6 sm:py-6">
-				<div className="flex items-stretch gap-1.5 sm:gap-6">
+			<div className="dock-scroll flex min-h-0 flex-1 flex-col overflow-y-auto px-2.5 py-3 sm:px-7 sm:py-5">
+				<div
+					className="duel-arena intertitle-frame relative flex min-h-full flex-1 flex-col items-stretch sm:flex-row sm:gap-5"
+					data-heat={props.heat}
+				>
+					{!props.isMobile && <ArenaCallout callout={props.callout} placement="marquee" />}
+					<span className="duel-arena__divider max-sm:hidden" aria-hidden="true" />
 					<DuelSide
 						side="left"
-						members={props.left}
-						elo={props.leftElo}
-						isPairMatch={props.isPairMatch}
+						members={shown.left}
+						matchKey={matchKey}
+						elo={shown.leftElo}
+						isPairMatch={shown.isPairMatch}
 						isWinner={votingSide === "left"}
-						dimmed={votingSide === "right"}
+						isLoser={votingSide === "right"}
 						disabled={isVoting}
 						isMobile={props.isMobile}
+						streak={props.leftStreak}
 						onVote={() => props.onVote("left")}
 					/>
-					<div className="flex shrink-0 items-center">
+					{/* Phones: the seal sits in its own band between the stacked sides, clear of both. */}
+					<div className="duel-vs-slot pointer-events-none relative z-20 flex shrink-0 items-center justify-center max-sm:h-14 sm:absolute sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2">
 						<span
 							aria-hidden="true"
-							className="flex size-8 items-center justify-center rounded-full border border-foreground/30 bg-background/90 font-display text-xs font-black text-foreground shadow-lg sm:size-12 sm:text-sm"
+							className={`duel-vs size-14 sm:size-20 ${votingSide === "left" ? "is-left" : votingSide === "right" ? "is-right" : ""}`}
 						>
-							VS
+							<svg
+								className="duel-vs__seal"
+								viewBox="0 0 100 100"
+								aria-hidden="true"
+								focusable="false"
+							>
+								<polygon points={VS_STAR} />
+								<circle cx="50" cy="50" r="27" />
+								<circle cx="50" cy="50" r="23" />
+							</svg>
+							<span className="duel-vs__text font-display">vs.</span>
 						</span>
+						{props.isMobile && <ArenaCallout callout={props.callout} placement="seal" />}
 					</div>
 					<DuelSide
 						side="right"
-						members={props.right}
-						elo={props.rightElo}
-						isPairMatch={props.isPairMatch}
+						members={shown.right}
+						matchKey={matchKey}
+						elo={shown.rightElo}
+						isPairMatch={shown.isPairMatch}
 						isWinner={votingSide === "right"}
-						dimmed={votingSide === "left"}
+						isLoser={votingSide === "left"}
 						disabled={isVoting}
 						isMobile={props.isMobile}
+						streak={props.rightStreak}
 						onVote={() => props.onVote("right")}
 					/>
 				</div>
 			</div>
 
 			{props.queue.length > 0 && (
-				<div className="px-4 pb-2 sm:px-6">
-					<h3 className="mb-1.5 text-xs font-bold tracking-wider text-foreground/85 uppercase">
+				<div className="duel-queue px-4 pb-2 sm:px-7">
+					<h3 className="mb-1.5 text-sm font-semibold text-foreground/85">
 						Up next · {props.queue.length} waiting
 					</h3>
 					<ul
@@ -221,7 +431,7 @@ export function DuelStage(props: DuelStageProps) {
 						{props.queue.map((q) => (
 							<li
 								key={q.id}
-								className="shrink-0 rounded-full border border-primary/35 bg-background/60 px-3 py-1 text-xs font-semibold text-foreground"
+								className="ticket-chip shrink-0 rounded-[3px] bg-background/60 px-3 py-1 text-sm font-semibold text-foreground"
 							>
 								{formatDisplayName(q.name)}
 							</li>
@@ -230,8 +440,8 @@ export function DuelStage(props: DuelStageProps) {
 				</div>
 			)}
 
-			<div className="flex items-center justify-between gap-2 border-t border-foreground/12 bg-background/45 px-4 py-2.5 sm:px-6">
-				<span className="hidden text-sm text-foreground/80 sm:inline">
+			<div className="flex items-center justify-between gap-2 bg-background/45 px-4 py-2.5 sm:px-7">
+				<span className="keyboard-hint text-sm text-foreground/80 max-sm:hidden">
 					Press <kbd className="kbd">←</kbd> / <kbd className="kbd">→</kbd> to vote,{" "}
 					<kbd className="kbd">U</kbd> to undo
 				</span>
@@ -246,9 +456,17 @@ export function DuelStage(props: DuelStageProps) {
 					>
 						<Undo2 className="size-4" aria-hidden="true" /> Undo
 					</button>
-					<button type="button" onClick={props.onExit} className={btnDanger}>
-						<X className="size-4" aria-hidden="true" /> Exit bracket
+					<button
+						type="button"
+						onClick={handleExit}
+						className={`${btnDanger} ${confirmingExit ? "border-destructive bg-destructive/30" : ""}`}
+					>
+						<X className="size-4" aria-hidden="true" />
+						{confirmingExit ? "Tap again to exit" : "Exit bracket"}
 					</button>
+					<span className="sr-only" aria-live="polite">
+						{confirmingExit ? "Exiting discards your votes so far. Press again to confirm." : ""}
+					</span>
 				</div>
 			</div>
 		</section>

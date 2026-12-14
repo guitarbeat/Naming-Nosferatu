@@ -143,6 +143,8 @@ export interface DriftWallTileProps {
 	image?: string;
 	href?: string;
 	originalIndex?: number;
+	/** Include this tile in the keyboard Tab sequence (default true). */
+	focusable?: boolean;
 	brightness?: number;
 	opacity?: number;
 	blur?: number;
@@ -168,6 +170,15 @@ function getTitleFontSize(len: number) {
 	return Math.max(24, Math.min(44, Math.round(168 / (Math.max(1, len) * 0.58))));
 }
 
+/** Deterministic jewel tone (0-5) for a name: ruby, orchid, peacock, emerald, marigold, cobalt. */
+function jewelClass(name: string) {
+	let h = 0;
+	for (let i = 0; i < name.length; i++) {
+		h = (h * 31 + name.charCodeAt(i)) | 0;
+	}
+	return `jewel-${Math.abs(h) % 6}`;
+}
+
 export const DriftWallTile = memo(function DriftWallTile({
 	tileId,
 	col,
@@ -185,6 +196,7 @@ export const DriftWallTile = memo(function DriftWallTile({
 	image,
 	href,
 	originalIndex,
+	focusable = true,
 	brightness = 60,
 	opacity = 0.85,
 	blur = 11,
@@ -291,7 +303,7 @@ export const DriftWallTile = memo(function DriftWallTile({
 
 	const inner = (
 		<GlassSurface
-			className="drift-wall__inner"
+			className={`drift-wall__inner ${jewelClass(title)}`}
 			width={width ?? "100%"}
 			height={height ?? "100%"}
 			borderRadius={borderRadius}
@@ -432,7 +444,7 @@ export const DriftWallTile = memo(function DriftWallTile({
 		);
 	}
 	return (
-		<div role="button" tabIndex={0} aria-label={fullLabel} {...commonProps}>
+		<div role="button" tabIndex={focusable ? 0 : -1} aria-label={fullLabel} {...commonProps}>
 			{inner}
 		</div>
 	);
@@ -482,7 +494,7 @@ export const NameOrb = memo(function NameOrb({
 			aria-hidden="true"
 		>
 			<GlassSurface
-				className="w-full h-full rounded-full transition-transform duration-200 group-hover:scale-105"
+				className={`w-full h-full rounded-full transition-transform duration-200 group-hover:scale-105 ${jewelClass(title)}`}
 				width={size}
 				height={size}
 				borderRadius={9999}
