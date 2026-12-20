@@ -17,7 +17,7 @@ import { copyResults, downloadResultsCsv } from "@/lib/exportResults";
 import { formatDisplayName } from "@/lib/utils";
 import { useAppDialogs } from "@/store/dialogs";
 import { CatConfetti } from "./CatConfetti";
-import { btnGhost, btnGhostCompact, btnPrimary } from "./dockStyles";
+import { btnGhost, btnPrimary, btnQuietCompact } from "./dockStyles";
 import { PortraitKeepsake } from "./PortraitKeepsake";
 import { SpeakButton } from "./SpeakButton";
 
@@ -223,7 +223,7 @@ export function ResultsPanel({
 						id="results-heading"
 						ref={headingRef}
 						tabIndex={-1}
-						className="champion-name mt-4 flex max-w-full items-center justify-center gap-3 font-display text-3xl leading-[1.05] font-black tracking-[-0.02em] text-balance break-words text-foreground focus:outline-none sm:text-6xl"
+						className="champion-name mt-4 flex max-w-full items-center justify-center gap-3 font-display text-4xl leading-[1.05] font-black tracking-[-0.02em] text-balance break-words text-foreground focus:outline-none sm:text-6xl"
 					>
 						<Trophy className="champion-trophy size-8 shrink-0 sm:size-10" aria-hidden="true" />
 						<span className="sr-only">Champion: </span>
@@ -266,14 +266,14 @@ export function ResultsPanel({
 						<button
 							type="button"
 							onClick={() => downloadResultsCsv(exportRows)}
-							className={btnGhostCompact}
+							className={btnQuietCompact}
 						>
 							<Download className="size-4" aria-hidden="true" /> Export CSV
 						</button>
 						<button
 							type="button"
 							onClick={() => void copyResults(exportRows).then(setCopyState)}
-							className={btnGhostCompact}
+							className={btnQuietCompact}
 						>
 							<ClipboardCopy className="size-4" aria-hidden="true" /> {copyLabel}
 						</button>
@@ -281,7 +281,7 @@ export function ResultsPanel({
 							type="button"
 							onClick={() => show("bracket")}
 							aria-haspopup="dialog"
-							className={btnGhostCompact}
+							className={btnQuietCompact}
 						>
 							<Network className="size-4" aria-hidden="true" /> Bracket
 						</button>
@@ -289,7 +289,7 @@ export function ResultsPanel({
 							type="button"
 							onClick={() => show("leaderboard")}
 							aria-haspopup="dialog"
-							className={btnGhostCompact}
+							className={btnQuietCompact}
 						>
 							<Globe className="size-4" aria-hidden="true" /> Global
 						</button>
@@ -297,7 +297,7 @@ export function ResultsPanel({
 							<button
 								type="button"
 								onClick={() => setOrder(rows.map((r) => r.id))}
-								className={btnGhostCompact}
+								className={btnQuietCompact}
 							>
 								<RotateCcw className="size-4" aria-hidden="true" /> Reset order
 							</button>
@@ -397,7 +397,7 @@ export function ResultsPanel({
 					</ol>
 				</div>
 			</div>
-			<div className="grid grid-cols-2 gap-2 bg-background/45 px-4 py-2.5 sm:flex sm:justify-end sm:px-7">
+			<div className="grid grid-cols-2 gap-2 px-4 py-2.5 sm:flex sm:justify-end sm:px-7">
 				<button type="button" onClick={onBackToPicks} className={btnGhost}>
 					<ListRestart className="size-4" aria-hidden="true" /> Back to picks
 				</button>

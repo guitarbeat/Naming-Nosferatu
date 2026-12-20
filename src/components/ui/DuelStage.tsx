@@ -5,7 +5,7 @@ import { NameOrb } from "@/components/GlassEffects";
 import { PORTRAITS, portraitIndexFor } from "@/lib/portraits";
 import { formatDisplayName } from "@/lib/utils";
 import { ArenaCallout, type Callout } from "./ArenaCallout";
-import { btnDanger, btnGhost, btnGhostCompact } from "./dockStyles";
+import { btnDanger, btnGhost, btnQuietCompact } from "./dockStyles";
 import { SpeakButton } from "./SpeakButton";
 
 export interface DuelMember {
@@ -92,9 +92,10 @@ function DuelSide({
 	const label = members.map((m) => formatDisplayName(m.name)).join(" + ");
 	// Phones stack the two sides, so each side gets the full width to itself.
 	const orbSize = isPairMatch ? (isMobile ? 72 : 148) : isMobile ? 92 : 224;
-	const showCaption = isPairMatch || label.length > ORB_NAME_MAX;
-	// A cast-photo cameo on the orb: the same cat for the same name, every match.
-	const headshotSize = Math.round(orbSize * (isMobile ? 0.5 : 0.38));
+	// On mobile pairs, the cue already names the team, so skip the third repetition.
+	const showCaption = (!isMobile && isPairMatch) || (!isPairMatch && label.length > ORB_NAME_MAX);
+	// A cast-photo cameo on the orb: compact on mobile so it clears the name baseline.
+	const headshotSize = Math.round(orbSize * (isMobile ? 0.36 : 0.34));
 	const SideArrow = isLeft ? ArrowLeft : ArrowRight;
 	const tone = isLeft ? "text-primary" : "text-secondary";
 	const speakable = members.map((m) => formatDisplayName(m.name)).join(" and ");
@@ -113,7 +114,7 @@ function DuelSide({
 				className={`duel-side ${isLeft ? "duel-side--left focus-visible:ring-primary/70" : "duel-side--right focus-visible:ring-secondary/70"} ${isWinner ? "is-winner" : ""} ${isLoser ? "is-loser" : ""} group relative flex min-h-0 min-w-0 flex-1 flex-col items-center justify-center gap-2 overflow-hidden rounded-[28px] border border-foreground/12 px-3 py-2.5 text-center transition-[background,border-color,opacity] duration-200 focus-visible:outline-none focus-visible:ring-4 sm:gap-4 sm:px-6 sm:py-8`}
 			>
 				<span
-					className={`stage-cue inline-flex max-w-full items-center gap-1.5 text-sm font-semibold ${tone}`}
+					className={`stage-cue inline-flex max-w-full items-center gap-1.5 font-semibold ${isPairMatch && isMobile ? "text-base" : "text-sm"} ${tone}`}
 				>
 					{isWinner ? (
 						<>
@@ -140,13 +141,13 @@ function DuelSide({
 					animate={{ opacity: 1, x: 0, scale: 1 }}
 					transition={{ duration: 0.42, ease: EASE_OUT_EXPO }}
 				>
-					<span className="relative flex items-center justify-center">
+					<span className="relative mb-2 flex items-center justify-center sm:mb-4">
 						{members.map((m, idx) => (
 							<span key={m.id} className="flex items-center">
 								{idx > 0 && (
 									<span
 										aria-hidden="true"
-										className="relative z-10 -mx-1.5 flex size-7 shrink-0 items-center justify-center rounded-[3px] bg-background font-display text-base font-black text-foreground sm:mx-2 sm:size-9"
+										className="relative z-10 mx-1.5 shrink-0 font-sans text-xl font-bold text-foreground sm:mx-2.5 sm:text-2xl"
 									>
 										+
 									</span>
@@ -182,7 +183,7 @@ function DuelSide({
 							{label}
 						</span>
 					)}
-					<span className="flex w-full max-w-[34ch] flex-col gap-1 sm:min-h-[4.2em]">
+					<span className="flex w-full max-w-[34ch] flex-col gap-1">
 						{members.map((m) =>
 							m.description ? (
 								<span
@@ -199,7 +200,7 @@ function DuelSide({
 							) : null,
 						)}
 					</span>
-					<span className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm empty:hidden">
+					<span className="-mt-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm empty:hidden sm:-mt-2">
 						{typeof elo === "number" && !isMobile && (
 							<span className="tabular-nums text-foreground/65">Elo {Math.round(elo)}</span>
 						)}
@@ -219,7 +220,7 @@ function DuelSide({
 			</button>
 			<SpeakButton
 				name={speakable}
-				className={`absolute top-2 ${isLeft ? "left-2" : "right-2"} z-10`}
+				className={`absolute top-2 right-2 ${isLeft ? "sm:right-auto sm:left-2" : ""} z-10`}
 			/>
 		</div>
 	);
@@ -334,7 +335,7 @@ export function DuelStage(props: DuelStageProps) {
 					</h2>
 					<div className="flex items-center gap-2 text-sm">
 						{props.isPairMatch && (
-							<span className="whitespace-nowrap rounded-[3px] bg-secondary/20 px-2.5 py-0.5 text-xs font-semibold text-foreground">
+							<span className="whitespace-nowrap text-xs font-bold tracking-wide text-secondary uppercase">
 								<span className="max-sm:hidden">Pair match (2v2)</span>
 								<span className="sm:hidden">Pairs (2v2)</span>
 							</span>
@@ -350,7 +351,7 @@ export function DuelStage(props: DuelStageProps) {
 							type="button"
 							onClick={props.onOpenBracket}
 							aria-haspopup="dialog"
-							className={btnGhostCompact}
+							className={btnQuietCompact}
 						>
 							<Network className="size-4" aria-hidden="true" /> Bracket
 						</button>
@@ -419,28 +420,28 @@ export function DuelStage(props: DuelStageProps) {
 				</div>
 			</div>
 
-			{props.queue.length > 0 && (
-				<div className="duel-queue px-4 pb-2 sm:px-7">
-					<h3 className="mb-1.5 text-sm font-semibold text-foreground/85">
-						Up next · {props.queue.length} waiting
-					</h3>
-					<ul
-						className="dock-scroll flex gap-2 overflow-x-auto pb-1"
-						aria-label="Names waiting for their match"
-					>
-						{props.queue.map((q) => (
-							<li
-								key={q.id}
-								className="ticket-chip shrink-0 rounded-[3px] bg-background/60 px-3 py-1 text-sm font-semibold text-foreground"
+			{props.queue.length > 0 &&
+				(() => {
+					const maxShown = props.isMobile ? 2 : 5;
+					const shownQueue = props.queue.slice(0, maxShown);
+					const extra = props.queue.length - shownQueue.length;
+					return (
+						<div className="duel-queue px-4 pb-1.5 sm:px-7 sm:pb-2">
+							<p
+								className="duel-queue__list flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 text-sm text-foreground/75"
+								aria-label={`Up next: ${props.queue.map((q) => formatDisplayName(q.name)).join(", ")}`}
 							>
-								{formatDisplayName(q.name)}
-							</li>
-						))}
-					</ul>
-				</div>
-			)}
+								<span className="font-semibold text-foreground/90">Up next:</span>
+								<span>{shownQueue.map((q) => formatDisplayName(q.name)).join(", ")}</span>
+								{extra > 0 && (
+									<span className="tabular-nums text-foreground/60">+{extra} more</span>
+								)}
+							</p>
+						</div>
+					);
+				})()}
 
-			<div className="flex items-center justify-between gap-2 bg-background/45 px-4 py-2.5 sm:px-7">
+			<div className="flex items-center justify-between gap-2 px-4 py-2 sm:px-7 sm:py-2.5">
 				<span className="keyboard-hint text-sm text-foreground/80 max-sm:hidden">
 					Press <kbd className="kbd">←</kbd> / <kbd className="kbd">→</kbd> to vote,{" "}
 					<kbd className="kbd">U</kbd> to undo
@@ -459,7 +460,7 @@ export function DuelStage(props: DuelStageProps) {
 					<button
 						type="button"
 						onClick={handleExit}
-						className={`${btnDanger} ${confirmingExit ? "border-destructive bg-destructive/30" : ""}`}
+						className={`${btnDanger} ${confirmingExit ? "text-destructive underline underline-offset-4" : ""}`}
 					>
 						<X className="size-4" aria-hidden="true" />
 						{confirmingExit ? "Tap again to exit" : "Exit bracket"}

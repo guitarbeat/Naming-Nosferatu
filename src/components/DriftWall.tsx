@@ -872,7 +872,7 @@ export const DriftWall = memo(function DriftWall({
 							? "Names not in this bracket"
 							: "Floating cat names — tap one to pick it. Keyboard users: use Browse all names."
 					}
-					className={`absolute inset-0 transition-opacity duration-500 ${isStage ? "opacity-45" : "opacity-100"}`}
+					className={`absolute inset-0 transition-opacity duration-500 ${isStage ? "pointer-events-none opacity-0" : "opacity-100"}`}
 				>
 					{uniqueEntries.map((item, i) => {
 						const hidden = Boolean(item.selected);
@@ -911,7 +911,7 @@ export const DriftWall = memo(function DriftWall({
 					<div
 						aria-hidden="true"
 						className="drift-wall__horizon"
-						style={{ top: Math.max(0, dockRect.top - 72), height: 100 }}
+						style={{ top: Math.max(0, dockRect.top - 72), bottom: 0 }}
 					/>
 				)}
 				{/* Header slot (title, instructions, player name) */}
@@ -948,7 +948,9 @@ export const DriftWall = memo(function DriftWall({
 								/>
 							)}
 						</AnimatePresence>
-						<div className="sanctuary-panel relative flex min-h-0 flex-1 flex-col overflow-hidden">
+						<div
+							className={`stage-shell ${isStage ? "stage-shell--stage" : "stage-shell--setup"} relative flex min-h-0 flex-1 flex-col overflow-hidden`}
+						>
 							{dock}
 						</div>
 					</div>

@@ -140,7 +140,7 @@ export function NameBrowser({
 					/>
 				</label>
 			</div>
-			<ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+			<ul className="mt-3 divide-y divide-foreground/10 sm:grid sm:grid-cols-2 sm:gap-x-6 sm:divide-y-0">
 				{filtered.map((n) => {
 					const id = String(n.id);
 					const picked = selectedIds.has(id);
@@ -152,7 +152,7 @@ export function NameBrowser({
 								aria-pressed={picked}
 								aria-disabled={locked}
 								onClick={() => !locked && onToggle(id)}
-								className={`flex min-h-14 w-full items-start gap-2.5 rounded-[3px] border px-3 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${picked ? "border-primary/60 bg-primary/15" : "border-transparent bg-foreground/[0.06] hover:border-primary/50"}`}
+								className={`flex min-h-12 w-full items-start gap-2.5 rounded-[4px] px-1.5 py-2.5 text-left transition-colors hover:bg-foreground/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:border-b sm:border-foreground/10 ${picked ? "text-primary" : ""}`}
 							>
 								<span
 									aria-hidden="true"

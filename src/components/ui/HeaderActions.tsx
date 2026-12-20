@@ -7,7 +7,7 @@ import { LeaderboardDialog } from "./LeaderboardDialog";
 import { SuggestNameDialog } from "./SuggestNameDialog";
 
 const iconBtn =
-	"marquee-btn flex size-10 items-center justify-center rounded-[3px] border border-foreground/20 bg-background/75 text-foreground transition-colors hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary pointer-coarse:size-11";
+	"marquee-btn flex size-10 items-center justify-center rounded-[3px] text-foreground transition-colors hover:bg-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary pointer-coarse:size-11";
 
 export function HeaderActions() {
 	const muted = useSoundMuted();
@@ -20,7 +20,7 @@ export function HeaderActions() {
 		<div className="pointer-events-auto flex items-center gap-1.5">
 			{live > 1 && (
 				<span
-					className="ticket flex h-8 items-center gap-1.5 rounded-[3px] border border-secondary/40 bg-background/75 px-2.5 text-xs font-semibold text-foreground"
+					className="flex h-8 items-center gap-1.5 px-2 text-xs font-semibold text-foreground"
 					title="People on the site right now"
 				>
 					<span className="presence-dot size-2 rounded-full bg-secondary" aria-hidden="true" />

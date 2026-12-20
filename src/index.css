@@ -3476,3 +3476,196 @@ li:nth-child(4n + 4) > .pick-card {
 :root .duel-arena__divider {
 	display: none;
 }
+
+/* ---------- Pass 10c: fewer containers + Critiquito polish ----------
+   Content sits directly on the page background without shadowed panels,
+   tinted duel boxes, boxed chips, or footer slabs. Tone, whitespace,
+   thin hairlines and typography carry the hierarchy. */
+
+/* Page shell: no shadowed panel container; setup gets a quiet top hairline. */
+.stage-shell {
+	background: transparent;
+	border: 0;
+	box-shadow: none;
+}
+.stage-shell--setup {
+	border-top: 1px solid oklch(var(--fg) / 0.12);
+}
+
+/* Soft top dissolve so floating orbs never tangle with Your picks. */
+.drift-wall__horizon {
+	bottom: 0;
+	background: linear-gradient(180deg, transparent 0%, var(--velvet) 72px, var(--velvet) 100%);
+	-webkit-mask-image: none;
+	mask-image: none;
+}
+
+/* Quiet masthead: no boxed bar. */
+:root .masthead,
+:root[data-theme="day"] .masthead {
+	background: transparent;
+}
+
+/* Quiet utility chrome: borderless ghost/icon buttons with 44px touch targets. */
+:root .marquee-btn,
+:root[data-theme="day"] .marquee-btn,
+:root .ticket,
+:root[data-theme="day"] .ticket {
+	border-color: transparent;
+	background: transparent;
+	box-shadow: none;
+}
+:root .marquee-btn:hover,
+:root[data-theme="day"] .marquee-btn:hover,
+:root .ticket:hover:not(:disabled),
+:root[data-theme="day"] .ticket:hover:not(:disabled) {
+	border-color: transparent;
+	background: oklch(var(--fg) / 0.08);
+}
+
+/* Quiet text/ghost button for low-emphasis actions (Exit bracket, Bracket, Browse). */
+.pageant-quiet {
+	border: 1px solid transparent;
+	background: transparent;
+	color: oklch(var(--fg) / 0.78);
+}
+.pageant-quiet:hover:not(:disabled) {
+	background: oklch(var(--fg) / 0.08);
+	color: var(--foreground);
+}
+.pageant-quiet:disabled {
+	color: oklch(var(--fg) / 0.42);
+}
+:root .browse-cta--lead,
+:root[data-theme="day"] .browse-cta--lead {
+	border-color: transparent;
+	background: transparent;
+	box-shadow: none;
+	color: var(--primary);
+}
+:root .browse-cta--lead:hover,
+:root[data-theme="day"] .browse-cta--lead:hover {
+	background: oklch(var(--accent) / 0.1);
+}
+
+/* Duel sides: no filled/tinted boxes. Side color lives in the orb, cue,
+   hover/press tint, and voted underline + ring. */
+:root .duel-side,
+:root[data-theme="day"] .duel-side {
+	background: transparent;
+	border: 0;
+	border-radius: 16px;
+}
+:root .duel-side:hover,
+:root .duel-side:focus-visible,
+:root[data-theme="day"] .duel-side:hover,
+:root[data-theme="day"] .duel-side:focus-visible {
+	background: color-mix(in oklch, var(--side) 8%, transparent);
+	border-color: transparent;
+}
+:root .duel-side:active,
+:root[data-theme="day"] .duel-side:active {
+	background: color-mix(in oklch, var(--side) 14%, transparent);
+}
+:root .duel-side.is-winner,
+:root[data-theme="day"] .duel-side.is-winner {
+	background: color-mix(in oklch, var(--side) 10%, transparent);
+	box-shadow: 0 0 0 2px var(--side);
+}
+.duel-side.is-winner .stage-cue {
+	text-decoration: underline;
+	text-decoration-thickness: 2px;
+	text-underline-offset: 4px;
+}
+
+/* Subtle hairline around the "vs." seal for clear half-to-half separation. */
+@media (max-width: 639px) {
+	.duel-vs-slot::before,
+	.duel-vs-slot::after {
+		content: "";
+		flex: 1;
+		height: 1px;
+		background: oklch(var(--fg) / 0.12);
+		margin-inline: 0.75rem;
+	}
+}
+@media (min-width: 640px) {
+	:root .duel-arena__divider {
+		display: block;
+		background: oklch(var(--fg) / 0.12);
+		opacity: 0.85;
+	}
+}
+
+/* Orb headshot placement: anchor lower/outer and lift the SVG name slightly
+   so photo and name text never collide, even on 360px pair orbs. */
+.duel-orb .drift-wall__center-name {
+	transform: translateY(-14px);
+}
+.duel-headshot {
+	right: -10%;
+	bottom: -12%;
+}
+@media (min-width: 640px) {
+	.duel-headshot {
+		right: -6%;
+		bottom: -6%;
+	}
+}
+.duel-orb--left .duel-headshot {
+	right: auto;
+	left: -10%;
+}
+
+/* Picks: plain photo-and-name rows, no card backgrounds. */
+:root .pick-card,
+:root[data-theme="day"] .pick-card,
+:root li:nth-child(n) > .pick-card,
+:root[data-theme="day"] li:nth-child(n) > .pick-card {
+	background: transparent;
+	border: 0;
+	border-radius: 6px;
+}
+:root .pick-card:hover,
+:root[data-theme="day"] .pick-card:hover {
+	background: oklch(var(--fg) / 0.06);
+	border-color: transparent;
+}
+:root .pick-card[aria-disabled="true"],
+:root[data-theme="day"] .pick-card[aria-disabled="true"] {
+	background: transparent;
+}
+
+/* Results: frameless winner & thin-divider rankings without filled row slabs. */
+:root .champion-stage.certificate,
+:root[data-theme="day"] .champion-stage.certificate {
+	background: transparent;
+	border: 0;
+	box-shadow: none;
+}
+:root .ledger-row--champ,
+:root .ledger-row--podium,
+:root .ledger-row--podium + .ledger-row--podium,
+:root[data-theme="day"] .ledger-row--champ,
+:root[data-theme="day"] .ledger-row--podium,
+:root[data-theme="day"] .ledger-row--podium + .ledger-row--podium {
+	background: transparent;
+}
+:root .ledger-rank,
+:root .ledger-row--champ .ledger-rank,
+:root .ledger-row--podium .ledger-rank,
+:root[data-theme="day"] .ledger-row--champ .ledger-rank,
+:root[data-theme="day"] .ledger-row--podium .ledger-rank {
+	background: transparent;
+	box-shadow: none;
+	color: var(--medal, var(--foreground));
+}
+:root[data-theme="day"] .ledger-row--champ .ledger-rank {
+	color: #9e6b04;
+}
+:root[data-theme="day"] .ledger-row--podium .ledger-rank {
+	color: #137a6d;
+}
+:root[data-theme="day"] .ledger-row--podium + .ledger-row--podium .ledger-rank {
+	color: #c42840;
+}

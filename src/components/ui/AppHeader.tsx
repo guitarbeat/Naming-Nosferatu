@@ -83,7 +83,7 @@ function PlayerNamePill({ editable }: { editable: boolean }) {
 
 	if (userName) {
 		return (
-			<div className="ticket pointer-events-auto flex items-center gap-1 rounded-[3px] border border-secondary/40 bg-background/80 py-1 pr-1 pl-3 text-sm">
+			<div className="ticket pointer-events-auto flex items-center gap-1 rounded-[3px] py-1 pr-1 pl-2 text-sm">
 				<User className="size-4 text-secondary" aria-hidden="true" />
 				<span
 					className="max-w-[9rem] truncate text-foreground"
@@ -114,7 +114,7 @@ function PlayerNamePill({ editable }: { editable: boolean }) {
 					? "Guests vote locally. Add a name to save your ratings."
 					: "Finish or exit the bracket to change players"
 			}
-			className="ticket pointer-events-auto flex min-h-11 items-center gap-2 rounded-[3px] border border-foreground/25 bg-background/80 px-3.5 text-sm text-foreground transition-colors hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-default disabled:hover:border-foreground/25"
+			className="ticket pointer-events-auto flex min-h-11 items-center gap-2 rounded-[3px] px-2.5 text-sm text-foreground transition-colors hover:bg-foreground/8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-default disabled:hover:bg-transparent"
 		>
 			<User className="size-4 text-primary" aria-hidden="true" />
 			<span>

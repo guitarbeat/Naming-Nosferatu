@@ -69,7 +69,9 @@ export function SheetDialog({
 					<div className="dock-scroll min-h-0 flex-1 overflow-y-auto px-4 pb-4 sm:px-6">
 						{children}
 					</div>
-					{footer && <div className="bg-background/45 px-4 py-3 sm:px-6">{footer}</div>}
+					{footer && (
+						<div className="border-t border-foreground/10 px-4 py-3 sm:px-6">{footer}</div>
+					)}
 				</>
 			)}
 		</dialog>

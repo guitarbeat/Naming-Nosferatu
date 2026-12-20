@@ -5,7 +5,7 @@ import { PORTRAITS, portraitIndexFor } from "@/lib/portraits";
 import { formatDisplayName } from "@/lib/utils";
 import { resolveTournamentMode } from "@/tournament/tournamentEngine";
 import type { NameItem } from "@/types";
-import { btnGhost, btnGhostCompact, btnPrimary } from "./dockStyles";
+import { btnGhost, btnPrimary, btnQuietCompact } from "./dockStyles";
 
 interface PicksPanelProps {
 	picks: NameItem[];
@@ -68,7 +68,7 @@ export function PicksPanel({
 					</h2>
 					<span
 						key={count}
-						className="count-pop min-w-6 rounded-[3px] bg-primary/15 px-2 py-0.5 text-center text-sm font-bold tabular-nums text-primary"
+						className="count-pop text-sm font-bold tabular-nums text-primary"
 						role="img"
 						aria-label={`${count} picked`}
 					>
@@ -76,7 +76,7 @@ export function PicksPanel({
 					</span>
 					{lockedCount > 0 && (
 						<span
-							className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-[3px] bg-primary/12 px-2 py-0.5 text-xs font-semibold text-foreground/90"
+							className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-xs font-semibold text-primary"
 							title={`${lockedCount} locked in — always in the bracket`}
 						>
 							<Lock className="size-3 text-primary" aria-hidden="true" />
@@ -89,7 +89,7 @@ export function PicksPanel({
 				<button
 					type="button"
 					onClick={onBrowse}
-					className={`${btnGhostCompact} browse-cta ${canStart ? "" : "browse-cta--lead"}`}
+					className={`${btnQuietCompact} browse-cta ${canStart ? "" : "browse-cta--lead"}`}
 				>
 					<List className="size-4" aria-hidden="true" />
 					Browse all names
@@ -127,10 +127,8 @@ export function PicksPanel({
 												locked ? `${label} — locked in, always in the bracket` : `Remove ${label}`
 											}
 											title={locked ? "Locked in — always in the bracket" : `Remove ${label}`}
-											className={`pick-card group relative flex h-full min-h-11 w-full sm:min-h-14 flex-col items-start justify-center rounded-[3px] border px-2.5 py-1.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-												locked
-													? "cursor-default border-primary/45 bg-primary/12"
-													: "border-primary/35 bg-background/55 hover:border-primary hover:bg-primary/15"
+											className={`pick-card group relative flex h-full min-h-11 w-full sm:min-h-12 flex-col items-start justify-center rounded-[6px] px-2 py-1 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+												locked ? "cursor-default" : "hover:bg-foreground/[0.06]"
 											}`}
 										>
 											<span className="flex w-full items-center gap-2">
@@ -182,7 +180,7 @@ export function PicksPanel({
 				</div>
 			)}
 
-			<div className="mt-2 flex flex-col gap-2 bg-background/45 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+			<div className="mt-2 flex flex-col gap-2 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
 				<p className="text-sm text-foreground/85" aria-live="polite">
 					{status}
 					{count === 0 && (

@@ -83,7 +83,7 @@ export function BracketTreeDialog({
 							{matches.map((m) => (
 								<li
 									key={m.key}
-									className={`divide-y divide-foreground/10 overflow-hidden rounded-[3px] border bg-background/50 ${m.live ? "border-primary/70" : "border-transparent"}`}
+									className={`divide-y divide-foreground/10 border-l-2 pl-2 ${m.live ? "border-primary" : "border-foreground/15"}`}
 								>
 									<Slot
 										label={labelFor(m.left)}
@@ -96,9 +96,7 @@ export function BracketTreeDialog({
 								</li>
 							))}
 							{matches.length === 0 && (
-								<li className="rounded-[3px] bg-foreground/[0.05] px-3 py-3 text-sm text-foreground/60">
-									Waiting on earlier rounds
-								</li>
+								<li className="px-2 py-2 text-sm text-foreground/60">Waiting on earlier rounds</li>
 							)}
 						</ul>
 					</section>
@@ -106,7 +104,7 @@ export function BracketTreeDialog({
 				{finalWinner && (
 					<section aria-label="Champion" className="min-w-0 sm:self-center">
 						<h3 className="mb-2 text-sm font-semibold text-foreground/85">Champion</h3>
-						<p className="flex items-center gap-2 rounded-[3px] bg-primary/15 px-3 py-2.5 font-display text-lg font-bold text-foreground">
+						<p className="flex items-center gap-2 py-2 font-display text-lg font-bold text-foreground">
 							<Crown className="size-5 shrink-0 text-primary" aria-hidden="true" />
 							<span className="min-w-0 truncate">{labelFor(String(finalWinner))}</span>
 						</p>

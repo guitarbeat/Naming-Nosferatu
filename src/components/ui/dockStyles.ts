@@ -10,4 +10,6 @@ export const btnBase = `${btnShape} ${btnSizeDefault}`;
 export const btnPrimary = `${btnBase} pageant-primary bg-primary text-primary-foreground font-bold hover:brightness-110 disabled:bg-foreground/15 disabled:text-foreground/70 disabled:shadow-none`;
 export const btnGhost = `${btnBase} ${toneGhost}`;
 export const btnGhostCompact = `${btnShape} ${btnSizeCompact} ${toneGhost}`;
-export const btnDanger = `${btnBase} border border-destructive/50 bg-destructive/15 text-[oklch(0.85_0.09_25)] hover:bg-destructive/25`;
+export const btnQuiet = `${btnBase} pageant-quiet`;
+export const btnQuietCompact = `${btnShape} ${btnSizeCompact} pageant-quiet`;
+export const btnDanger = `${btnBase} pageant-quiet text-foreground/70 hover:text-foreground`;

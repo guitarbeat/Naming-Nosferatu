@@ -113,7 +113,7 @@ export function LeaderboardDialog() {
 				</ul>
 			)}
 			{query.isError && (
-				<div className="mt-5 flex flex-col items-center gap-3 rounded-[3px] bg-foreground/[0.05] px-4 py-6 text-center">
+				<div className="mt-5 flex flex-col items-center gap-3 px-4 py-6 text-center">
 					<WifiOff className="size-6 text-foreground/70" aria-hidden="true" />
 					<p className="text-sm text-pretty text-foreground/85">
 						The shared leaderboard is offline right now. Your bracket still works on this device.
@@ -130,16 +130,10 @@ export function LeaderboardDialog() {
 				>
 					{query.data.rows.map((r, i) => {
 						const badge =
-							i === 0
-								? "bg-primary text-primary-foreground"
-								: i < 3
-									? "bg-secondary text-secondary-foreground"
-									: "bg-foreground/12 text-foreground";
+							i === 0 ? "text-primary" : i < 3 ? "text-secondary" : "text-foreground/70";
 						return (
 							<li key={r.id} className="flex items-center gap-3 px-1 py-2.5">
-								<span
-									className={`flex h-7 min-w-9 shrink-0 items-center justify-center rounded-[3px] px-2 text-sm font-bold tabular-nums ${badge}`}
-								>
+								<span className={`w-8 shrink-0 text-sm font-bold tabular-nums ${badge}`}>
 									#{i + 1}
 								</span>
 								<span className="min-w-0 flex-1 truncate font-display text-base font-bold text-foreground">
