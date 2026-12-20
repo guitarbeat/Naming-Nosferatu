@@ -3669,3 +3669,35 @@ li:nth-child(4n + 4) > .pick-card {
 :root[data-theme="day"] .ledger-row--podium + .ledger-row--podium .ledger-rank {
 	color: #c42840;
 }
+
+/* ---------- Pass 10d: Critiquito final polish ---------- */
+:root .certificate__seal-text {
+	font-size: 10.5px;
+	letter-spacing: 0.02em;
+	padding-inline: 4px;
+}
+@media (min-width: 640px) {
+	:root .certificate__seal-text {
+		font-size: 12.5px;
+	}
+}
+:root .reorder-btn,
+:root[data-theme="day"] .reorder-btn {
+	border-color: transparent;
+	background: transparent;
+	border-radius: 6px;
+}
+:root .reorder-btn:hover:not(:disabled):not([aria-disabled="true"]),
+:root[data-theme="day"] .reorder-btn:hover:not(:disabled):not([aria-disabled="true"]) {
+	border-color: transparent;
+	background: oklch(var(--fg) / 0.08);
+}
+:root .pageant-ghost:disabled,
+:root[data-theme="day"] .pageant-ghost:disabled {
+	border-color: transparent;
+	background: transparent;
+	color: oklch(var(--fg) / 0.4);
+}
+.results-scroll-fade {
+	background: linear-gradient(180deg, transparent 0%, var(--velvet) 100%);
+}

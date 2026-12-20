@@ -114,24 +114,24 @@ function DuelSide({
 				className={`duel-side ${isLeft ? "duel-side--left focus-visible:ring-primary/70" : "duel-side--right focus-visible:ring-secondary/70"} ${isWinner ? "is-winner" : ""} ${isLoser ? "is-loser" : ""} group relative flex min-h-0 min-w-0 flex-1 flex-col items-center justify-center gap-2 overflow-hidden rounded-[28px] border border-foreground/12 px-3 py-2.5 text-center transition-[background,border-color,opacity] duration-200 focus-visible:outline-none focus-visible:ring-4 sm:gap-4 sm:px-6 sm:py-8`}
 			>
 				<span
-					className={`stage-cue inline-flex max-w-full items-center gap-1.5 font-semibold ${isPairMatch && isMobile ? "text-base" : "text-sm"} ${tone}`}
+					className={`stage-cue inline-flex max-w-full items-center gap-1.5 font-semibold sm:hidden ${isPairMatch ? "text-base" : "text-sm"} ${tone}`}
 				>
 					{isWinner ? (
 						<>
 							<Check className="size-4" aria-hidden="true" /> Your pick
 						</>
-					) : isLeft ? (
-						<>
-							<SideArrow className="size-4 max-sm:hidden" aria-hidden="true" />
-							<span className="max-sm:hidden">Stage left</span>
-							<span className="truncate sm:hidden">Choose {label}</span>
-						</>
 					) : (
-						<>
-							<span className="max-sm:hidden">Stage right</span>
-							<span className="truncate sm:hidden">Choose {label}</span>
-							<SideArrow className="size-4 max-sm:hidden" aria-hidden="true" />
-						</>
+						<span className="truncate">
+							Choose{" "}
+							{members.map((m, idx) => (
+								<span key={m.id}>
+									{idx > 0 && (
+										<span className="mx-1 font-sans text-[0.95em] not-italic font-bold">+</span>
+									)}
+									{formatDisplayName(m.name)}
+								</span>
+							))}
+						</span>
 					)}
 				</span>
 				<motion.span
@@ -218,10 +218,29 @@ function DuelSide({
 					</span>
 				)}
 			</button>
-			<SpeakButton
-				name={speakable}
-				className={`absolute top-2 right-2 ${isLeft ? "sm:right-auto sm:left-2" : ""} z-10`}
-			/>
+			<div className="pointer-events-none absolute inset-x-0 top-7 z-10 hidden items-center justify-center gap-1.5 sm:flex">
+				<span
+					className={`stage-cue inline-flex items-center gap-1.5 text-sm font-semibold ${tone}`}
+				>
+					{isWinner ? (
+						<>
+							<Check className="size-4" aria-hidden="true" /> Your pick
+						</>
+					) : isLeft ? (
+						<>
+							<SideArrow className="size-4" aria-hidden="true" />
+							<span>Stage left</span>
+						</>
+					) : (
+						<>
+							<span>Stage right</span>
+							<SideArrow className="size-4" aria-hidden="true" />
+						</>
+					)}
+				</span>
+				<SpeakButton name={speakable} className="pointer-events-auto" />
+			</div>
+			<SpeakButton name={speakable} className="absolute top-2 right-2 z-10 sm:hidden" />
 		</div>
 	);
 }
