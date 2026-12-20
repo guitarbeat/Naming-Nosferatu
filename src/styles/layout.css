@@ -1,0 +1,108 @@
+/* ==========================================================================
+   LAYOUT — App shell, frameless Pass 10c stage, masthead, and scroll regions.
+   ========================================================================== */
+
+.app {
+	position: relative;
+	min-height: 100svh;
+	width: 100%;
+	overflow-x: clip;
+}
+
+.app-main {
+	position: relative;
+	z-index: 10;
+	min-height: var(--app-main-min-height, 100vh);
+}
+
+/* Frameless page shell: content sits directly on the canvas */
+.stage-shell {
+	background: transparent;
+	border: 0;
+	box-shadow: none;
+}
+
+.stage-shell--setup {
+	border-top: 1px solid var(--nn-rule-soft);
+}
+
+.intertitle-frame {
+	position: relative;
+	border: 0;
+	box-shadow: none;
+	background: transparent;
+	padding: 0;
+}
+
+.intertitle-heading {
+	font-weight: var(--display-weight);
+	font-style: var(--display-style);
+	color: var(--foreground);
+}
+
+.dock-scroll {
+	scrollbar-width: thin;
+	scrollbar-color: color-mix(in srgb, var(--primary) 45%, transparent) transparent;
+	overscroll-behavior: contain;
+}
+
+/* Quiet masthead: no boxed bar */
+.masthead {
+	position: relative;
+	background: transparent;
+	border-bottom: 0;
+	padding-bottom: 0.75rem;
+}
+
+.masthead__title {
+	display: flex;
+	align-items: baseline;
+	gap: 0.4rem;
+	font-size: 1.9rem;
+}
+
+.masthead__pre {
+	font-style: var(--display-style);
+	font-weight: 500;
+	font-size: 1.05rem;
+	color: var(--nn-highlight);
+}
+
+.masthead__name {
+	font-weight: var(--display-weight);
+	font-size: 1.9rem;
+	letter-spacing: var(--display-tracking);
+	color: var(--foreground);
+}
+
+.masthead__tagline {
+	color: var(--nn-ink-muted);
+}
+
+@media (min-width: 640px) {
+	.masthead__pre {
+		font-size: 1.45rem;
+	}
+	.masthead__name {
+		font-size: 2.75rem;
+	}
+}
+
+/* Narrow phones (360px class): shrink masthead so it clears header actions */
+@media (max-width: 379px) {
+	.masthead__name {
+		font-size: 1.45rem;
+	}
+	.masthead__pre {
+		font-size: 0.85rem;
+	}
+}
+
+/* Portrait medallion in masthead */
+.portrait-medallion__img {
+	border: 1px solid var(--nn-canvas);
+	box-shadow:
+		0 0 0 2px var(--nn-highlight),
+		0 0 0 4px var(--nn-canvas),
+		0 8px 16px -6px rgba(0, 0, 0, 0.55);
+}

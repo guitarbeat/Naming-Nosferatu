@@ -1,0 +1,353 @@
+/* ==========================================================================
+   THEME PRESET: PLAYBILL
+   Preserves the Pass 10d theatrical cat-pageant look:
+   - Night ("Midnight Studio"): aubergine velvet, studio gels, brass & ruby
+   - Day ("Matinee Playbill"): rose-tinted playbill paper, plum ink, letterpress jewels
+   ========================================================================== */
+
+:root[data-style="playbill"] {
+	color-scheme: dark;
+
+	/* Typography */
+	--font-sans: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+	--font-display: "Bodoni Moda", "Didot", Georgia, serif;
+	--font-mono: ui-monospace, SFMono-Regular, monospace;
+	--display-style: italic;
+	--display-weight: 700;
+	--display-tracking: -0.01em;
+
+	/* Geometry */
+	--radius: 3px;
+	--radius-sm: 2px;
+	--radius-md: 3px;
+	--radius-lg: 4px;
+	--radius-card: 16px;
+	--radius-dialog: 0px;
+
+	/* Motion */
+	--ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+	/* Palette — Night (Midnight Studio) */
+	--bg: 0.214 0.06 300.8;
+	--surface: 0.256 0.079 302.6;
+	--fg: 0.955 0.016 79.4;
+	--muted: 0.3 0.08 302;
+	--border: 0.38 0.08 305;
+	--accent: 0.695 0.2 12.5;
+	--accent-fg: 0.214 0.06 300.8;
+	--secondary-accent: 0.783 0.131 183;
+	--success: 0.746 0.103 172.7;
+	--warning: 0.832 0.1 84.7;
+	--error: 0.64 0.2 25;
+
+	--background: oklch(var(--bg));
+	--foreground: oklch(var(--fg));
+	--card: oklch(var(--surface));
+	--card-foreground: oklch(var(--fg));
+	--popover: oklch(var(--surface));
+	--popover-foreground: oklch(var(--fg));
+	--primary: oklch(var(--accent));
+	--primary-foreground: oklch(var(--accent-fg));
+	--secondary: oklch(var(--secondary-accent));
+	--secondary-foreground: oklch(0.214 0.06 300.8);
+	--muted-foreground: #c5b8a8;
+	--destructive: oklch(var(--error));
+	--destructive-foreground: #ffffff;
+
+	--nn-canvas: #1e1130;
+	--nn-surface: #26143b;
+	--nn-surface-elevated: #361d52;
+	--nn-ink-muted: #c5b8a8;
+	--nn-ink-subtle: #a899ad;
+	--nn-highlight: #e6c37a;
+	--nn-highlight-raw: 0.832 0.1 84.7;
+	--nn-rule: oklch(0.832 0.1 84.7 / 0.6);
+	--nn-rule-soft: oklch(0.832 0.1 84.7 / 0.32);
+	--nn-hover-tint: oklch(var(--fg) / 0.08);
+	--nn-backdrop-scrim: rgba(10, 7, 12, 0.84);
+	--nn-shadow-dialog:
+		inset 0 0 0 5px var(--nn-surface), inset 0 0 0 6px var(--nn-rule-soft),
+		0 40px 80px -30px rgba(0, 0, 0, 0.9);
+	--nn-shadow-card: 0 26px 56px -30px rgba(6, 2, 12, 0.75);
+	--nn-glow-primary: none;
+	--nn-error-text: oklch(0.85 0.09 25);
+	--nn-medal-gold: #ffc24a;
+	--nn-medal-silver: #2ed3c0;
+	--nn-medal-bronze: #ff5a7a;
+
+	--dw-name-fill: #f6efe4;
+	--dw-arc-fill: #c5b8a8;
+	--dw-hover-name-fill: #e6c37a;
+	--dw-text-shadow: rgba(10, 6, 12, 0.85);
+	--glass-bg: #2a1640;
+	--glass-border: oklch(0.832 0.1 84.7 / 0.4);
+	--glass-shadow: 0 14px 26px -12px rgba(0, 0, 0, 0.7);
+	--glass-dome-shadow:
+		inset 0 1px 0 0 rgba(246, 239, 228, 0.16), inset 0 -12px 20px -6px rgba(0, 0, 0, 0.45);
+	--nav-shell-bg: #17111d;
+	--nav-shell-border: oklch(0.832 0.1 84.7 / 0.45);
+	--nav-shell-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.8);
+
+	--star-ink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 0C21 14 26 19 40 20C26 21 21 26 20 40C19 26 14 21 0 20C14 19 19 14 20 0Z' fill='%23f6efe4'/%3E%3C/svg%3E");
+	--star-brass: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 0C21 14 26 19 40 20C26 21 21 26 20 40C19 26 14 21 0 20C14 19 19 14 20 0Z' fill='%23e6c37a'/%3E%3C/svg%3E");
+}
+
+/* Playbill Night — jewel medallions */
+:root[data-style="playbill"] .jewel-0 {
+	--jw: #ff5a7a;
+	--jw-fill: radial-gradient(circle at 36% 28%, #7a1a36 0%, #3d0b1e 72%, #160b22 100%);
+}
+:root[data-style="playbill"] .jewel-1 {
+	--jw: #ff7ad6;
+	--jw-fill: radial-gradient(circle at 36% 28%, #8a2068 0%, #470f37 72%, #1f0a1c 100%);
+}
+:root[data-style="playbill"] .jewel-2 {
+	--jw: #2ed3c0;
+	--jw-fill: radial-gradient(circle at 36% 28%, #0e5866 0%, #072c36 72%, #160b22 100%);
+}
+:root[data-style="playbill"] .jewel-3 {
+	--jw: #5fe0a8;
+	--jw-fill: radial-gradient(circle at 36% 28%, #16634a 0%, #0a3326 72%, #160b22 100%);
+}
+:root[data-style="playbill"] .jewel-4 {
+	--jw: #ffc24a;
+	--jw-fill: radial-gradient(circle at 36% 28%, #7a4d10 0%, #3d2508 72%, #160b22 100%);
+}
+:root[data-style="playbill"] .jewel-5 {
+	--jw: #6fb4ff;
+	--jw-fill: radial-gradient(circle at 36% 28%, #1d5a9e 0%, #0d2d55 72%, #0a1626 100%);
+}
+
+/* Playbill film grain & studio gels */
+:root[data-style="playbill"] body::after {
+	content: "";
+	position: fixed;
+	inset: 0;
+	z-index: 200;
+	pointer-events: none;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .95 0 0 0 0 .88 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23n)'/%3E%3C/svg%3E");
+	background-size: 180px 180px;
+	opacity: 0.07;
+	mix-blend-mode: overlay;
+}
+
+:root[data-style="playbill"] .iridescence-mesh {
+	inset: 0;
+	filter: none;
+	background:
+		radial-gradient(
+			circle at var(--iridescence-x, 50%) var(--iridescence-y, 40%),
+			rgba(255, 240, 220, 0.07) 0%,
+			transparent 34%
+		),
+		radial-gradient(ellipse 60% 55% at 8% 12%, rgba(255, 79, 154, 0.34) 0%, transparent 70%),
+		radial-gradient(ellipse 55% 60% at 96% 30%, rgba(25, 195, 201, 0.28) 0%, transparent 70%),
+		radial-gradient(ellipse 70% 50% at 55% 104%, rgba(255, 181, 71, 0.26) 0%, transparent 72%),
+		radial-gradient(ellipse 45% 40% at 30% 70%, rgba(255, 122, 214, 0.14) 0%, transparent 70%),
+		linear-gradient(
+			90deg,
+			rgba(10, 4, 18, 0.45) 0%,
+			transparent 5%,
+			rgba(255, 240, 220, 0.03) 9%,
+			transparent 14%,
+			rgba(10, 4, 18, 0.25) 19%,
+			transparent 25%,
+			rgba(255, 240, 220, 0.03) 31%,
+			transparent 37%,
+			rgba(10, 4, 18, 0.22) 44%,
+			transparent 51%,
+			rgba(255, 240, 220, 0.03) 58%,
+			transparent 64%,
+			rgba(10, 4, 18, 0.25) 71%,
+			transparent 77%,
+			rgba(255, 240, 220, 0.03) 84%,
+			transparent 90%,
+			rgba(10, 4, 18, 0.45) 100%
+		),
+		#24133a;
+}
+
+/* Glamour-shot lens glints (Playbill-only) */
+:root[data-style="playbill"] .iridescence-container::before,
+:root[data-style="playbill"] .iridescence-container::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background-repeat: no-repeat;
+	animation: glint-twinkle 7s ease-in-out infinite;
+}
+:root[data-style="playbill"] .iridescence-container::before {
+	background-image: var(--star-ink), var(--star-brass), var(--star-ink), var(--star-brass);
+	background-size: 22px, 14px, 12px, 26px;
+	background-position:
+		12% 22%,
+		86% 16%,
+		64% 78%,
+		30% 88%;
+	opacity: 0.5;
+}
+:root[data-style="playbill"] .iridescence-container::after {
+	background-image: var(--star-brass), var(--star-ink), var(--star-ink), var(--star-brass);
+	background-size: 16px, 28px, 10px, 12px;
+	background-position:
+		92% 62%,
+		6% 58%,
+		48% 10%,
+		74% 40%;
+	opacity: 0.4;
+	animation-delay: -3.5s;
+}
+
+:root[data-style="playbill"] .portrait-medallion::after {
+	content: "";
+	position: absolute;
+	right: -9px;
+	top: -9px;
+	width: 14px;
+	height: 14px;
+	background: var(--star-brass) center / contain no-repeat;
+	pointer-events: none;
+}
+
+:root[data-style="playbill"] .drift-wall__vignette {
+	background: radial-gradient(130% 90% at 50% 45%, transparent 60%, rgba(20, 8, 32, 0.6) 100%);
+}
+:root[data-style="playbill"] .drift-wall__vignette.is-stage {
+	background: radial-gradient(
+		90% 75% at 50% 50%,
+		rgba(30, 17, 48, 0.35) 40%,
+		rgba(30, 17, 48, 0.92) 100%
+	);
+}
+
+/* ==========================================================================
+   PLAYBILL — DAY ("Matinee Playbill")
+   ========================================================================== */
+:root[data-style="playbill"][data-theme="day"] {
+	color-scheme: light;
+
+	--bg: 0.965 0.013 0.3;
+	--surface: 0.989 0.005 3.3;
+	--fg: 0.221 0.05 313.6;
+	--muted: 0.931 0.02 349.1;
+	--border: 0.839 0.029 343.7;
+	--accent: 0.538 0.19 18.8;
+	--accent-fg: 0.986 0.014 84.6;
+	--secondary-accent: 0.522 0.089 181.7;
+	--success: 0.522 0.089 181.7;
+	--warning: 0.597 0.123 77;
+
+	--background: oklch(var(--bg));
+	--foreground: oklch(var(--fg));
+	--card: oklch(var(--surface));
+	--card-foreground: oklch(var(--fg));
+	--popover: oklch(var(--surface));
+	--popover-foreground: oklch(var(--fg));
+	--primary: oklch(var(--accent));
+	--primary-foreground: oklch(var(--accent-fg));
+	--secondary: oklch(var(--secondary-accent));
+	--secondary-foreground: oklch(0.986 0.014 84.6);
+	--muted-foreground: #5b4664;
+	--destructive-foreground: #fffaf0;
+
+	--nn-canvas: #fcf0f3;
+	--nn-surface: #fffafb;
+	--nn-surface-elevated: #f6e3ea;
+	--nn-ink-muted: #5b4664;
+	--nn-ink-subtle: #786082;
+	--nn-highlight: #8a5d06;
+	--nn-highlight-raw: 0.597 0.123 77;
+	--nn-rule: rgba(35, 19, 43, 0.5);
+	--nn-rule-soft: rgba(35, 19, 43, 0.22);
+	--nn-hover-tint: oklch(var(--fg) / 0.08);
+	--nn-backdrop-scrim: rgba(35, 19, 43, 0.55);
+	--nn-shadow-dialog: 0 40px 80px -36px rgba(35, 19, 43, 0.5);
+	--nn-shadow-card: 0 22px 48px -28px rgba(35, 19, 43, 0.38);
+	--nn-error-text: #9e1f33;
+	--nn-medal-gold: #9e6b04;
+	--nn-medal-silver: #137a6d;
+	--nn-medal-bronze: #c42840;
+
+	--dw-name-fill: #fffaf0;
+	--dw-arc-fill: #f6e6d8;
+	--dw-hover-name-fill: #ffffff;
+	--dw-text-shadow: rgba(35, 19, 43, 0.55);
+	--glass-bg: #fffafb;
+	--glass-border: rgba(35, 19, 43, 0.3);
+	--glass-shadow: 0 14px 24px -14px rgba(35, 19, 43, 0.45);
+	--nav-shell-bg: #fffafb;
+	--nav-shell-border: rgba(35, 19, 43, 0.5);
+	--nav-shell-shadow: 0 18px 40px -22px rgba(35, 19, 43, 0.4);
+
+	--star-ink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 0C21 14 26 19 40 20C26 21 21 26 20 40C19 26 14 21 0 20C14 19 19 14 20 0Z' fill='%23c42840'/%3E%3C/svg%3E");
+	--star-brass: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 0C21 14 26 19 40 20C26 21 21 26 20 40C19 26 14 21 0 20C14 19 19 14 20 0Z' fill='%23a87408'/%3E%3C/svg%3E");
+}
+
+:root[data-style="playbill"][data-theme="day"] .jewel-0 {
+	--jw: #c42840;
+	--jw-fill: radial-gradient(circle at 36% 28%, #c42840 0%, #c42840 45%, #86182b 100%);
+}
+:root[data-style="playbill"][data-theme="day"] .jewel-1 {
+	--jw: #a62678;
+	--jw-fill: radial-gradient(circle at 36% 28%, #a62678 0%, #a62678 45%, #6c1650 100%);
+}
+:root[data-style="playbill"][data-theme="day"] .jewel-2 {
+	--jw: #137a6d;
+	--jw-fill: radial-gradient(circle at 36% 28%, #137a6d 0%, #137a6d 45%, #0a4a42 100%);
+}
+:root[data-style="playbill"][data-theme="day"] .jewel-3 {
+	--jw: #1f7a4c;
+	--jw-fill: radial-gradient(circle at 36% 28%, #1f7a4c 0%, #1f7a4c 45%, #11492d 100%);
+}
+:root[data-style="playbill"][data-theme="day"] .jewel-4 {
+	--jw: #a87408;
+	--jw-fill: radial-gradient(circle at 36% 28%, #8a5d06 0%, #8a5d06 45%, #5c3e03 100%);
+}
+:root[data-style="playbill"][data-theme="day"] .jewel-5 {
+	--jw: #2855a6;
+	--jw-fill: radial-gradient(circle at 36% 28%, #2855a6 0%, #2855a6 45%, #183670 100%);
+}
+
+:root[data-style="playbill"][data-theme="day"] body::after {
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .14 0 0 0 0 .07 0 0 0 0 .17 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23n)'/%3E%3C/svg%3E");
+	mix-blend-mode: multiply;
+	opacity: 0.09;
+}
+
+:root[data-style="playbill"][data-theme="day"] .iridescence-mesh {
+	background:
+		radial-gradient(
+			circle at var(--iridescence-x, 50%) var(--iridescence-y, 40%),
+			rgba(255, 255, 255, 0.55) 0%,
+			transparent 38%
+		),
+		radial-gradient(ellipse 65% 55% at 10% 10%, rgba(255, 168, 198, 0.34) 0%, transparent 70%),
+		radial-gradient(ellipse 60% 55% at 92% 28%, rgba(124, 214, 206, 0.24) 0%, transparent 70%),
+		radial-gradient(ellipse 68% 50% at 52% 102%, rgba(246, 206, 132, 0.3) 0%, transparent 72%),
+		#fcf0f3;
+}
+
+:root[data-style="playbill"][data-theme="day"] .drift-wall__vignette {
+	background: radial-gradient(130% 90% at 50% 45%, transparent 62%, rgba(35, 19, 43, 0.14) 100%);
+}
+:root[data-style="playbill"][data-theme="day"] .drift-wall__vignette.is-stage {
+	background: radial-gradient(
+		90% 75% at 50% 50%,
+		rgba(252, 240, 243, 0.5) 40%,
+		rgba(252, 240, 243, 0.96) 100%
+	);
+}
+
+/* Playbill Day: paper tokens with jewel rim at rest */
+:root[data-style="playbill"][data-theme="day"]
+	.drift-wall__tile:not(:hover):not(.is-active):not(.is-selected):not(.is-targeted)
+	.glass-surface--fallback {
+	background: color-mix(in oklch, var(--jw) 14%, #fffafb);
+	border-color: var(--jw);
+}
+:root[data-style="playbill"][data-theme="day"]
+	.drift-wall__tile:not(:hover):not(.is-active):not(.is-selected):not(.is-targeted)
+	.drift-wall__center-name {
+	fill: color-mix(in oklch, var(--jw) 80%, #23132b);
+	filter: none;
+}

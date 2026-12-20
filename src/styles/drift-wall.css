@@ -1,0 +1,322 @@
+/* ==========================================================================
+   DRIFT WALL & GLASS ORBS — floating cat-name medallions, SVG orbits,
+   selection states, vignette, and horizon dissolve.
+   ========================================================================== */
+
+.glass-surface {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	overflow: hidden;
+	transition:
+		opacity var(--duration-base) ease-out,
+		transform var(--duration-base) ease-out;
+}
+
+.glass-surface__content {
+	width: 100%;
+	height: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0.5rem;
+	border-radius: inherit;
+	position: relative;
+	z-index: 3;
+}
+
+.glass-surface--fallback {
+	background: var(--jw-fill, var(--glass-bg));
+	backdrop-filter: blur(var(--glass-blur, 14px)) saturate(1.4);
+	-webkit-backdrop-filter: blur(var(--glass-blur, 14px)) saturate(1.4);
+	border: 1.5px solid var(--jw, var(--glass-border));
+	box-shadow: var(--glass-shadow);
+}
+
+.glass-surface__refraction-lens,
+.glass-surface__caustic-ring,
+.glass-surface__specular-dome {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	border-radius: inherit;
+}
+
+.glass-surface__refraction-lens {
+	z-index: 0;
+	background: radial-gradient(
+		circle at 50% 50%,
+		transparent 0%,
+		rgba(255, 255, 255, 0.02) 60%,
+		rgba(255, 255, 255, 0.07) 95%,
+		transparent 100%
+	);
+}
+
+.glass-surface__caustic-ring {
+	z-index: 1;
+	background: none;
+	box-shadow: none;
+}
+
+.glass-surface__specular-dome {
+	z-index: 2;
+	box-shadow: var(--glass-dome-shadow);
+}
+
+.drift-wall {
+	position: relative;
+	width: 100%;
+	flex-grow: 1;
+	height: 100%;
+	min-height: clamp(520px, 72vh, 820px);
+	overflow: clip;
+}
+
+.drift-wall--custom-cursor {
+	cursor: none;
+}
+
+.drift-wall__plane {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	display: flex;
+	transform-style: preserve-3d;
+	cursor: pointer;
+	transform-origin: 50% 50%;
+	transform: translate(-50%, -50%) scale(0.95);
+	will-change: transform;
+}
+
+.drift-wall__col {
+	position: relative;
+	width: calc(var(--dw-tile-w, 134px) + var(--dw-gap, 20px));
+	transform-style: preserve-3d;
+}
+
+.drift-wall__track {
+	display: flex;
+	flex-direction: column;
+	will-change: transform;
+	transform-style: preserve-3d;
+}
+
+.drift-wall__tile {
+	position: relative;
+	display: block;
+	pointer-events: auto;
+	width: 100%;
+	height: calc(var(--dw-tile-h, 134px) + var(--dw-gap, 20px));
+	flex: 0 0 auto;
+	outline: none;
+	transform-style: preserve-3d;
+	cursor: pointer;
+	border-radius: var(--dw-radius, 9999px);
+}
+
+.drift-wall__inner {
+	position: absolute;
+	inset: calc(var(--dw-gap, 20px) / 2);
+	display: block;
+	pointer-events: none;
+	border-radius: var(--dw-radius, 9999px);
+	overflow: hidden;
+	opacity: var(--dw-dim, 1);
+	transform: translateZ(0);
+	transition:
+		opacity 0.25s ease,
+		transform 0.2s ease,
+		background-color 0.2s ease,
+		box-shadow 0.2s ease;
+}
+
+.drift-wall__svg-face {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+	z-index: 2;
+}
+
+.drift-wall__arc-reveal-group {
+	transform-box: view-box;
+	transform-origin: 100px 100px;
+	opacity: 0;
+	transform: scale(0.68);
+	pointer-events: none;
+	transition:
+		opacity 0.26s var(--ease-out-expo),
+		transform 0.32s var(--ease-out-expo);
+	will-change: opacity, transform;
+}
+
+.drift-wall__tile:hover .drift-wall__arc-reveal-group,
+.drift-wall__tile:focus-visible .drift-wall__arc-reveal-group,
+.drift-wall__tile.is-active .drift-wall__arc-reveal-group,
+.drift-wall__tile.is-targeted .drift-wall__arc-reveal-group,
+.name-orb:hover .drift-wall__arc-reveal-group,
+.group:hover .drift-wall__arc-reveal-group {
+	opacity: 1;
+	transform: scale(1);
+}
+
+.drift-wall__arc-group {
+	transform-box: view-box;
+	transform-origin: 100px 100px;
+	animation: drift-wall-orbit var(--orbit-duration, 26s) linear infinite;
+	animation-delay: var(--orbit-delay, 0s);
+	animation-direction: var(--orbit-direction, normal);
+	will-change: transform;
+}
+
+@keyframes drift-wall-orbit {
+	from {
+		transform: rotate(0deg);
+	}
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+.drift-wall__arc-text,
+.drift-wall__center-name {
+	font-family: var(--font-sans);
+	letter-spacing: 0.04em;
+	dominant-baseline: central;
+	text-anchor: middle;
+}
+
+.drift-wall__arc-text {
+	fill: var(--dw-arc-fill);
+	font-weight: 600;
+	filter: drop-shadow(0 1px 2px var(--dw-text-shadow));
+}
+
+.drift-wall__center-name {
+	fill: var(--dw-name-fill);
+	font-weight: 800;
+	letter-spacing: 0.01em;
+	filter: drop-shadow(0 1px 3px var(--dw-text-shadow));
+	transition: fill 0.2s ease;
+}
+
+/* Calmer wall at rest: softer rims until hovered, targeted, or picked */
+.drift-wall__tile:not(:hover):not(.is-active):not(.is-selected):not(.is-targeted)
+.glass-surface--fallback {
+	border-color: color-mix(in srgb, var(--jw, var(--glass-border)) 55%, transparent);
+}
+
+.drift-wall__tile:hover .drift-wall__arc-group,
+.drift-wall__tile.is-active .drift-wall__arc-group,
+.name-orb:hover .drift-wall__arc-group,
+.group:hover .drift-wall__arc-group {
+	animation-play-state: running;
+}
+
+.drift-wall__tile:hover .drift-wall__inner,
+.drift-wall__tile.is-active .drift-wall__inner {
+	opacity: 1;
+	transform: translateZ(10px) scale(1.09);
+	box-shadow:
+		0 8px 24px -4px rgba(0, 0, 0, 0.45),
+		0 0 16px 2px color-mix(in srgb, var(--primary) 26%, transparent),
+		inset 0 1px 2px 0 rgba(255, 255, 255, 0.25);
+}
+
+.drift-wall__tile:hover .drift-wall__center-name,
+.drift-wall__tile.is-active .drift-wall__center-name {
+	fill: var(--dw-hover-name-fill);
+}
+
+.drift-wall__tile:focus-visible .drift-wall__inner {
+	opacity: 1;
+	box-shadow:
+		0 0 0 3px var(--background),
+		0 0 0 6px var(--primary);
+}
+
+.drift-wall__tile.is-selected .drift-wall__inner {
+	background: color-mix(in srgb, var(--primary) 12%, transparent);
+	box-shadow:
+		0 4px 16px 0 color-mix(in srgb, var(--primary) 24%, transparent),
+		inset 0 0 14px 0 color-mix(in srgb, var(--primary) 14%, transparent);
+	transform: translateZ(10px) scale(1.04);
+}
+
+.drift-wall__tile.is-selected .glass-surface__specular-dome {
+	box-shadow:
+		inset 0 0 0 2px var(--primary),
+		inset 0 2px 4px 0 rgba(255, 255, 255, 0.35);
+}
+
+.drift-wall__tile.is-selected .drift-wall__center-name {
+	fill: var(--dw-hover-name-fill);
+}
+
+.drift-wall__tile.is-targeted .drift-wall__inner {
+	opacity: 1;
+	background: color-mix(in srgb, var(--secondary) 14%, transparent);
+	box-shadow:
+		0 4px 16px 0 color-mix(in srgb, var(--secondary) 24%, transparent),
+		inset 0 0 14px 0 color-mix(in srgb, var(--primary) 14%, transparent);
+	transform: translateZ(12px) scale(1.07);
+}
+
+.drift-wall__tile.is-targeted .glass-surface__specular-dome {
+	box-shadow:
+		inset 0 0 0 2px var(--secondary),
+		inset 0 2px 6px 0 rgba(255, 255, 255, 0.45);
+}
+
+.drift-wall__tile.is-targeted .drift-wall__center-name {
+	fill: var(--secondary);
+}
+
+.drift-wall__tile.is-dueling .drift-wall__inner {
+	opacity: 1;
+	background: color-mix(in srgb, var(--primary) 14%, transparent);
+	box-shadow:
+		0 4px 18px 0 color-mix(in srgb, var(--primary) 24%, transparent),
+		inset 0 0 16px 0 color-mix(in srgb, var(--primary) 14%, transparent);
+	transform: translateZ(16px) scale(1.06);
+}
+
+.drift-wall__tile.is-dueling .glass-surface__specular-dome {
+	box-shadow:
+		inset 0 0 0 2px var(--primary),
+		inset 0 2px 6px 0 rgba(255, 255, 255, 0.45);
+}
+
+.drift-wall__tile.is-voted-winner .drift-wall__inner {
+	transform: translateZ(20px) scale(1.1);
+}
+
+.drift-wall__tile.is-queued-survivor .drift-wall__inner {
+	opacity: 0.72;
+}
+
+.drift-wall__tile.is-champion .drift-wall__inner {
+	opacity: 1;
+	transform: translateZ(18px) scale(1.12);
+}
+
+/* Vignette & soft horizon dissolve above Your Picks */
+.drift-wall__vignette {
+	pointer-events: none;
+	position: absolute;
+	inset: 0;
+	z-index: 15;
+	transition: background 500ms var(--ease-out-expo);
+}
+
+.drift-wall__horizon {
+	pointer-events: none;
+	position: absolute;
+	inset-inline: 0;
+	bottom: 0;
+	z-index: 15;
+	background: linear-gradient(180deg, transparent 0%, var(--nn-canvas) 72px, var(--nn-canvas) 100%);
+}

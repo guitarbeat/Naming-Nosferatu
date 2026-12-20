@@ -1,0 +1,156 @@
+/* ==========================================================================
+   CONTROLS — buttons, borderless header actions, tickets, reorder keys, kbd.
+   All touch targets stay >=44px on mobile and coarse pointers.
+   ========================================================================== */
+
+.pageant-btn {
+	border-radius: var(--radius);
+	letter-spacing: 0.01em;
+}
+
+.pageant-primary {
+	box-shadow: var(--nn-glow-primary);
+}
+
+.pageant-primary:disabled {
+	box-shadow: none;
+}
+
+.pageant-ghost {
+	border: 1px solid var(--nn-rule);
+	background: transparent;
+	color: var(--foreground);
+}
+
+.pageant-ghost:hover:not(:disabled) {
+	border-color: var(--nn-highlight);
+	background: var(--nn-hover-tint);
+	color: var(--foreground);
+}
+
+.pageant-ghost:disabled {
+	border-color: transparent;
+	background: transparent;
+	color: color-mix(in srgb, var(--foreground) 40%, transparent);
+}
+
+.pageant-quiet {
+	border: 1px solid transparent;
+	background: transparent;
+	color: color-mix(in srgb, var(--foreground) 78%, transparent);
+}
+
+.pageant-quiet:hover:not(:disabled) {
+	background: var(--nn-hover-tint);
+	color: var(--foreground);
+}
+
+.pageant-quiet:disabled {
+	color: color-mix(in srgb, var(--foreground) 42%, transparent);
+}
+
+/* Quiet utility chrome: borderless icon & player buttons */
+.marquee-btn,
+.ticket {
+	border-radius: var(--radius);
+	border: 1px solid transparent;
+	background: transparent;
+	box-shadow: none;
+	color: var(--foreground);
+	transition:
+		color var(--duration-fast) var(--ease-out-expo),
+		background-color var(--duration-fast) var(--ease-out-expo),
+		border-color var(--duration-fast) var(--ease-out-expo);
+}
+
+.marquee-btn:hover,
+.ticket:hover:not(:disabled) {
+	border-color: transparent;
+	background: var(--nn-hover-tint);
+	color: var(--primary);
+}
+
+.style-toggle {
+	font-family: var(--font-mono);
+	font-size: 0.75rem;
+	letter-spacing: 0.02em;
+}
+
+.browse-cta {
+	font-weight: 700;
+}
+
+.browse-cta--lead {
+	border-color: transparent;
+	background: transparent;
+	box-shadow: none;
+	color: var(--primary);
+}
+
+.browse-cta--lead:hover {
+	background: color-mix(in srgb, var(--primary) 12%, transparent);
+}
+
+@media (max-width: 639px) {
+	.browse-cta {
+		min-height: 2.75rem;
+	}
+}
+
+/* Reorder buttons in results leaderboard */
+.reorder-btn {
+	display: inline-flex;
+	width: 2.75rem;
+	height: 2.75rem;
+	align-items: center;
+	justify-content: center;
+	border-radius: var(--radius-md);
+	border: 1px solid transparent;
+	background: transparent;
+	color: var(--foreground);
+	transition:
+		background-color var(--duration-fast) var(--ease-out-expo),
+		border-color var(--duration-fast) var(--ease-out-expo);
+}
+
+.reorder-btn:hover:not(:disabled):not([aria-disabled="true"]) {
+	border-color: transparent;
+	background: var(--nn-hover-tint);
+}
+
+.reorder-btn:focus-visible {
+	outline: 2px solid var(--primary);
+	outline-offset: 2px;
+}
+
+.reorder-btn:disabled,
+.reorder-btn[aria-disabled="true"] {
+	opacity: 0.35;
+	cursor: not-allowed;
+}
+
+.reorder-btn[aria-disabled="true"]:hover {
+	background: transparent;
+	border-color: transparent;
+}
+
+/* Keyboard keycaps & hints */
+.kbd {
+	display: inline-flex;
+	min-width: 1.5rem;
+	align-items: center;
+	justify-content: center;
+	border-radius: var(--radius-sm);
+	border: 1px solid var(--nn-rule);
+	background: var(--nn-hover-tint);
+	padding: 0 0.35rem;
+	font-family: var(--font-mono);
+	font-size: 12px;
+	color: var(--foreground);
+}
+
+@media (hover: none), (pointer: coarse), (max-width: 639px) {
+	.keyboard-hint {
+		display: none;
+	}
+}

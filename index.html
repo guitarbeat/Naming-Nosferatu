@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="dark" data-theme="night">
+<html lang="en" class="dark" data-style="electron" data-theme="night">
 
 <head>
   <meta charset="UTF-8" />
@@ -18,22 +18,31 @@
   <meta name="description"
     content="Cat name tournament voting and Elo rankings" />
   <meta name="color-scheme" content="dark" />
-  <meta name="theme-color" content="#1e1130" />
+  <meta name="theme-color" content="#090d16" />
   <script>
     (function applyInitialTheme() {
       try {
         var root = document.documentElement;
-        var forced = new URLSearchParams(location.search).get("theme");
-        var saved = forced || localStorage.getItem("nn-theme");
-        var theme = saved === "day" || saved === "night" ? saved
+        var params = new URLSearchParams(location.search);
+        var forcedTheme = params.get("theme");
+        var savedTheme = forcedTheme || localStorage.getItem("nn-theme");
+        var theme = savedTheme === "day" || savedTheme === "night" ? savedTheme
           : window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "day" : "night";
+        var forcedStyle = params.get("style");
+        var savedStyle = forcedStyle || localStorage.getItem("nn-style");
+        var style = savedStyle === "playbill" || savedStyle === "electron" ? savedStyle : "electron";
+        var colors = {
+          electron: { night: "#090d16", day: "#f8fafc" },
+          playbill: { night: "#1e1130", day: "#fcf0f3" }
+        };
+        root.dataset.style = style;
         root.dataset.theme = theme;
         root.classList.toggle("dark", theme === "night");
         root.style.colorScheme = theme === "day" ? "light" : "dark";
-        document.querySelector('meta[name="theme-color"]').setAttribute("content", theme === "day" ? "#fcf0f3" : "#1e1130");
+        document.querySelector('meta[name="theme-color"]').setAttribute("content", colors[style][theme]);
         document.querySelector('meta[name="color-scheme"]').setAttribute("content", theme === "day" ? "light" : "dark");
       } catch (err) {
-        /* keep the night default */
+        /* keep the electron night default */
       }
     })();
   </script>
@@ -50,20 +59,20 @@
   <meta name="twitter:description" content="Tournament-style voting for cat names." />
   <meta name="twitter:image" content="/assets/images/cats/cat_01.webp" />
 
-  <!-- Font performance - optimized loading strategy -->
+  <!-- Font performance - Electron (Plus Jakarta Sans, Outfit, JetBrains Mono) + Playbill (Bodoni Moda, Instrument Sans) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="dns-prefetch" href="//fonts.googleapis.com" />
   <link rel="dns-prefetch" href="//fonts.gstatic.com" />
   <link rel="preload"
-    href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=Instrument+Sans:wght@400..700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=Instrument+Sans:wght@400..700&family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
     as="style" onload="
         this.onload = null;
         this.rel = 'stylesheet';
       " />
   <noscript>
     <link
-      href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=Instrument+Sans:wght@400..700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=Instrument+Sans:wght@400..700&family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
       rel="stylesheet" />
   </noscript>
   <link rel="icon" href="/assets/images/favicon.png" type="image/png" />
@@ -84,10 +93,21 @@
 
   <style>
     html, body {
+      background-color: #090d16;
+      color: #f8fafc;
+    }
+    html[data-style="electron"][data-theme="day"],
+    html[data-style="electron"][data-theme="day"] body {
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    html[data-style="playbill"],
+    html[data-style="playbill"] body {
       background-color: #1e1130;
       color: #f6efe4;
     }
-    html[data-theme="day"], html[data-theme="day"] body {
+    html[data-style="playbill"][data-theme="day"],
+    html[data-style="playbill"][data-theme="day"] body {
       background-color: #fcf0f3;
       color: #23132b;
     }

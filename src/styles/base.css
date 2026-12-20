@@ -1,0 +1,226 @@
+/* ==========================================================================
+   BASE LAYER — typography defaults, focus rings, ambient backdrop,
+   global status chrome, and reduced-motion safeguards.
+   ========================================================================== */
+
+@layer base {
+	html,
+	body {
+		font-size: 16px;
+		scroll-behavior: smooth;
+		min-height: 100vh;
+		overflow-x: hidden;
+		font-family: var(--font-sans);
+		font-feature-settings: "kern", "liga";
+		color: var(--foreground);
+		background-color: var(--nn-canvas);
+		-webkit-font-smoothing: antialiased;
+		-moz-osx-font-smoothing: grayscale;
+	}
+
+	img {
+		display: block;
+		pointer-events: none;
+		max-width: 100%;
+		height: auto;
+	}
+
+	h1,
+	h2,
+	h3 {
+		text-wrap: balance;
+	}
+
+	button,
+	a,
+	[role="button"] {
+		cursor: pointer;
+	}
+
+	*:focus-visible {
+		outline: 2px solid var(--primary);
+		outline-offset: 2px;
+	}
+}
+
+.font-display {
+	font-family: var(--font-display);
+	font-optical-sizing: auto;
+	letter-spacing: var(--display-tracking);
+}
+
+.field-error {
+	color: var(--nn-error-text);
+}
+
+/* Ambient backdrop container */
+.iridescence-container {
+	position: fixed;
+	inset: 0;
+	z-index: 0;
+	overflow: hidden;
+	pointer-events: none;
+}
+
+.iridescence-mesh {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	background: var(--nn-canvas);
+	transition: background 300ms var(--ease-out-expo);
+}
+
+@keyframes glint-twinkle {
+	0%,
+	100% {
+		opacity: 0.25;
+	}
+	50% {
+		opacity: 0.7;
+	}
+}
+
+/* Global loading overlay */
+.global-loading-overlay {
+	position: fixed;
+	inset: 0;
+	z-index: 1000;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: var(--nn-backdrop-scrim);
+	backdrop-filter: blur(8px);
+	-webkit-backdrop-filter: blur(8px);
+}
+
+/* Floating status indicator & navbar shell */
+.floating-navbar-frame {
+	position: fixed;
+	bottom: var(--app-nav-bottom-offset, 1.5rem);
+	left: 0;
+	right: 0;
+	z-index: 100;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	gap: 0.5rem;
+	padding-inline: max(1rem, env(safe-area-inset-left));
+	pointer-events: none;
+}
+
+.floating-navbar-shell {
+	pointer-events: auto;
+	max-width: var(--app-nav-frame-width, min(96vw, 56rem));
+	background: var(--nav-shell-bg);
+	border: 1px solid var(--nav-shell-border);
+	border-radius: var(--radius);
+	box-shadow: var(--nav-shell-shadow);
+	backdrop-filter: blur(16px) saturate(1.4);
+	-webkit-backdrop-filter: blur(16px) saturate(1.4);
+}
+
+.indicator {
+	position: fixed;
+	top: 1rem;
+	left: 50%;
+	transform: translateX(-50%);
+	z-index: 200;
+	padding: 0.5rem 1.15rem;
+	border-radius: var(--radius-pill);
+	background: var(--nav-shell-bg);
+	backdrop-filter: blur(14px) saturate(1.4);
+	border: 1px solid var(--nav-shell-border);
+	box-shadow: var(--nav-shell-shadow);
+}
+
+.indicator-content {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.indicator-dot {
+	width: 0.5rem;
+	height: 0.5rem;
+	border-radius: 9999px;
+	background: var(--destructive);
+}
+
+.indicator-message {
+	white-space: nowrap;
+	font-size: 0.875rem;
+	color: var(--foreground);
+}
+
+.presence-dot {
+	animation: presence-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes presence-pulse {
+	50% {
+		opacity: 0.35;
+	}
+}
+
+.count-pop {
+	animation: count-pop 260ms var(--ease-out-expo);
+}
+
+@keyframes count-pop {
+	from {
+		transform: scale(1.35);
+	}
+	to {
+		transform: none;
+	}
+}
+
+.img-fallback-applied {
+	opacity: 0.85;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html,
+	body {
+		scroll-behavior: auto;
+	}
+
+	.animate-pulse,
+	.drift-wall__arc-group,
+	.iridescence-container::before,
+	.iridescence-container::after,
+	.ballot-stamp,
+	.certificate__seal,
+	.sheet-dialog[open],
+	.presence-dot {
+		animation: none;
+	}
+
+	.drift-wall__arc-reveal-group,
+	.drift-wall__inner,
+	.glass-surface {
+		transition-property: opacity, background-color, box-shadow, fill;
+		transition-duration: var(--duration-fast);
+	}
+
+	.arena-callout {
+		animation-name: callout-fade;
+	}
+
+	.cat-confetti {
+		display: none;
+	}
+}
+
+@keyframes callout-fade {
+	0%,
+	100% {
+		opacity: 0;
+	}
+	12%,
+	84% {
+		opacity: 1;
+	}
+}
