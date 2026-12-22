@@ -355,20 +355,10 @@ const useAppStore = create<AppState>()((set, get) => ({
 	ui: { theme: "dark", themePreference: "dark", isBootLoading: true },
 	uiActions: {
 		setTheme: () => {
+			// Day/night lives in src/lib/theme.ts (data-theme on <html>); this legacy slot stays inert.
 			patch(set, "ui", { theme: "dark", themePreference: "dark" });
-			if (IS_BROWSER) {
-				setStorageString(STORAGE_KEYS.THEME, "dark");
-				document.documentElement.dataset.theme = "dark";
-				document.documentElement.classList.add("dark");
-			}
 		},
 		initializeTheme: () => {
-			if (!IS_BROWSER) {
-				return;
-			}
-			setStorageString(STORAGE_KEYS.THEME, "dark");
-			document.documentElement.dataset.theme = "dark";
-			document.documentElement.classList.add("dark");
 			patch(set, "ui", { theme: "dark", themePreference: "dark" });
 		},
 		setBootLoading: (loading) => patch(set, "ui", { isBootLoading: loading }),

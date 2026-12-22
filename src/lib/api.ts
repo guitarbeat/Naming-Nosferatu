@@ -257,9 +257,10 @@ export const ratingsAPI = {
 		userId: string,
 		ratings: Record<string, { rating: number; wins: number; losses: number }>,
 		userName?: string,
-	) => {
+	): Promise<{ remote: "saved" | "failed" | "skipped" }> => {
+		let remote: "saved" | "failed" | "skipped" = "skipped";
 		if (typeof window === "undefined") {
-			return;
+			return { remote };
 		}
 		const supabase = getSupabase();
 		const remoteUser = userName?.trim();
@@ -274,11 +275,17 @@ export const ratingsAPI = {
 				}))
 				.slice(0, 200);
 			if (payload.length > 0) {
-				const { error } = await supabase
-					.rpc("save_user_ratings", { p_user_name: remoteUser, p_ratings: payload })
-					.abortSignal(AbortSignal.timeout(SUPABASE_TIMEOUT_MS));
-				if (error) {
-					console.warn("Failed to save ratings remotely:", error.message);
+				try {
+					const { error } = await supabase
+						.rpc("save_user_ratings", { p_user_name: remoteUser, p_ratings: payload })
+						.abortSignal(AbortSignal.timeout(SUPABASE_TIMEOUT_MS));
+					if (error) {
+						console.warn("Failed to save ratings remotely:", error.message);
+					}
+					remote = error ? "failed" : "saved";
+				} catch (e) {
+					console.warn("Failed to save ratings remotely:", e);
+					remote = "failed";
 				}
 			}
 		}
@@ -302,5 +309,6 @@ export const ratingsAPI = {
 		} catch (e) {
 			console.warn("Failed to persist ratings:", e);
 		}
+		return { remote };
 	},
 };

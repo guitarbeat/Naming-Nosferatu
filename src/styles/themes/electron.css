@@ -1,0 +1,347 @@
+/* ==========================================================================
+   THEME PRESET: ELECTRON (Default)
+   Modeled on https://electron.alw.lol — crisp architectural geometry,
+   Plus Jakarta Sans + Outfit + JetBrains Mono, deep slate canvas (#090d16),
+   sky cyan (#38bdf8) & indigo (#818cf8) accents, and a crisp slate daylight mode.
+   ========================================================================== */
+
+:root,
+:root[data-style="electron"] {
+	color-scheme: dark;
+
+	/* Typography */
+	--font-sans: "Outfit", ui-sans-serif, system-ui, -apple-system, sans-serif;
+	--font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+	--font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+	--display-style: normal;
+	--display-weight: 800;
+	--display-tracking: -0.025em;
+
+	/* Crisp architectural radii */
+	--radius: 2px;
+	--radius-sm: 2px;
+	--radius-md: 4px;
+	--radius-lg: 6px;
+	--radius-card: 12px;
+	--radius-dialog: 2px;
+
+	/* Motion */
+	--ease-out-expo: cubic-bezier(0.23, 1, 0.32, 1);
+
+	/* Palette — Night (Electron Movies slate/sky/indigo) */
+	--bg: 0.155 0.022 258;
+	--surface: 0.21 0.032 256;
+	--fg: 0.984 0.004 248;
+	--muted: 0.265 0.032 256;
+	--border: 0.36 0.03 256;
+	--accent: 0.76 0.135 225;
+	--accent-fg: 0.14 0.025 256;
+	--secondary-accent: 0.67 0.16 274;
+	--success: 0.77 0.14 163;
+	--warning: 0.85 0.16 90;
+	--error: 0.71 0.18 22;
+
+	--background: #090d16;
+	--foreground: #f8fafc;
+	--card: #0f172a;
+	--card-foreground: #f8fafc;
+	--popover: #0f172a;
+	--popover-foreground: #f8fafc;
+	--primary: #38bdf8;
+	--primary-foreground: #061322;
+	--secondary: #818cf8;
+	--secondary-foreground: #090d16;
+	--muted-foreground: #94a3b8;
+	--destructive: #f87171;
+	--destructive-foreground: #090d16;
+
+	--nn-canvas: #090d16;
+	--nn-surface: #0f172a;
+	--nn-surface-elevated: #1e293b;
+	--nn-ink-muted: #94a3b8;
+	--nn-ink-subtle: #64748b;
+	--nn-highlight: #38bdf8;
+	--nn-highlight-raw: 0.76 0.135 225;
+	--nn-rule: rgba(255, 255, 255, 0.14);
+	--nn-rule-soft: rgba(255, 255, 255, 0.07);
+	--nn-hover-tint: rgba(248, 250, 252, 0.08);
+	--nn-backdrop-scrim: rgba(3, 7, 18, 0.82);
+	--nn-shadow-dialog: 0 24px 64px -16px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(56, 189, 248, 0.12);
+	--nn-shadow-card: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+	--nn-glow-primary: 0 0 22px rgba(56, 189, 248, 0.22);
+	--nn-error-text: #fca5a5;
+	--nn-medal-gold: #facc15;
+	--nn-medal-silver: #38bdf8;
+	--nn-medal-bronze: #818cf8;
+
+	--dw-name-fill: #f8fafc;
+	--dw-arc-fill: #94a3b8;
+	--dw-hover-name-fill: #e0f2fe;
+	--dw-text-shadow: rgba(3, 7, 18, 0.85);
+	--glass-bg: rgba(15, 23, 42, 0.9);
+	--glass-border: rgba(255, 255, 255, 0.14);
+	--glass-shadow: 0 10px 26px -10px rgba(0, 0, 0, 0.65);
+	--glass-dome-shadow:
+		inset 0 1px 0 0 rgba(255, 255, 255, 0.12), inset 0 -10px 18px -6px rgba(0, 0, 0, 0.45);
+	--nav-shell-bg: rgba(15, 23, 42, 0.92);
+	--nav-shell-border: rgba(255, 255, 255, 0.14);
+	--nav-shell-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.65);
+}
+
+/* Electron Night — cool architectural jewel orbs */
+:root[data-style="electron"] .jewel-0,
+:root:not([data-style]) .jewel-0 {
+	--jw: #38bdf8;
+	--jw-fill: radial-gradient(circle at 36% 28%, #163a54 0%, #0d2136 72%, #07101c 100%);
+}
+:root[data-style="electron"] .jewel-1,
+:root:not([data-style]) .jewel-1 {
+	--jw: #818cf8;
+	--jw-fill: radial-gradient(circle at 36% 28%, #282c66 0%, #16193b 72%, #090b1f 100%);
+}
+:root[data-style="electron"] .jewel-2,
+:root:not([data-style]) .jewel-2 {
+	--jw: #34d399;
+	--jw-fill: radial-gradient(circle at 36% 28%, #104538 0%, #082721 72%, #051412 100%);
+}
+:root[data-style="electron"] .jewel-3,
+:root:not([data-style]) .jewel-3 {
+	--jw: #2dd4bf;
+	--jw-fill: radial-gradient(circle at 36% 28%, #0f4648 0%, #08282b 72%, #051417 100%);
+}
+:root[data-style="electron"] .jewel-4,
+:root:not([data-style]) .jewel-4 {
+	--jw: #a78bfa;
+	--jw-fill: radial-gradient(circle at 36% 28%, #34235e 0%, #1d1438 72%, #0d091c 100%);
+}
+:root[data-style="electron"] .jewel-5,
+:root:not([data-style]) .jewel-5 {
+	--jw: #facc15;
+	--jw-fill: radial-gradient(circle at 36% 28%, #4c3b10 0%, #2b2109 72%, #141006 100%);
+}
+
+/* Electron Night — clean slate atmosphere with subtle sky/indigo radial wash */
+:root[data-style="electron"] .iridescence-mesh,
+:root:not([data-style]) .iridescence-mesh {
+	inset: 0;
+	filter: none;
+	background:
+		radial-gradient(
+			circle at var(--iridescence-x, 50%) var(--iridescence-y, 35%),
+			rgba(56, 189, 248, 0.08) 0%,
+			transparent 38%
+		),
+		radial-gradient(ellipse 65% 50% at 15% 10%, rgba(56, 189, 248, 0.14) 0%, transparent 68%),
+		radial-gradient(ellipse 60% 55% at 88% 22%, rgba(129, 140, 248, 0.14) 0%, transparent 68%),
+		radial-gradient(ellipse 55% 45% at 50% 100%, rgba(52, 211, 153, 0.07) 0%, transparent 70%),
+		linear-gradient(180deg, #090d16 0%, #060910 100%);
+}
+
+:root[data-style="electron"] .drift-wall__vignette,
+:root:not([data-style]) .drift-wall__vignette {
+	background: radial-gradient(130% 90% at 50% 45%, transparent 58%, rgba(4, 7, 15, 0.65) 100%);
+}
+
+:root[data-style="electron"] .drift-wall__vignette.is-stage,
+:root:not([data-style]) .drift-wall__vignette.is-stage {
+	background: radial-gradient(
+		90% 75% at 50% 50%,
+		rgba(9, 13, 22, 0.42) 40%,
+		rgba(6, 9, 16, 0.94) 100%
+	);
+}
+
+/* Electron primary button: signature sky-to-indigo gradient */
+:root[data-style="electron"] .pageant-primary:not(:disabled),
+:root:not([data-style]) .pageant-primary:not(:disabled) {
+	background: linear-gradient(135deg, #38bdf8 0%, #818cf8 100%);
+	color: #06101f;
+	box-shadow: var(--nn-glow-primary);
+}
+:root[data-style="electron"] .pageant-primary:hover:not(:disabled),
+:root:not([data-style]) .pageant-primary:hover:not(:disabled) {
+	filter: brightness(1.08);
+	box-shadow: 0 0 28px rgba(56, 189, 248, 0.3);
+}
+
+/* Electron crisp modern display treatment (no italic serif flourishes) */
+:root[data-style="electron"] .masthead__pre,
+:root:not([data-style]) .masthead__pre {
+	font-style: normal;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	font-size: 0.85rem;
+	color: var(--primary);
+}
+@media (min-width: 640px) {
+	:root[data-style="electron"] .masthead__pre,
+	:root:not([data-style]) .masthead__pre {
+		font-size: 1rem;
+	}
+}
+:root[data-style="electron"] .duel-vs__text,
+:root:not([data-style]) .duel-vs__text {
+	font-family: var(--font-mono);
+	font-style: normal;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+}
+:root[data-style="electron"] .arena-callout,
+:root:not([data-style]) .arena-callout {
+	font-family: var(--font-display);
+	font-style: normal;
+	font-weight: 700;
+	letter-spacing: -0.01em;
+}
+
+/* ==========================================================================
+   ELECTRON — DAY (Light Polarity)
+   Crisp daylight slate/porcelain with deep sky-600 & indigo-600 accents.
+   ========================================================================== */
+:root[data-style="electron"][data-theme="day"],
+:root:not([data-style])[data-theme="day"] {
+	color-scheme: light;
+
+	--bg: 0.984 0.004 248;
+	--surface: 1 0 0;
+	--fg: 0.208 0.042 265;
+	--muted: 0.945 0.012 248;
+	--border: 0.86 0.018 252;
+	--accent: 0.585 0.145 236;
+	--accent-fg: 0.99 0.004 248;
+	--secondary-accent: 0.51 0.21 273;
+	--success: 0.58 0.14 162;
+	--warning: 0.62 0.15 72;
+	--error: 0.57 0.21 25;
+
+	--background: #f8fafc;
+	--foreground: #0f172a;
+	--card: #ffffff;
+	--card-foreground: #0f172a;
+	--popover: #ffffff;
+	--popover-foreground: #0f172a;
+	--primary: #0284c7;
+	--primary-foreground: #ffffff;
+	--secondary: #4f46e5;
+	--secondary-foreground: #ffffff;
+	--muted-foreground: #475569;
+	--destructive: #dc2626;
+	--destructive-foreground: #ffffff;
+
+	--nn-canvas: #f8fafc;
+	--nn-surface: #ffffff;
+	--nn-surface-elevated: #f1f5f9;
+	--nn-ink-muted: #475569;
+	--nn-ink-subtle: #64748b;
+	--nn-highlight: #0284c7;
+	--nn-highlight-raw: 0.585 0.145 236;
+	--nn-rule: rgba(15, 23, 42, 0.16);
+	--nn-rule-soft: rgba(15, 23, 42, 0.08);
+	--nn-hover-tint: rgba(15, 23, 42, 0.06);
+	--nn-backdrop-scrim: rgba(15, 23, 42, 0.5);
+	--nn-shadow-dialog: 0 24px 60px -20px rgba(15, 23, 42, 0.28), 0 0 0 1px rgba(15, 23, 42, 0.08);
+	--nn-shadow-card: 0 8px 24px -10px rgba(15, 23, 42, 0.14);
+	--nn-glow-primary: 0 6px 20px -6px rgba(2, 132, 199, 0.35);
+	--nn-error-text: #b91c1c;
+	--nn-medal-gold: #b45309;
+	--nn-medal-silver: #0284c7;
+	--nn-medal-bronze: #4f46e5;
+
+	--dw-name-fill: #ffffff;
+	--dw-arc-fill: #e0f2fe;
+	--dw-hover-name-fill: #ffffff;
+	--dw-text-shadow: rgba(15, 23, 42, 0.45);
+	--glass-bg: #ffffff;
+	--glass-border: rgba(15, 23, 42, 0.14);
+	--glass-shadow: 0 12px 24px -12px rgba(15, 23, 42, 0.22);
+	--glass-dome-shadow:
+		inset 0 1px 0 0 rgba(255, 255, 255, 0.8), inset 0 -8px 16px -6px rgba(15, 23, 42, 0.12);
+	--nav-shell-bg: rgba(255, 255, 255, 0.94);
+	--nav-shell-border: rgba(15, 23, 42, 0.14);
+	--nav-shell-shadow: 0 14px 34px -16px rgba(15, 23, 42, 0.2);
+}
+
+:root[data-style="electron"][data-theme="day"] .jewel-0,
+:root:not([data-style])[data-theme="day"] .jewel-0 {
+	--jw: #0284c7;
+	--jw-fill: radial-gradient(circle at 36% 28%, #0284c7 0%, #0369a1 55%, #075985 100%);
+}
+:root[data-style="electron"][data-theme="day"] .jewel-1,
+:root:not([data-style])[data-theme="day"] .jewel-1 {
+	--jw: #4f46e5;
+	--jw-fill: radial-gradient(circle at 36% 28%, #4f46e5 0%, #4338ca 55%, #3730a3 100%);
+}
+:root[data-style="electron"][data-theme="day"] .jewel-2,
+:root:not([data-style])[data-theme="day"] .jewel-2 {
+	--jw: #059669;
+	--jw-fill: radial-gradient(circle at 36% 28%, #059669 0%, #047857 55%, #065f46 100%);
+}
+:root[data-style="electron"][data-theme="day"] .jewel-3,
+:root:not([data-style])[data-theme="day"] .jewel-3 {
+	--jw: #0d9488;
+	--jw-fill: radial-gradient(circle at 36% 28%, #0d9488 0%, #0f766e 55%, #115e59 100%);
+}
+:root[data-style="electron"][data-theme="day"] .jewel-4,
+:root:not([data-style])[data-theme="day"] .jewel-4 {
+	--jw: #7c3aed;
+	--jw-fill: radial-gradient(circle at 36% 28%, #7c3aed 0%, #6d28d9 55%, #5b21b6 100%);
+}
+:root[data-style="electron"][data-theme="day"] .jewel-5,
+:root:not([data-style])[data-theme="day"] .jewel-5 {
+	--jw: #b45309;
+	--jw-fill: radial-gradient(circle at 36% 28%, #b45309 0%, #92400e 55%, #78350f 100%);
+}
+
+:root[data-style="electron"][data-theme="day"] .iridescence-mesh,
+:root:not([data-style])[data-theme="day"] .iridescence-mesh {
+	background:
+		radial-gradient(
+			circle at var(--iridescence-x, 50%) var(--iridescence-y, 35%),
+			rgba(2, 132, 199, 0.08) 0%,
+			transparent 40%
+		),
+		radial-gradient(ellipse 65% 50% at 12% 10%, rgba(56, 189, 248, 0.16) 0%, transparent 68%),
+		radial-gradient(ellipse 60% 55% at 90% 24%, rgba(129, 140, 248, 0.15) 0%, transparent 68%),
+		linear-gradient(180deg, #f8fafc 0%, #eef4fb 100%);
+}
+
+:root[data-style="electron"][data-theme="day"] .drift-wall__vignette,
+:root:not([data-style])[data-theme="day"] .drift-wall__vignette {
+	background: radial-gradient(130% 90% at 50% 45%, transparent 60%, rgba(15, 23, 42, 0.1) 100%);
+}
+
+:root[data-style="electron"][data-theme="day"] .drift-wall__vignette.is-stage,
+:root:not([data-style])[data-theme="day"] .drift-wall__vignette.is-stage {
+	background: radial-gradient(
+		90% 75% at 50% 50%,
+		rgba(248, 250, 252, 0.55) 40%,
+		rgba(238, 244, 251, 0.96) 100%
+	);
+}
+
+/* Electron Day: clean porcelain tokens at rest */
+:root[data-style="electron"][data-theme="day"]
+	.drift-wall__tile:not(:hover):not(.is-active):not(.is-selected):not(.is-targeted)
+	.glass-surface--fallback,
+:root:not([data-style])[data-theme="day"]
+	.drift-wall__tile:not(:hover):not(.is-active):not(.is-selected):not(.is-targeted)
+	.glass-surface--fallback {
+	background: color-mix(in srgb, var(--jw) 10%, #ffffff);
+	border-color: color-mix(in srgb, var(--jw) 55%, transparent);
+}
+:root[data-style="electron"][data-theme="day"]
+	.drift-wall__tile:not(:hover):not(.is-active):not(.is-selected):not(.is-targeted)
+	.drift-wall__center-name,
+:root:not([data-style])[data-theme="day"]
+	.drift-wall__tile:not(:hover):not(.is-active):not(.is-selected):not(.is-targeted)
+	.drift-wall__center-name {
+	fill: color-mix(in srgb, var(--jw) 75%, #0f172a);
+	filter: none;
+}
+
+:root[data-style="electron"][data-theme="day"] .pageant-primary:not(:disabled),
+:root:not([data-style])[data-theme="day"] .pageant-primary:not(:disabled) {
+	background: linear-gradient(135deg, #0284c7 0%, #4f46e5 100%);
+	color: #ffffff;
+}

@@ -1,0 +1,447 @@
+/* ==========================================================================
+   DUEL ARENA — frameless contender sides, orbs + headshots, VS seal,
+   bracket pacing ticks, callouts, heat glow, and 360x740 pair-duel fit.
+   ========================================================================== */
+
+.duel-arena::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	border-radius: var(--radius-card);
+	background: radial-gradient(
+		70% 60% at 50% 100%,
+		color-mix(in srgb, var(--primary) 26%, transparent),
+		transparent 72%
+	);
+	opacity: 0;
+	transition: opacity 600ms var(--ease-out-expo);
+}
+
+.duel-arena[data-heat="1"]::before {
+	opacity: 0.35;
+}
+.duel-arena[data-heat="2"]::before {
+	opacity: 0.65;
+}
+.duel-arena[data-heat="3"]::before {
+	opacity: 1;
+}
+
+/* Frameless duel sides: side color lives in the orb, cue, hover/press tint, and voted ring */
+.duel-side {
+	--side: var(--primary);
+	--side-raw: var(--accent);
+	background: transparent;
+	border: 0;
+	border-radius: var(--radius-card);
+	transition:
+		background-color var(--duration-fast) var(--ease-out-expo),
+		box-shadow var(--duration-fast) var(--ease-out-expo),
+		opacity var(--duration-base) var(--ease-out-expo);
+}
+
+.duel-side--right {
+	--side: var(--secondary);
+	--side-raw: var(--secondary-accent);
+}
+
+.duel-side:hover,
+.duel-side:focus-visible {
+	background: color-mix(in srgb, var(--side) 9%, transparent);
+	border-color: transparent;
+}
+
+.duel-side:active {
+	background: color-mix(in srgb, var(--side) 15%, transparent);
+}
+
+.duel-side[aria-disabled="true"] {
+	cursor: progress;
+}
+
+.duel-side.is-winner {
+	background: color-mix(in srgb, var(--side) 12%, transparent);
+	box-shadow: 0 0 0 2px var(--side);
+}
+
+.stage-cue {
+	color: var(--side);
+}
+
+.duel-side.is-winner .stage-cue {
+	text-decoration: underline;
+	text-decoration-thickness: 2px;
+	text-underline-offset: 4px;
+}
+
+.duel-side.is-loser {
+	opacity: 0.52;
+}
+
+/* Hover moves the orb, never the hit target */
+.duel-orb {
+	position: relative;
+	transition:
+		transform 220ms var(--ease-out-expo),
+		filter 220ms var(--ease-out-expo),
+		opacity 220ms var(--ease-out-expo);
+}
+
+.duel-side:hover .duel-orb {
+	transform: translateY(-6px) scale(1.03);
+}
+
+.duel-side:active .duel-orb {
+	transform: translateY(-1px) scale(0.97);
+	transition-duration: 90ms;
+}
+
+.duel-orb::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: 9999px;
+	border: 3px solid var(--side, var(--primary));
+	opacity: 0;
+	pointer-events: none;
+}
+
+.duel-side.is-winner .duel-orb {
+	transform: translateY(-8px) scale(1.07);
+}
+
+.duel-side.is-winner .duel-orb::after {
+	animation: duel-burst 520ms var(--ease-out-expo) both;
+}
+
+.duel-side.is-loser .duel-orb {
+	transform: scale(0.9);
+	filter: grayscale(0.7) brightness(0.7);
+	opacity: 0.55;
+}
+
+@keyframes duel-burst {
+	from {
+		opacity: 0.9;
+		transform: scale(1);
+	}
+	to {
+		opacity: 0;
+		transform: scale(1.45);
+	}
+}
+
+.duel-orb--left .glass-surface {
+	box-shadow:
+		inset 0 0 0 3px var(--primary),
+		0 14px 28px -12px color-mix(in srgb, var(--primary) 50%, transparent);
+}
+
+.duel-orb--right .glass-surface {
+	box-shadow:
+		inset 0 0 0 3px var(--secondary),
+		0 14px 28px -12px color-mix(in srgb, var(--secondary) 50%, transparent);
+}
+
+/* Orb headshot placement: anchor outer-lower and lift SVG name so photo & text never collide */
+.duel-orb .drift-wall__center-name {
+	transform: translateY(-14px);
+}
+
+.duel-headshot {
+	position: absolute;
+	right: -10%;
+	bottom: -12%;
+	z-index: 2;
+	max-width: none;
+	border-radius: 9999px;
+	object-fit: cover;
+	border: 2px solid var(--side, var(--primary));
+	box-shadow: 0 8px 14px -8px rgba(4, 7, 15, 0.65);
+	pointer-events: none;
+}
+
+.duel-orb--left .duel-headshot {
+	right: auto;
+	left: -10%;
+}
+
+@media (min-width: 640px) {
+	.duel-headshot {
+		right: -6%;
+		bottom: -6%;
+	}
+	.duel-orb--left .duel-headshot {
+		right: auto;
+		left: -6%;
+	}
+}
+
+/* Center divider & VS seal */
+.duel-arena__divider {
+	display: none;
+}
+
+@media (max-width: 639px) {
+	.duel-vs-slot::before,
+	.duel-vs-slot::after {
+		content: "";
+		flex: 1;
+		height: 1px;
+		background: var(--nn-rule-soft);
+		margin-inline: 0.75rem;
+	}
+}
+
+@media (min-width: 640px) {
+	.duel-arena__divider {
+		display: block;
+		background: var(--nn-rule-soft);
+		opacity: 0.9;
+	}
+}
+
+.duel-vs {
+	position: relative;
+	display: grid;
+	place-items: center;
+	background: none;
+	box-shadow: none;
+	border-radius: 0;
+	transition: transform 320ms var(--ease-out-expo);
+}
+
+.duel-vs.is-left {
+	transform: rotate(-24deg) scale(1.12);
+}
+
+.duel-vs.is-right {
+	transform: rotate(24deg) scale(1.12);
+}
+
+.duel-vs__seal {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+	filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
+}
+
+.duel-vs__seal polygon {
+	fill: var(--nn-highlight);
+}
+
+.duel-vs__seal circle:first-of-type {
+	fill: var(--nn-canvas);
+}
+
+.duel-vs__seal circle:last-of-type {
+	fill: none;
+	stroke: var(--nn-highlight);
+	stroke-width: 0.8;
+}
+
+.duel-vs__text {
+	position: relative;
+	font-style: var(--display-style);
+	font-weight: 700;
+	font-size: 1rem;
+	color: var(--nn-highlight);
+}
+
+@media (min-width: 640px) {
+	.duel-vs__text {
+		font-size: 1.25rem;
+	}
+}
+
+/* Voted stamp */
+.ballot-stamp {
+	position: absolute;
+	top: 18%;
+	left: 50%;
+	z-index: 3;
+	padding: 0.3rem 0.85rem;
+	border: 2px solid var(--side);
+	outline: 1px solid var(--side);
+	outline-offset: 3px;
+	color: var(--side);
+	font-family: var(--font-display);
+	font-weight: 800;
+	font-size: 1.05rem;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	background: color-mix(in srgb, var(--nn-canvas) 90%, transparent);
+	transform: translateX(-50%) rotate(-9deg);
+	animation: stamp-in 260ms var(--ease-out-expo) both;
+	pointer-events: none;
+}
+
+@keyframes stamp-in {
+	from {
+		opacity: 0;
+		transform: translateX(-50%) rotate(-9deg) scale(1.7);
+	}
+}
+
+/* Bracket pacing ticks */
+.bracket-tick {
+	height: 4px;
+	flex: 1 1 0;
+	border-radius: var(--radius-sm);
+	background: var(--nn-rule-soft);
+	transition: background-color 300ms var(--ease-out-expo);
+}
+
+.bracket-tick.is-done {
+	background: var(--nn-highlight);
+}
+
+.bracket-tick.is-current {
+	background: var(--primary);
+}
+
+@media (max-width: 639px) {
+	.bracket-tick {
+		height: 6px;
+	}
+}
+
+/* Announcements & streak chip */
+.arena-callout-slot {
+	left: 50%;
+	width: max-content;
+	max-width: calc(100vw - 2.5rem);
+}
+
+.arena-callout-slot--seal {
+	top: 50%;
+	transform: translate(-50%, -50%);
+}
+
+.arena-callout-slot--marquee {
+	top: -1.15rem;
+	transform: translateX(-50%);
+}
+
+.arena-callout {
+	display: inline-flex;
+	max-width: 100%;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0.45rem 0.95rem;
+	border-radius: var(--radius);
+	border: 1px solid var(--nn-rule);
+	background: var(--nn-surface);
+	color: var(--foreground);
+	font-family: var(--font-display);
+	font-style: var(--display-style);
+	font-weight: 600;
+	font-size: 0.95rem;
+	white-space: nowrap;
+	box-shadow: var(--nn-shadow-card);
+	animation: callout-life 2300ms var(--ease-out-expo) both;
+}
+
+.arena-callout-slot .arena-callout {
+	max-width: 100%;
+	overflow: hidden;
+}
+
+.arena-callout svg {
+	color: var(--nn-highlight);
+}
+
+.arena-callout--open,
+.arena-callout--round {
+	border-color: color-mix(in srgb, var(--primary) 55%, transparent);
+}
+
+.arena-callout--open svg,
+.arena-callout--round svg {
+	color: var(--primary);
+}
+
+.arena-callout--streak {
+	border-color: color-mix(in srgb, var(--nn-medal-gold) 65%, transparent);
+}
+
+@keyframes callout-life {
+	0% {
+		opacity: 0;
+		transform: translateY(-8px) scale(0.96);
+	}
+	12% {
+		opacity: 1;
+		transform: none;
+	}
+	84% {
+		opacity: 1;
+		transform: none;
+	}
+	100% {
+		opacity: 0;
+		transform: translateY(-4px);
+	}
+}
+
+.streak-chip {
+	color: var(--nn-highlight);
+}
+
+/* Mobile queue & short-phone (360x740) pair duel above-the-fold ergonomics */
+@media (max-width: 639px) {
+	.duel-queue {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+	}
+	.duel-queue h3 {
+		margin: 0;
+		white-space: nowrap;
+	}
+	.duel-queue ul {
+		min-width: 0;
+		flex: 1;
+		padding-bottom: 0;
+	}
+}
+
+@media (max-width: 639px) and (max-height: 799px) {
+	.duel-desc--pair {
+		display: none;
+	}
+	.duel-side {
+		gap: 0.25rem;
+		padding-top: 0.375rem;
+		padding-bottom: 0.375rem;
+	}
+	.duel-vs-slot {
+		height: 2.375rem;
+	}
+	.duel-vs-slot .duel-vs {
+		width: 2.375rem;
+		height: 2.375rem;
+	}
+	.duel-head {
+		gap: 0.375rem;
+		padding-top: 0.625rem;
+	}
+	.dock-scroll:has(> .duel-arena) {
+		padding-top: 0.375rem;
+		padding-bottom: 0.375rem;
+	}
+	.duel-queue {
+		padding-bottom: 0.375rem;
+	}
+	.duel-queue h3,
+	.duel-queue li {
+		font-size: 0.8125rem;
+	}
+	.duel-queue li {
+		padding-top: 1px;
+		padding-bottom: 1px;
+	}
+}

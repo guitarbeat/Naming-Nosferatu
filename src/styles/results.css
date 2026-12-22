@@ -1,0 +1,334 @@
+/* ==========================================================================
+   RESULTS & CORONATION — frameless champion stage, halo, sparks,
+   Best in Show seal, keepsake photo, thin-divider ranking ledger, confetti.
+   ========================================================================== */
+
+.champion-stage,
+.champion-stage.certificate {
+	background: transparent;
+	border: 0;
+	box-shadow: none;
+}
+
+.champion-crown {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 18px;
+}
+
+.champion-crown__halo {
+	position: absolute;
+	inset: 0;
+	border-radius: 9999px;
+	background: conic-gradient(
+		from 0deg,
+		color-mix(in srgb, var(--primary) 85%, transparent),
+		color-mix(in srgb, var(--secondary) 55%, transparent),
+		color-mix(in srgb, var(--primary) 12%, transparent),
+		color-mix(in srgb, var(--secondary) 55%, transparent),
+		color-mix(in srgb, var(--primary) 85%, transparent)
+	);
+	-webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+	mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+	animation: champion-halo 18s linear infinite;
+}
+
+.champion-crown__orbs {
+	position: relative;
+	display: flex;
+	align-items: center;
+	animation: champion-rise 700ms var(--ease-out-expo) both;
+}
+
+.champion-crown .glass-surface {
+	box-shadow:
+		inset 0 0 0 2.5px var(--nn-highlight),
+		0 20px 40px -16px color-mix(in srgb, var(--primary) 45%, transparent);
+}
+
+.champion-spark {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: 10px;
+	height: 10px;
+	margin: -5px;
+	border-radius: 9999px;
+	background: var(--spark-color, var(--primary));
+	opacity: 0;
+	pointer-events: none;
+	animation: champion-spark 900ms var(--ease-out-expo) var(--spark-delay, 120ms) both;
+}
+
+@keyframes champion-halo {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+@keyframes champion-rise {
+	from {
+		opacity: 0;
+		transform: translateY(18px) scale(0.82);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+@keyframes champion-spark {
+	0% {
+		opacity: 0;
+		transform: rotate(var(--spark-angle)) translateY(0) scale(0.4);
+	}
+	20% {
+		opacity: 1;
+	}
+	100% {
+		opacity: 0;
+		transform: rotate(var(--spark-angle)) translateY(calc(var(--spark-distance, 120px) * -1))
+			scale(1);
+	}
+}
+
+.champion-name {
+	font-weight: 800;
+	letter-spacing: var(--display-tracking);
+	animation: champion-name 620ms var(--ease-out-expo) 160ms both;
+}
+
+@keyframes champion-name {
+	from {
+		opacity: 0;
+		transform: translateY(10px);
+		letter-spacing: 0.04em;
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+.champion-trophy {
+	color: var(--nn-highlight);
+}
+
+/* Best in Show seal */
+.certificate__seal {
+	position: absolute;
+	top: 18px;
+	left: 18px;
+	z-index: 3;
+	display: grid;
+	place-items: center;
+	width: 74px;
+	height: 74px;
+	transform: rotate(-12deg);
+	animation: seal-press 520ms var(--ease-out-expo) 700ms both;
+}
+
+.certificate__seal svg {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+}
+
+.certificate__seal polygon {
+	fill: var(--nn-highlight);
+}
+
+.certificate__seal circle {
+	fill: none;
+	stroke: var(--nn-canvas);
+	stroke-width: 1.4;
+}
+
+.certificate__seal-text {
+	position: relative;
+	font-family: var(--font-display);
+	font-weight: 800;
+	font-size: 10.5px;
+	line-height: 1.05;
+	text-align: center;
+	text-transform: uppercase;
+	letter-spacing: 0.02em;
+	padding-inline: 4px;
+	color: var(--nn-canvas);
+}
+
+@media (min-width: 640px) {
+	.certificate__seal {
+		width: 96px;
+		height: 96px;
+		top: 24px;
+		left: 24px;
+	}
+	.certificate__seal-text {
+		font-size: 12.5px;
+	}
+}
+
+@keyframes seal-press {
+	from {
+		opacity: 0;
+		transform: rotate(-30deg) scale(1.5);
+	}
+}
+
+/* Keepsake photo card pinned to the champion crown */
+.keepsake {
+	position: absolute;
+	right: -66px;
+	bottom: -10px;
+	z-index: 2;
+	width: 84px;
+	cursor: pointer;
+	border-radius: var(--radius-md);
+}
+
+.keepsake:focus-visible {
+	outline: 2px solid var(--primary);
+	outline-offset: 4px;
+}
+
+.keepsake__card {
+	display: block;
+	padding: 5px 5px 4px;
+	background: #f8fafc;
+	border-radius: var(--radius-sm);
+	color: #0f172a;
+	box-shadow: 0 16px 24px -12px rgba(0, 0, 0, 0.7);
+	transform: rotate(6deg);
+	transition: transform 360ms var(--ease-out-expo);
+	animation: keepsake-in 700ms var(--ease-out-expo) 950ms both;
+}
+
+.keepsake:hover .keepsake__card {
+	transform: rotate(2deg) translateY(-4px) scale(1.04);
+}
+
+.keepsake:active .keepsake__card {
+	transform: rotate(4deg) scale(0.97);
+}
+
+.keepsake__photo {
+	position: relative;
+	display: block;
+	aspect-ratio: 4 / 5;
+	overflow: hidden;
+	border-radius: var(--radius-sm);
+	background: var(--nn-surface);
+}
+
+.keepsake__photo img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	object-position: 50% 50%;
+}
+
+.keepsake__caption {
+	display: none;
+	padding-top: 4px;
+	font-family: var(--font-display);
+	font-style: var(--display-style);
+	font-size: 13px;
+	font-weight: 700;
+	line-height: 1.2;
+	text-align: center;
+	color: #0f172a;
+}
+
+@media (min-width: 640px) {
+	.keepsake {
+		right: -114px;
+		bottom: -14px;
+		width: 132px;
+	}
+	.keepsake__caption {
+		display: block;
+	}
+}
+
+@keyframes keepsake-in {
+	from {
+		opacity: 0;
+		transform: translateY(18px) rotate(16deg) scale(0.88);
+	}
+}
+
+/* Thin-divider ranking ledger (no filled row slabs) */
+.ledger-row,
+.ledger-row--champ,
+.ledger-row--podium,
+.ledger-row--podium + .ledger-row--podium {
+	border-radius: 0;
+	background: transparent;
+}
+
+.ledger-rank {
+	min-width: 2.75rem;
+	border-radius: 0;
+	background: transparent;
+	box-shadow: none;
+	border-right: 1px solid var(--nn-rule-soft);
+	font-family: var(--font-mono);
+	font-variant-numeric: tabular-nums;
+	justify-content: flex-start;
+	color: var(--foreground);
+}
+
+.ledger-row--champ .ledger-rank {
+	color: var(--nn-medal-gold);
+}
+
+.ledger-row--podium .ledger-rank {
+	color: var(--nn-medal-silver);
+}
+
+.ledger-row--podium + .ledger-row--podium .ledger-rank {
+	color: var(--nn-medal-bronze);
+}
+
+.results-scroll-fade {
+	background: linear-gradient(180deg, transparent 0%, var(--nn-canvas) 100%);
+}
+
+/* Cat confetti */
+.cat-confetti {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	pointer-events: none;
+}
+
+.cat-confetti__piece {
+	position: absolute;
+	top: -24px;
+	left: var(--x);
+	width: var(--size);
+	height: var(--size);
+	opacity: 0;
+	animation: cat-fall var(--dur) cubic-bezier(0.25, 0.6, 0.35, 1) var(--delay) both;
+}
+
+@keyframes cat-fall {
+	0% {
+		opacity: 0;
+		transform: translate3d(0, 0, 0) rotate(0deg);
+	}
+	12% {
+		opacity: 0.95;
+	}
+	75% {
+		opacity: 0.85;
+	}
+	100% {
+		opacity: 0;
+		transform: translate3d(var(--drift), 420px, 0) rotate(var(--spin));
+	}
+}
